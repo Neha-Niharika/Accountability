@@ -35,6 +35,7 @@ import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import BackLink from '../components/BackLink'
+import { getPlans } from '../services/personalService'
 
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
@@ -102,6 +103,7 @@ function Dashboard() {
   const celebrate = () => setCelebrations((count) => count + 1)
 
   const timer = useTimer()
+  const plans = useLoad(`plans|${user.uid}`, () => getPlans(user.uid), [])
   const rewards = useLoad(`rewards|${user.uid}|${view}`, () => getRewards(user.uid), [])
   const sessions = useLoad(
     `sessions|${user.uid}|${todayKey}|${timer.saved}`,
@@ -220,6 +222,7 @@ function Dashboard() {
     return (
       <TodayGoalItem
         key={entry.key}
+        purpose={entry.group ? undefined : plans.data.find((plan) => plan.goalIds.includes(entry.goal.id))}
         goal={entry.goal}
         done={isDone(entry)}
         doneToday={entry.doneDates.has(todayKey)}

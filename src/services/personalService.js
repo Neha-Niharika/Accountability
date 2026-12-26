@@ -5,7 +5,8 @@
 //   tasks/{id}           { title, date, top, done }   planner to-dos
 //   plans/{id}           { title, month, weekly, done, goalIds, createdAt }
 //                        done: { <monday>: [indexes of weekly steps done] }
-//   vision/{id}          { title, theme, createdAt }
+//   vision/{id}          { title, theme, planId?, createdAt }
+//                        planId: the big goal this picture belongs to
 //   periods/{start}      { start, end }
 import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
@@ -68,8 +69,13 @@ export async function savePlanDone(uid, id, done) {
 
 export const getVision = async (uid) => rows(await getDocs(col(uid, 'vision'))).sort(oldestFirst)
 
-export const addVisionCard = (uid, title, theme) =>
-  add(uid, 'vision', { title: title.trim(), theme, createdAt: serverTimestamp() })
+export const addVisionCard = (uid, title, theme, planId) =>
+  add(uid, 'vision', { title: title.trim(), theme, ...(planId && { planId }), createdAt: serverTimestamp() })
+
+export async function linkVisionCard(uid, cardId, planId) {
+  ensureOnline()
+  await updateDoc(doc(col(uid, 'vision'), cardId), { planId })
+}
 
 export const getPeriods = async (uid) => rows(await getDocs(col(uid, 'periods')))
 

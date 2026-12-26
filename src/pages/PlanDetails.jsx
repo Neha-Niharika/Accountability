@@ -2,35 +2,62 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import LoadError from '../components/LoadError'
+import VisionArt from '../components/VisionArt'
 import { useAuth } from '../hooks/useAuth'
 import { useLoad } from '../hooks/useLoad'
+import { useProgressRange } from '../hooks/useProgressRange'
 import { useToday } from '../hooks/useToday'
 import { getFirestoreErrorMessage, getGoals } from '../services/goalService'
-import { getPlans, removeItem, savePlanDone } from '../services/personalService'
+import { getPlans, getVision, removeItem, savePlanDone } from '../services/personalService'
+import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { startOfWeek, toDateKey } from '../utils/dates'
+import { joinBigGoals } from '../utils/planning'
+import { isGoalInRange } from '../utils/stats'
 
 function PlanDetails() {
   const { planId } = useParams()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const weekKey = toDateKey(startOfWeek(useToday()))
+  const today = useToday()
+  const todayKey = toDateKey(today)
+  const weekKey = toDateKey(startOfWeek(today))
   const { data, setData, loading, error } = useLoad(
     `plan|${user.uid}|${planId}`,
     async () => {
-      const [plans, goals] = await Promise.all([getPlans(user.uid), getGoals(user.uid)])
-      return { plan: plans.find((plan) => plan.id === planId) ?? null, goals }
+      const [plans, goals, cards] = await Promise.all([getPlans(user.uid), getGoals(user.uid), getVision(user.uid)])
+      const picture = joinBigGoals(plans, cards, [], new Set(), weekKey).bigGoals.find((big) => big.plan.id === planId)
+      return { plan: picture?.plan ?? null, goals, theme: picture?.theme, cardId: picture?.cardId }
     },
     { plan: null, goals: [] },
   )
+  const dailyIds = (data.plan?.goalIds ?? []).filter((id) => data.goals.some((goal) => goal.id === id))
+  const progress = useProgressRange(user.uid, dailyIds, todayKey, todayKey)
   const [actionError, setActionError] = useState('')
 
-  if (loading) return <p className="page-loading">Loading your plan…</p>
-  if (error) return <LoadError message={error} />
+  if (loading || progress.loading) return <p className="page-loading">Loading your plan…</p>
+  if (error || progress.error) return <LoadError message={error || progress.error} />
   const { plan, goals } = data
   if (!plan) return <LoadError message="This plan no longer exists." />
 
   const doneThisWeek = plan.done[weekKey] ?? []
-  const daily = goals.filter((goal) => plan.goalIds.includes(goal.id))
+  const daily = goals.filter(
+    (goal) => plan.goalIds.includes(goal.id) && goal.status === 'active' && isGoalInRange(goal, todayKey, todayKey),
+  )
+
+  async function toggleDaily(goalId, done) {
+    setActionError('')
+    try {
+      await (done ? markGoalDone : undoGoalDone)(user.uid, goalId, todayKey)
+      progress.updateDoneDates(goalId, (dates) => {
+        const next = new Set(dates)
+        if (done) next.add(todayKey)
+        else next.delete(todayKey)
+        return next
+      })
+    } catch (firestoreError) {
+      setActionError(getFirestoreErrorMessage(firestoreError))
+    }
+  }
 
   async function toggle(index) {
     const next = doneThisWeek.includes(index) ? doneThisWeek.filter((i) => i !== index) : [...doneThisWeek, index]
@@ -45,8 +72,9 @@ function PlanDetails() {
   }
 
   async function handleDelete() {
-    if (!window.confirm(`Delete the plan "${plan.title}"? Its daily goals are kept.`)) return
+    if (!window.confirm(`Delete the plan "${plan.title}" and its picture? Its daily goals are kept.`)) return
     try {
+      if (data.cardId) await removeItem(user.uid, 'vision', data.cardId)
       await removeItem(user.uid, 'plans', plan.id)
       navigate('/goals')
     } catch (firestoreError) {
@@ -59,6 +87,9 @@ function PlanDetails() {
       <Link to="/goals" className="back-link">
         All goals
       </Link>
+      <div className="plan-hero">
+        <VisionArt theme={data.theme} />
+      </div>
       <div className="page-header">
         <h1>{plan.title}</h1>
       </div>
@@ -81,12 +112,15 @@ function PlanDetails() {
 
       <h2 className="section-title">Today</h2>
       {daily.length === 0 && <p className="muted">No daily step.</p>}
-      {daily.map((goal) => (
-        <Link key={goal.id} to={`/goals/${goal.id}`} className="card list-row">
-          <strong>{goal.title}</strong>
-          <span className="muted">Tick it on Home</span>
-        </Link>
-      ))}
+      {daily.map((goal) => {
+        const done = Boolean(progress.doneDatesByGoal.get(goal.id)?.has(todayKey))
+        return (
+          <label key={goal.id} className="card check-field">
+            <input type="checkbox" checked={done} onChange={() => toggleDaily(goal.id, !done)} />
+            <span>{goal.title}</span>
+          </label>
+        )
+      })}
 
       <button type="button" className="btn btn-danger btn-block" onClick={handleDelete}>
         Delete plan

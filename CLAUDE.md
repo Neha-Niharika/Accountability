@@ -45,6 +45,8 @@ alphabet (`utils/groupCode.js`).
 - Personal rewards are a list (`rewardItems`): good days since `startedOn` against a random target
   per cost band; an uncovered missed day adds 7 (`utils/rewards.js`).
 - Personal streaks have freezes from `FREEZES_FROM` (1 per 7 good days, at most 2, computed).
+- A plan is a big goal. Its picture is a `vision` card with `planId` (older cards match by
+  title); cards without a plan are picture only.
 - Planner to-dos, plans, the vision board and the period log are private and never affect
   streaks. A plan's daily steps are ordinary goals; deleting the plan keeps them.
 - Points and levels are computed from good days; the group leaderboard from this week's check-ins.

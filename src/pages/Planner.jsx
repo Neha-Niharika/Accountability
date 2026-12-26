@@ -7,6 +7,7 @@ import { useLoad } from '../hooks/useLoad'
 import { useToday } from '../hooks/useToday'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { addTask, getTasks, removeItem, updateTask } from '../services/personalService'
+import { getReview } from '../services/reviewService'
 import { addDays, dateKeysBetween, endOfMonth, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { MAX_TOP_TASKS } from '../utils/planning'
 
@@ -33,6 +34,11 @@ function Planner() {
       : addDays(today, offset * (view === 'week' ? 7 : 1))
   const [from, to] = rangeFor(view, date).map(toDateKey)
   const { data: tasks, setData, loading, error } = useLoad(`tasks|${user.uid}|${from}|${to}`, () => getTasks(user.uid, from, to), [])
+
+  // The top 3 you wrote in last week's Sunday review lead this week.
+  const lastWeek = toDateKey(addDays(startOfWeek(date), -7))
+  const review = useLoad(`planner-review|${user.uid}|${lastWeek}`, () => getReview(user.uid, lastWeek), null)
+  const priorities = view === 'month' || review.loading ? [] : (review.data?.priorities.filter(Boolean) ?? [])
 
   async function run(action) {
     setActionError('')
@@ -113,6 +119,17 @@ function Planner() {
       </div>
 
       {actionError && <p className="status status-error">{actionError}</p>}
+      {priorities.length > 0 && (
+        <div className="card review-top">
+          <h2>This week’s top {priorities.length}</h2>
+          <p className="muted">From your Sunday review</p>
+          <ol>
+            {priorities.map((priority, index) => (
+              <li key={index}>{priority}</li>
+            ))}
+          </ol>
+        </div>
+      )}
       {view === 'day' && (
         <form className="add-row" onSubmit={handleAdd}>
           <input aria-label="New to-do" placeholder="Add a to-do" maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} />

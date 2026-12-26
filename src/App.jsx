@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './context/AuthProvider'
@@ -16,7 +16,6 @@ import NewPlan from './pages/NewPlan'
 import Periods from './pages/Periods'
 import PlanDetails from './pages/PlanDetails'
 import Planner from './pages/Planner'
-import Vision from './pages/Vision'
 import NotFound from './pages/NotFound'
 import Review from './pages/Review'
 import SignIn from './pages/SignIn'
@@ -47,7 +46,7 @@ function App() {
               <Route path="plans/new" element={<NewPlan />} />
               <Route path="plans/:planId" element={<PlanDetails />} />
               <Route path="me" element={<Me />} />
-              <Route path="vision" element={<Vision />} />
+              <Route path="vision" element={<Navigate to="/goals?view=board" replace />} />
               <Route path="periods" element={<Periods />} />
               <Route path="goals" element={<MyGoals />} />
               <Route path="goals/new" element={<CreateGoal />} />

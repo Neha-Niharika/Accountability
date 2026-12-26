@@ -4,7 +4,7 @@
 import { Link, useLocation } from 'react-router-dom'
 import { CalendarIcon, ClockIcon, HomeIcon, ListIcon, UserIcon, UsersIcon } from './Icons'
 
-const ME_PAGES = ['/me', '/review', '/vision', '/periods', '/guide']
+const ME_PAGES = ['/me', '/review', '/periods', '/guide']
 const ITEMS = [
   ['/', 'Home', HomeIcon, (path) => path === '/'],
   ['/planner', 'Planner', CalendarIcon, (path) => path === '/planner'],

@@ -101,3 +101,25 @@ export function weekRanking(goals, members, checkins, dayKeys) {
     })
     .sort((a, b) => b.percent - a.percent || a.name.localeCompare(b.name))
 }
+
+// Each plan with its picture and this week's progress: weekly steps ticked plus
+// daily steps done today. Cards made before plans and pictures were linked
+// match by title. `loose` are the pictures with no plan.
+export function joinBigGoals(plans, cards, dailyIds, doneToday, weekKey) {
+  const used = new Set()
+  const bigGoals = plans.map((plan) => {
+    const card =
+      cards.find((item) => item.planId === plan.id) ??
+      cards.find((item) => !item.planId && !used.has(item.id) && item.title === plan.title.slice(0, 60))
+    if (card) used.add(card.id)
+    const daily = plan.goalIds.filter((id) => dailyIds.includes(id))
+    return {
+      plan,
+      theme: card?.theme ?? suggestTheme(plan.title),
+      cardId: card?.id ?? null,
+      done: (plan.done[weekKey]?.length ?? 0) + daily.filter((id) => doneToday.has(id)).length,
+      total: plan.weekly.length + daily.length,
+    }
+  })
+  return { bigGoals, loose: cards.filter((card) => !used.has(card.id)) }
+}
