@@ -27,6 +27,10 @@ service cloud.firestore {
         && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
     }
 
+    function isOptionalDateKey(value) {
+      return value == null || isDateKey(value);
+    }
+
     // Exactly these fields: no more, no less.
     function hasExactly(data, fields) {
       return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
@@ -58,9 +62,18 @@ service cloud.firestore {
 
     // Category list must match src/utils/constants.js.
     function isValidGoal(goal) {
-      return hasExactly(goal, ['title', 'description', 'category',
-          'frequency', 'startDate', 'endDate', 'status', 'createdAt',
-          'updatedAt'])
+      // timesPerWeek, coreSince and coreUntil are optional, so goals saved
+      // before they existed can still be edited.
+      let required = ['title', 'description', 'category', 'frequency',
+        'startDate', 'endDate', 'status', 'createdAt', 'updatedAt'];
+      return goal.keys().hasAll(required)
+        && goal.keys().hasOnly(required.concat(
+          ['timesPerWeek', 'coreSince', 'coreUntil']))
+        && goal.get('timesPerWeek', 1) is int
+        && goal.get('timesPerWeek', 1) >= 1
+        && goal.get('timesPerWeek', 1) <= 7
+        && isOptionalDateKey(goal.get('coreSince', null))
+        && isOptionalDateKey(goal.get('coreUntil', null))
         && isText(goal.title, 1, 100)
         && isText(goal.description, 0, 500)
         && goal.category in ['Health', 'Fitness', 'Learning', 'Career',
@@ -222,6 +235,58 @@ service cloud.firestore {
         && data.doneAt == request.time;
     }
 
+    // ------------------------ Reward list, check-ins, reviews and focus
+
+    function isCount(value, max) {
+      return value is int && value >= 0 && value <= max;
+    }
+
+    function isValidReward(data) {
+      return hasExactly(data, ['name', 'cost', 'days', 'startedOn', 'claims',
+          'createdAt'])
+        && isText(data.name, 1, 60)
+        && data.cost is int && data.cost >= 1 && data.cost <= 1000000
+        && data.days is int && data.days >= 1 && data.days <= 365
+        && isDateKey(data.startedOn)
+        && isCount(data.claims, 100000);
+    }
+
+    function isValidDailyCheckin(data, date) {
+      return hasExactly(data, ['date', 'note', 'done', 'missed', 'updatedAt'])
+        && isDateKey(date)
+        && data.date == date
+        && isText(data.note, 0, 140)
+        && isCount(data.done, 200)
+        && isCount(data.missed, 200)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidReview(data, weekStart) {
+      return hasExactly(data, ['weekStart', 'priorities', 'goodDays',
+          'missedDays', 'focusMinutes', 'updatedAt'])
+        && isDateKey(weekStart)
+        && data.weekStart == weekStart
+        && data.priorities is list
+        && data.priorities.size() == 3
+        && isText(data.priorities[0], 0, 100)
+        && isText(data.priorities[1], 0, 100)
+        && isText(data.priorities[2], 0, 100)
+        && isCount(data.goodDays, 7)
+        && isCount(data.missedDays, 7)
+        && isCount(data.focusMinutes, 10080)
+        && data.updatedAt == request.time;
+    }
+
+    function isValidSession(data) {
+      return hasExactly(data, ['date', 'label', 'goalId', 'minutes',
+          'createdAt'])
+        && isDateKey(data.date)
+        && isText(data.label, 1, 100)
+        && (data.goalId == null || data.goalId is string)
+        && data.minutes is int && data.minutes >= 1 && data.minutes <= 180
+        && data.createdAt == request.time;
+    }
+
     // ------------------------------------------------------------ Rules
 
     // User profile: users/{uid}
@@ -284,6 +349,48 @@ service cloud.firestore {
         allow create, update: if isOwner(userId)
           && stakesId == 'settings'
           && isValidStakes(request.resource.data);
+      }
+
+      // Reward list: users/{uid}/rewardItems/{id}
+      match /rewardItems/{rewardId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidReward(request.resource.data)
+          && request.resource.data.claims == 0
+          && request.resource.data.createdAt == request.time;
+
+        // Only claiming changes a reward.
+        allow update: if isOwner(userId)
+          && onlyChanged(['days', 'startedOn', 'claims'])
+          && isValidReward(request.resource.data)
+          && request.resource.data.claims == resource.data.claims + 1;
+      }
+
+      // Evening check-in: users/{uid}/dailyCheckins/{YYYY-MM-DD}
+      match /dailyCheckins/{date} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && isValidDailyCheckin(request.resource.data, date);
+      }
+
+      // Sunday review: users/{uid}/weeklyReviews/{monday}
+      match /weeklyReviews/{weekStart} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && isValidReview(request.resource.data, weekStart);
+      }
+
+      // Focus sessions: users/{uid}/sessions/{id}. Never edited.
+      match /sessions/{sessionId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidSession(request.resource.data);
+
+        allow update: if false;
       }
 
       // Claimed rewards, served punishments: users/{uid}/stakeClaims/{kind}_{date}

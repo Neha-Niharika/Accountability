@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom'
-import { FREQUENCY_LABELS } from '../utils/constants'
+import { frequencyLabel } from '../utils/constants'
 import { CategoryIcon, CheckIcon } from './Icons'
 
 // One goal in the dashboard feed, with a round check button on the right.
 // `doneToday`: there is a record for today, so the check can be undone here.
-// `done`: done for this period (today, or this week for weekly goals).
+// `done`: nothing more to do today. `daysThisWeek` is shown for goals done
+// several days a week.
 // Group goals pass `to` (their group page) and `label` (the group's name).
-function TodayGoalItem({ goal, done, doneToday, busy, onToggle, to = `/goals/${goal.id}`, label = goal.category }) {
+function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to = `/goals/${goal.id}`, label = goal.category }) {
   // A weekly goal done on an earlier day is undone from its details page.
   const doneEarlierThisWeek = done && !doneToday
 
@@ -25,7 +26,8 @@ function TodayGoalItem({ goal, done, doneToday, busy, onToggle, to = `/goals/${g
           {goal.title}
         </Link>
         <span className="feed-item-meta">
-          {label} · {FREQUENCY_LABELS[goal.frequency]}
+          {label} · {frequencyLabel(goal)}
+          {goal.timesPerWeek > 1 && ` · ${daysThisWeek} of ${goal.timesPerWeek} this week`}
           {doneEarlierThisWeek && ' · Done this week'}
         </span>
       </div>

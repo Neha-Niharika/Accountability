@@ -4,9 +4,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { entriesInRange, useGoalEntries } from '../hooks/useGoalEntries'
-import { FREQUENCY_LABELS } from '../utils/constants'
+import { frequencyLabel } from '../utils/constants'
 import { dateKeysBetween, endOfMonth, parseDateKey, toDateKey } from '../utils/dates'
 import { completionPercent } from '../utils/progress'
+import { FREEZES_FROM } from '../utils/rewards'
 import { dayCompletion, periodStats, shadeLevel, streakStats } from '../utils/stats'
 import { CategoryIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon } from './Icons'
 import LoadError from './LoadError'
@@ -46,7 +47,7 @@ function MonthView({ uid, goals, today }) {
 
   // The streak: personal goals only, every one of the day's done.
   const personalGoals = allEntries.filter((entry) => !entry.fromGroup).map((entry) => ({ ...entry.goal, id: entry.key }))
-  const streak = streakStats(personalGoals, doneDatesByKey, todayKey)
+  const streak = streakStats(personalGoals, doneDatesByKey, todayKey, { freezesFrom: FREEZES_FROM })
   const totalDue = [...statsByGoal.values()].reduce((sum, stats) => sum + stats.due, 0)
   const totalDone = [...statsByGoal.values()].reduce((sum, stats) => sum + stats.done, 0)
   const monthLabel = monthFormatter.format(firstDay)
@@ -168,7 +169,7 @@ function MonthView({ uid, goals, today }) {
                         </Link>
                         <span className="feed-item-meta">
                           {label && `${label} · `}
-                          {FREQUENCY_LABELS[goal.frequency]} · {stats.done}/{stats.due}{' '}
+                          {frequencyLabel(goal)} · {stats.done}/{stats.due}{' '}
                           {goal.frequency === 'weekly' ? 'weeks' : 'days'} · {percent}%
                         </span>
                         <div

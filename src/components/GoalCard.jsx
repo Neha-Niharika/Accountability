@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { FREQUENCY_LABELS } from '../utils/constants'
+import { frequencyLabel } from '../utils/constants'
 import { formatDateKey } from '../utils/dates'
 import { CategoryIcon } from './Icons'
 import StatusBadge from './StatusBadge'
@@ -20,7 +20,7 @@ function GoalCard({ goal }) {
           <StatusBadge status={goal.status} />
         </div>
         <span className="feed-item-meta">
-          {goal.category} · {FREQUENCY_LABELS[goal.frequency]}
+          {goal.category} · {frequencyLabel(goal)}
         </span>
         {goal.description && <p className="goal-card-description">{goal.description}</p>}
         <span className="feed-item-meta">

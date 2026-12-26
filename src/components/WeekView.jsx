@@ -9,7 +9,7 @@ import { entriesInRange, useGoalEntries } from '../hooks/useGoalEntries'
 import { checkIn, getGroupErrorMessage, memberName, undoCheckIn } from '../services/groupService'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { markGoalDone, undoGoalDone } from '../services/progressService'
-import { FREQUENCY_LABELS } from '../utils/constants'
+import { frequencyLabel } from '../utils/constants'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { completionPercent } from '../utils/progress'
 import { goalStreak, isGoalInRange, nextMilestone, periodStats } from '../utils/stats'
@@ -171,7 +171,7 @@ function WeekView({ uid, goals, today }) {
                         </Link>
                         <span className="feed-item-meta">
                           {label && `${label} · `}
-                          {FREQUENCY_LABELS[goal.frequency]} · {stats.done}/{stats.due} ·{' '}
+                          {frequencyLabel(goal)} · {stats.done}/{stats.due} ·{' '}
                           {completionPercent(stats.done, stats.due)}%
                         </span>
                         <span className={`goal-streak${streak.current > 0 ? ' goal-streak-active' : ''}`}>

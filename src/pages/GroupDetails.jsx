@@ -9,15 +9,8 @@ import GroupGoalItem from '../components/GroupGoalItem'
 import GroupMonthView from '../components/GroupMonthView'
 import GroupStakes from '../components/GroupStakes'
 import GroupWeekView from '../components/GroupWeekView'
-import {
-  CalendarIcon,
-  CheckCircleIcon,
-  ChevronLeftIcon,
-  ClockIcon,
-  InfoIcon,
-  TrendingUpIcon,
-  UsersIcon,
-} from '../components/Icons'
+import TodaySummary from '../components/TodaySummary'
+import { ChevronLeftIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import ShareCode from '../components/ShareCode'
 import StakesForm from '../components/StakesForm'
@@ -41,7 +34,6 @@ import {
 import { addClaim, claimId, removeClaim, saveStakes } from '../services/stakesService'
 import { addDays, dateKeysBetween, formatDateKey, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { initialsOf } from '../utils/names'
-import { completionPercent } from '../utils/progress'
 import { isGoalInRange } from '../utils/stats'
 
 const MAX_AVATARS = 6
@@ -292,7 +284,6 @@ function GroupDetails() {
   const otherGoals = runningToday ? [] : goals
   const completedGoals = todaysGoals.filter(isDoneByMe)
   const pendingGoals = todaysGoals.filter((goal) => !isDoneByMe(goal))
-  const percent = completionPercent(completedGoals.length, todaysGoals.length)
 
   function renderItem(goal) {
     return (
@@ -436,87 +427,18 @@ function GroupDetails() {
           </GroupStakes>
         </div>
       ) : (
-        // Phones: one column. Desktop: progress card on the left, goal lists on the right.
-        <div className="dashboard-grid group-dashboard">
-          <div className="group-side">
-            <section className="hero-card" aria-labelledby="group-today-title">
-              <span className="hero-blob" aria-hidden="true" />
-              <div className="hero-heading">
-                <span className="hero-icon" aria-hidden="true">
-                  <UsersIcon size={30} />
-                </span>
-                <div>
-                  <p className="label">Today</p>
-                  <h2 id="group-today-title">Your progress</h2>
-                </div>
-              </div>
-
-              <div className="bento-grid">
-                <div className="bento">
-                  <span className="bento-icon" aria-hidden="true">
-                    <CheckCircleIcon size={16} />
-                  </span>
-                  <div>
-                    <p className="label">Completed</p>
-                    <p className="bento-value">{completedGoals.length}</p>
-                  </div>
-                </div>
-                <div className="bento">
-                  <span className="bento-icon" aria-hidden="true">
-                    <ClockIcon size={16} />
-                  </span>
-                  <div>
-                    <p className="label">Pending</p>
-                    <p className="bento-value">{pendingGoals.length}</p>
-                  </div>
-                </div>
-                <div className="bento">
-                  <span className="bento-icon" aria-hidden="true">
-                    <CalendarIcon size={16} />
-                  </span>
-                  <div>
-                    <p className="label">Today’s goals</p>
-                    <p className="bento-value">{todaysGoals.length}</p>
-                  </div>
-                </div>
-                <div className="bento">
-                  <span className="bento-icon" aria-hidden="true">
-                    <TrendingUpIcon size={16} />
-                  </span>
-                  <div>
-                    <p className="label">Done</p>
-                    <p className="bento-value">{percent}%</p>
-                  </div>
-                </div>
-              </div>
-
-              <div
-                className="progress-bar"
-                role="progressbar"
-                aria-label="Your completion today"
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={percent}
-              >
-                <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
-              </div>
-
-              <p className="info-box">
-                {runningToday && pendingGoals.length === 0 ? <CheckCircleIcon size={20} /> : <InfoIcon size={20} />}
-                <span>
-                  {!runningToday
-                    ? group.startDate > todayKey
-                      ? `The group starts on ${formatDateKey(group.startDate)}. Check-ins open then.`
-                      : `The group ended on ${formatDateKey(group.endDate)}. See the Month tab for how everyone did.`
-                    : pendingGoals.length === 0
-                    ? 'You’re done with every group goal. Great work!'
-                    : `${pendingGoals.length} goal${pendingGoals.length === 1 ? '' : 's'} left. Tap the circle to mark one done, or the goal to see everyone.`}
-                </span>
-              </p>
-            </section>
-
-            {manageGroup}
-          </div>
+        <div className="today-view">
+          <TodaySummary
+            done={completedGoals.length}
+            total={todaysGoals.length}
+            message={
+              runningToday
+                ? ''
+                : group.startDate > todayKey
+                ? `The group starts on ${formatDateKey(group.startDate)}. Check-ins open then.`
+                : `The group ended on ${formatDateKey(group.endDate)}. See the Month tab for how everyone did.`
+            }
+          />
 
           {runningToday ? (
             <div className="dashboard-feed">
@@ -546,6 +468,8 @@ function GroupDetails() {
               </section>
             </div>
           )}
+
+          {manageGroup}
         </div>
       )}
     </>

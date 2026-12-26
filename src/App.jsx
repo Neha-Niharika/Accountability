@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './context/AuthProvider'
+import CheckIn from './pages/CheckIn'
 import CreateGoal from './pages/CreateGoal'
 import Dashboard from './pages/Dashboard'
 import EditGoal from './pages/EditGoal'
@@ -10,8 +11,10 @@ import GroupDetails from './pages/GroupDetails'
 import Groups from './pages/Groups'
 import MyGoals from './pages/MyGoals'
 import NotFound from './pages/NotFound'
+import Review from './pages/Review'
 import SignIn from './pages/SignIn'
 import SignUp from './pages/SignUp'
+import Timer from './pages/Timer'
 import ProtectedRoute from './routes/ProtectedRoute'
 
 function App() {
@@ -29,6 +32,9 @@ function App() {
               }
             >
               <Route index element={<Dashboard />} />
+              <Route path="timer" element={<Timer />} />
+              <Route path="checkin" element={<CheckIn />} />
+              <Route path="review" element={<Review />} />
               <Route path="goals" element={<MyGoals />} />
               <Route path="goals/new" element={<CreateGoal />} />
               {/* :goalId is a URL parameter, read with useParams(). */}

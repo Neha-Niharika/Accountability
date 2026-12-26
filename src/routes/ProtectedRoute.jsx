@@ -3,6 +3,7 @@
 // so `user` is already final here and there is no loading state to handle.
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
+import { wasSignedOutByUser } from '../services/authService'
 
 function ProtectedRoute({ children }) {
   const { user } = useAuth()
@@ -10,7 +11,9 @@ function ProtectedRoute({ children }) {
 
   if (!user) {
     // Remember where they were going, so SignIn can send them back there.
-    return <Navigate to="/signin" replace state={{ from: location }} />
+    // After a deliberate sign-out there is nothing to return to or explain.
+    const state = wasSignedOutByUser() ? null : { from: location }
+    return <Navigate to="/signin" replace state={state} />
   }
 
   return children

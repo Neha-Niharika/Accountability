@@ -158,6 +158,29 @@ describe('goals', () => {
     await assertFails(addDoc(goals, validGoal({ isAdmin: true })))
   })
 
+  test('weekly count and daily minimum dates are optional but checked', async () => {
+    const goals = collection(db('alice'), 'users/alice/goals')
+    const extra = { timesPerWeek: 3, coreSince: '2026-10-01', coreUntil: null }
+    await assertSucceeds(addDoc(goals, validGoal(extra)))
+    await assertFails(addDoc(goals, validGoal({ timesPerWeek: 0 })))
+    await assertFails(addDoc(goals, validGoal({ timesPerWeek: 8 })))
+    await assertFails(addDoc(goals, validGoal({ timesPerWeek: '3' })))
+    await assertFails(addDoc(goals, validGoal({ coreSince: 'today' })))
+    await assertFails(addDoc(goals, validGoal({ coreUntil: 5 })))
+  })
+
+  test('a goal saved without the new fields can be given them', async () => {
+    await seedGoal('g1')
+    await assertSucceeds(
+      updateDoc(doc(db('alice'), 'users/alice/goals/g1'), {
+        timesPerWeek: 2,
+        coreSince: '2026-10-05',
+        coreUntil: null,
+        updatedAt: serverTimestamp(),
+      }),
+    )
+  })
+
   test('createdAt must be the server time', async () => {
     await assertFails(
       addDoc(collection(db('alice'), 'users/alice/goals'), validGoal({ createdAt: new Date('2020-01-01') })),
@@ -571,5 +594,56 @@ describe('personal rewards and punishments', () => {
     await assertFails(setDoc(doc(db('alice'), 'users/alice/stakeClaims/bonus_2026-11-04'), { ...claim, kind: 'bonus' }))
     await assertFails(getDoc(doc(db('bob'), 'users/alice/stakeClaims/reward_2026-11-04')))
     await assertSucceeds(deleteDoc(doc(db('alice'), 'users/alice/stakeClaims/reward_2026-11-04')))
+  })
+})
+
+describe('reward list, check-ins, reviews and focus sessions', () => {
+  const reward = (extra = {}) => ({
+    name: 'Hot chocolate', cost: 180, days: 10, startedOn: '2026-10-01', claims: 0, createdAt: serverTimestamp(), ...extra,
+  })
+  const checkin = (extra = {}) => ({ date: '2026-10-05', note: '', done: 2, missed: 1, updatedAt: serverTimestamp(), ...extra })
+  const review = (extra = {}) => ({
+    weekStart: '2026-10-05', priorities: ['a', '', ''], goodDays: 5, missedDays: 1, focusMinutes: 100,
+    updatedAt: serverTimestamp(), ...extra,
+  })
+  const session = (extra = {}) => ({
+    date: '2026-10-05', label: 'Study', goalId: null, minutes: 25, createdAt: serverTimestamp(), ...extra,
+  })
+
+  test('only you can use yours', async () => {
+    await assertSucceeds(setDoc(doc(db('alice'), 'users/alice/rewardItems/r1'), reward()))
+    await assertSucceeds(setDoc(doc(db('alice'), 'users/alice/dailyCheckins/2026-10-05'), checkin()))
+    await assertSucceeds(setDoc(doc(db('alice'), 'users/alice/weeklyReviews/2026-10-05'), review()))
+    await assertSucceeds(setDoc(doc(db('alice'), 'users/alice/sessions/s1'), session()))
+    for (const path of ['rewardItems/r1', 'dailyCheckins/2026-10-05', 'weeklyReviews/2026-10-05', 'sessions/s1']) {
+      await assertFails(getDoc(doc(db('bob'), `users/alice/${path}`)))
+      await assertFails(deleteDoc(doc(db('bob'), `users/alice/${path}`)))
+    }
+    await assertFails(setDoc(doc(db('bob'), 'users/alice/sessions/s2'), session()))
+  })
+
+  test('bad values are refused', async () => {
+    const rewards = doc(db('alice'), 'users/alice/rewardItems/r1')
+    await assertFails(setDoc(rewards, reward({ cost: 0 })))
+    await assertFails(setDoc(rewards, reward({ days: 0 })))
+    await assertFails(setDoc(rewards, reward({ claims: 3 })))
+    await assertFails(setDoc(rewards, reward({ extra: true })))
+    await assertFails(setDoc(doc(db('alice'), 'users/alice/dailyCheckins/2026-10-06'), checkin()))
+    await assertFails(setDoc(doc(db('alice'), 'users/alice/weeklyReviews/2026-10-05'), review({ priorities: ['a'] })))
+    await assertFails(setDoc(doc(db('alice'), 'users/alice/sessions/s1'), session({ minutes: 181 })))
+  })
+
+  test('a reward only changes by being claimed', async () => {
+    const item = doc(db('alice'), 'users/alice/rewardItems/r1')
+    await setDoc(item, reward())
+    await assertFails(updateDoc(item, { days: 1 }))
+    await assertFails(updateDoc(item, { cost: 1, claims: 1 }))
+    await assertSucceeds(updateDoc(item, { days: 9, startedOn: '2026-10-12', claims: 1 }))
+  })
+
+  test('a focus session cannot be edited', async () => {
+    const item = doc(db('alice'), 'users/alice/sessions/s1')
+    await setDoc(item, session())
+    await assertFails(updateDoc(item, { minutes: 50 }))
   })
 })

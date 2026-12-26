@@ -1,0 +1,184 @@
+// The Sunday review: this week's good days, what slipped, what the misses cost,
+// your notes and next week's top three. It works any day of the week.
+import { useState } from 'react'
+import LoadError from '../components/LoadError'
+import { useAuth } from '../hooks/useAuth'
+import { useGoals } from '../hooks/useGoals'
+import { useLoad } from '../hooks/useLoad'
+import { useProgressRange } from '../hooks/useProgressRange'
+import { useToday } from '../hooks/useToday'
+import { getFirestoreErrorMessage } from '../services/goalService'
+import { getCheckins, getReview, saveReview } from '../services/reviewService'
+import { getRewards } from '../services/rewardService'
+import { getSessions } from '../services/sessionService'
+import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
+import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
+import { isGoalInRange, streakStats } from '../utils/stats'
+import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
+
+const FIRST_KEY = '0000-01-01'
+const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
+
+function Review() {
+  const { user } = useAuth()
+  const today = useToday()
+  const todayKey = toDateKey(today)
+  const monday = startOfWeek(today)
+  const fromKey = toDateKey(monday)
+  const toKey = toDateKey(addDays(monday, 6))
+  const { goals, loading: goalsLoading, error: goalsError } = useGoals(user.uid)
+  const activeGoals = goals.filter((goal) => goal.status === 'active')
+  const progress = useProgressRange(
+    user.uid,
+    activeGoals.map((goal) => goal.id),
+    FIRST_KEY,
+    todayKey,
+  )
+  const week = useLoad(
+    `review|${user.uid}|${fromKey}`,
+    async () => {
+      const [saved, checkins, sessions, rewards] = await Promise.all([
+        getReview(user.uid, fromKey),
+        getCheckins(user.uid, fromKey, toKey),
+        getSessions(user.uid, fromKey, toKey),
+        getRewards(user.uid),
+      ])
+      return { saved, checkins, sessions, rewards }
+    },
+    { saved: null, checkins: [], sessions: [], rewards: [] },
+  )
+  const [typed, setTyped] = useState(null)
+  const [saving, setSaving] = useState(false)
+  const [message, setMessage] = useState('')
+  const [actionError, setActionError] = useState('')
+
+  if (goalsLoading || progress.loading || week.loading) return <p className="page-loading">Loading your week…</p>
+  const loadError = goalsError || progress.error || week.error
+  if (loadError) return <LoadError message={loadError} />
+
+  const { saved, checkins, sessions, rewards } = week.data
+  const priorities = typed ?? saved?.priorities ?? ['', '', '']
+  const streak = streakStats(activeGoals, progress.doneDatesByGoal, todayKey, { freezesFrom: FREEZES_FROM })
+  const thisWeek = (dates) => dates.filter((date) => date >= fromKey && date <= toKey)
+  const goodDays = thisWeek(streak.goodDays).length
+  const missed = thisWeek(streak.missedDays).length
+  const focusMinutes = sessions.reduce((sum, session) => sum + session.minutes, 0)
+  // Today isn't over, so it can't have slipped yet.
+  const pastDays = dateKeysBetween(fromKey, todayKey).filter((date) => date < todayKey)
+  const slipped = activeGoals
+    .filter((goal) => goal.frequency === 'daily')
+    .map((goal) => ({
+      goal,
+      days: pastDays.filter(
+        (date) => isGoalInRange(goal, date, date) && !progress.doneDatesByGoal.get(goal.id)?.has(date),
+      ),
+    }))
+    .filter((item) => item.days.length > 0)
+  const next = nearestReward(rewards, streak.goodDays, streak.missedDays)
+
+  async function handleSave(event) {
+    event.preventDefault()
+    setMessage('')
+    setActionError('')
+    setSaving(true)
+    try {
+      await saveReview(user.uid, fromKey, { priorities, goodDays, missedDays: missed, focusMinutes })
+      setMessage('Review saved.')
+    } catch (firestoreError) {
+      setActionError(getFirestoreErrorMessage(firestoreError))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  // You choose who sees it: your phone's share sheet, or the clipboard.
+  async function handleShare() {
+    const lines = [
+      `My week: daily minimum on ${goodDays} of 7 days, ${focusMinutes} focus minutes.`,
+      ...slipped.map((item) => `Slipped: ${item.goal.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
+    ]
+    setMessage('')
+    setActionError('')
+    try {
+      if (navigator.share) await navigator.share({ text: lines.join('\n') })
+      else {
+        await navigator.clipboard.writeText(lines.join('\n'))
+        setMessage('Copied. Paste it to your group.')
+      }
+    } catch (error) {
+      // Closing the share sheet is not a failure.
+      if (error?.name !== 'AbortError') setActionError('Couldn’t share. Please try again.')
+    }
+  }
+
+  return (
+    <>
+      <div className="page-header">
+        <h1>Sunday review</h1>
+      </div>
+
+      <h2 className="section-title">Done</h2>
+      <div className="card">
+        <p className="today-summary-count">{goodDays} good days this week</p>
+        <p className="muted">{focusMinutes} focus minutes</p>
+      </div>
+
+      <h2 className="section-title">Slipped</h2>
+      <div className="card">
+        {slipped.length === 0 && <p>Nothing so far. Well done.</p>}
+        {slipped.map(({ goal, days }) => (
+          <p key={goal.id}>
+            <strong>{goal.title}</strong>{' '}
+            <span className="muted">{days.map((date) => weekdayFormatter.format(parseDateKey(date))).join(', ')}</span>
+          </p>
+        ))}
+        {checkins
+          .filter((checkin) => checkin.note)
+          .map((checkin) => (
+            <p key={checkin.date} className="muted">
+              {weekdayFormatter.format(parseDateKey(checkin.date))}: “{checkin.note}”
+            </p>
+          ))}
+      </div>
+
+      <h2 className="section-title">Rewards</h2>
+      <div className="card">
+        <p className="today-summary-count">
+          {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${next.toGo} good days`}
+        </p>
+        <p className="muted">
+          {missed > 0 ? `${missed} missed day${missed === 1 ? '' : 's'} pushed rewards back ${missed * PUSH_DAYS} days.` : 'No missed days that a freeze didn’t cover.'}
+        </p>
+      </div>
+
+      <h2 className="section-title">Next week’s top 3</h2>
+      <form onSubmit={handleSave}>
+        {priorities.map((priority, index) => (
+          <div key={index} className="form-field">
+            <label htmlFor={`priority-${index}`}>Priority {index + 1}</label>
+            <input
+              id={`priority-${index}`}
+              value={priority}
+              maxLength={MAX_GOAL_TITLE_LENGTH}
+              onChange={(event) => setTyped(priorities.map((old, i) => (i === index ? event.target.value : old)))}
+            />
+          </div>
+        ))}
+        {message && (
+          <p className="status status-success" role="status">
+            {message}
+          </p>
+        )}
+        {actionError && <p className="status status-error">{actionError}</p>}
+        <button type="submit" className="btn btn-primary btn-block" disabled={saving}>
+          {saving ? 'Saving…' : 'Save review'}
+        </button>
+        <button type="button" className="btn btn-secondary btn-block timer-retry" onClick={handleShare}>
+          Share done and slipped
+        </button>
+      </form>
+    </>
+  )
+}
+
+export default Review

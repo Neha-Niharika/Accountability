@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { FREQUENCY_LABELS, GOAL_CATEGORIES, STATUS_LABELS } from '../utils/constants'
 import { toDateKey } from '../utils/dates'
+import { MAX_MINIMUM_GOALS } from '../utils/minimum'
 import { MAX_GOAL_DESCRIPTION_LENGTH, MAX_GOAL_TITLE_LENGTH, validateGoal } from '../utils/validation'
 import FormField from './FormField'
 
@@ -14,21 +15,27 @@ function emptyGoalValues() {
     description: '',
     category: '',
     frequency: 'daily',
+    timesPerWeek: '1',
+    inMinimum: false,
     startDate: toDateKey(new Date()),
     endDate: '',
     status: 'active',
   }
 }
 
-function GoalForm({ initialValues, showStatus = false, submitLabel, submittingLabel, cancelTo, onSubmit }) {
+// `minimumCount`: how many other active goals are already in the daily minimum.
+function GoalForm({ initialValues, minimumCount, showStatus = false, submitLabel, submittingLabel, cancelTo, onSubmit }) {
   // The function form of useState runs only on the first render.
   const [values, setValues] = useState(() => initialValues ?? emptyGoalValues())
   const [errors, setErrors] = useState({})
   const [serverError, setServerError] = useState('')
   const [submitting, setSubmitting] = useState(false)
 
+  const minimumFull = !values.inMinimum && minimumCount >= MAX_MINIMUM_GOALS
+
   function handleChange(event) {
-    const { name, value } = event.target
+    const { name, type, checked } = event.target
+    const value = type === 'checkbox' ? checked : event.target.value
     setValues((previous) => ({ ...previous, [name]: value }))
   }
 
@@ -108,6 +115,43 @@ function GoalForm({ initialValues, showStatus = false, submitLabel, submittingLa
           ))}
         </FormField>
       </div>
+
+      {values.frequency === 'weekly' && (
+        <FormField
+          label="Days per week"
+          name="timesPerWeek"
+          as="select"
+          value={values.timesPerWeek}
+          onChange={handleChange}
+          error={errors.timesPerWeek}
+        >
+          {[1, 2, 3, 4, 5, 6, 7].map((times) => (
+            <option key={times} value={times}>
+              {times}
+            </option>
+          ))}
+        </FormField>
+      )}
+
+      {values.frequency === 'daily' && (
+        <label className="check-field">
+          <input
+            type="checkbox"
+            name="inMinimum"
+            checked={values.inMinimum}
+            onChange={handleChange}
+            disabled={minimumFull}
+          />
+          <span>
+            Part of my daily minimum
+            <span className="check-field-help muted">
+              {minimumFull
+                ? `You already have ${MAX_MINIMUM_GOALS}. Take one out to add this.`
+                : `Up to ${MAX_MINIMUM_GOALS} goals. When you have any, only these keep your streak.`}
+            </span>
+          </span>
+        </label>
+      )}
 
       <div className="form-row">
         <FormField
