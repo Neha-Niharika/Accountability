@@ -13,6 +13,7 @@ import { MAX_REWARD_NAME_LENGTH, validateReward } from '../utils/validation'
 import FormField from './FormField'
 import LoadError from './LoadError'
 import StarBurst from './StarBurst'
+import { daysText } from '../utils/dates'
 
 // A streak can go back to a goal's first day, so load every date.
 const FIRST_KEY = '0000-01-01'
@@ -85,7 +86,7 @@ function RewardsView({ uid, goals, today }) {
       const reward = await addReward(uid, values, todayKey)
       setRewards((previous) => [...previous, reward])
       setValues(EMPTY)
-      setMessage(`${reward.name} unlocks after ${reward.days} good days.`)
+      setMessage(`${reward.name} unlocks after ${daysText(reward.days, 'good day')}.`)
     })
   }
 

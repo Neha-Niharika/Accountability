@@ -8,6 +8,29 @@ Built with React 19 (Vite), React Router, Firebase Authentication and Cloud Fire
 There is no custom backend: the browser talks to Firestore directly, and
 [`firestore.rules`](firestore.rules) decides who may read and write what.
 
+## How to use it
+
+1. **Sign up** with your name, email and a password.
+2. **Create a goal:** tap **New**, name it, pick a category, and choose daily or weekly.
+3. **Pick your daily minimum:** edit up to three daily goals and tick **Part of my daily minimum**.
+   Only these keep your streak.
+4. **Tick it off** on Home each day. Missed a tick? Fill it in on the **Week** tab.
+5. **Count as you go:** tap **+** for each glass of water, and add other counters if you like.
+6. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
+7. **Check in** after 7 pm and look back with the **Sunday review**.
+8. **Bring friends:** create a group and share its code.
+
+New users get a step-by-step tutorial once, which they can skip, and a checklist on Home.
+**Me → How it works** shows the tutorial again.
+
+| Getting started | Today |
+| --- | --- |
+| ![Home with the Get started checklist](docs/images/get-started.jpg) | ![Completed goals and the water counter](docs/images/today.jpg) |
+
+| Week | How it works |
+| --- | --- |
+| ![Week tab with a row of days per goal](docs/images/week.jpg) | ![The How it works page](docs/images/guide.jpg) |
+
 ## Features
 
 **Personal goals**
@@ -34,9 +57,12 @@ There is no custom backend: the browser talks to Firestore directly, and
 **Your rewards, check-ins and focus**
 - A reward list with costs; each unlocks after a number of good days drawn from its cost, and a
   missed day pushes it back 7 days
+- Counter goals (water, coding problems, pages, savings and more) shown in Week, Month and the
+  Sunday review
+- Finishing the daily minimum unlocks a 30-minute daily win
 - Streak card with a flame; every 7 good days earn a freeze that covers a missed day
 - Focus timer with breaks; 45 minutes on a goal ticks it
-- From 7 pm the app asks what you achieved and missed (while it is open)
+- From 7 pm the app asks what you achieved and missed, and why (while it is open)
 - Sunday review with next week's top three
 
 **Group rewards and punishments** (on each group page)
@@ -45,6 +71,12 @@ There is no custom backend: the browser talks to Firestore directly, and
 - One-tap samples like "Hot chocolate" or "Skip Instagram for 7 days", or type your own
 - Mark rewards claimed and punishments done; in a group everyone sees each other's streak
 - Days with nothing due neither extend nor break a streak
+
+**Planning and your own corner**
+- Planner with to-dos by day, week and month
+- Plans that break a big goal into monthly, weekly and daily steps
+- Vision board, and a private period tracker
+- Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
 **Also**
 - Works on phones and desktop
@@ -156,6 +188,12 @@ users/{uid}/counters/{id}                     name, mark, unit, step, target, pe
                                               days (date -> amount added that day)
 users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, missedDays,
                                               focusMinutes, updatedAt
+users/{uid}/settings/tutorial                 seen
+users/{uid}/settings/profile                  sex
+users/{uid}/tasks/{id}                        title, date, top, done
+users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt
+users/{uid}/vision/{id}                       title, theme, createdAt
+users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
 users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt  (no longer used)
 users/{uid}/stakeClaims/{kind}_{date}         kind, date, label, doneAt  (a claimed reward / done punishment)
@@ -166,6 +204,8 @@ groups/{groupId}/members/{uid}                name, role, code, joinedAt
 groups/{groupId}/goals/{goalId}               title, description, frequency, createdAt, updatedAt
 groups/{groupId}/checkins/{goalId}_{date}_{uid}
                                               goalId, uid, name, date, note, completedAt
+groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
+                                              from, fromName, to, kind, line, date
 groups/{groupId}/stakes/settings              reward, punishment, rewardEvery, since, updatedAt
 groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
                                               uid, kind, date, label, doneAt

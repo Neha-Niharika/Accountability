@@ -138,7 +138,6 @@ function WeekView({ uid, goals, today }) {
           )}
           <PeriodHero
             label={weekOffset === 0 ? 'This week' : 'Week'}
-            title={rangeLabel}
             done={totalDone}
             due={totalDue}
             goalCount={entries.length}
@@ -172,8 +171,10 @@ function WeekView({ uid, goals, today }) {
                         </Link>
                         <span className="feed-item-meta">
                           {label && `${label} · `}
-                          {frequencyLabel(goal)} · {stats.done}/{stats.due} ·{' '}
-                          {completionPercent(stats.done, stats.due)}%
+                          {frequencyLabel(goal)} ·{' '}
+                          {goal.timesPerWeek > 1
+                            ? `${[...doneDates].filter((key) => key >= fromKey && key <= toKey).length} of ${goal.timesPerWeek} ${weekOffset === 0 ? 'this week' : 'that week'}`
+                            : `${stats.done}/${stats.due} · ${completionPercent(stats.done, stats.due)}%`}
                         </span>
                         <span className={`goal-streak${streak.current > 0 ? ' goal-streak-active' : ''}`}>
                           <FlameIcon size={14} />

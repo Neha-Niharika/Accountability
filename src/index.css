@@ -1191,6 +1191,13 @@ button {
   cursor: not-allowed;
 }
 
+/* A faded red button still looks pressable, so it turns grey. */
+.btn-primary:disabled {
+  background: var(--sage-30);
+  color: var(--charcoal);
+  box-shadow: none;
+}
+
 /* Hover only on devices with a real pointer, so taps don't leave a "stuck" hover. */
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
@@ -1405,7 +1412,7 @@ button {
   max-width: 480px;
   height: var(--nav-height);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: center;
   justify-items: center;
   padding: 0 var(--space-2);
@@ -1414,8 +1421,7 @@ button {
   box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.35);
 }
 
-.nav-item,
-.nav-new {
+.nav-item {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1444,66 +1450,6 @@ button {
 .nav-item-active {
   color: var(--white);
   background: rgba(255, 255, 255, 0.1);
-}
-
-/* The red "+" button floats half above the bar. The cream border makes a cut-out. */
-.nav-new {
-  position: relative;
-  justify-content: flex-end;
-  padding-bottom: 5px;
-  color: var(--sage);
-}
-
-.nav-fab {
-  position: absolute;
-  bottom: 21px;
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  border: 4px solid var(--cream);
-  background: var(--red);
-  color: var(--white);
-  box-shadow: var(--shadow-red);
-  transition: background 0.2s ease-in-out;
-}
-
-@media (hover: hover) {
-  .nav-item:hover,
-  .nav-new:hover {
-    color: var(--white);
-  }
-
-  .nav-new:hover .nav-fab {
-    background: var(--red-hover);
-  }
-}
-
-/* Opens above the Account button, lined up with the bar's right edge. */
-.account-menu {
-  position: fixed;
-  inset: auto max(8px, calc(50% - 240px)) calc(var(--nav-height) + 20px + env(safe-area-inset-bottom)) auto;
-  width: 240px;
-  margin: 0;
-  padding: var(--space-4);
-  border: 1px solid var(--sage-30);
-  border-radius: var(--radius-item);
-  background: var(--white);
-  color: var(--charcoal);
-  box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.25);
-}
-
-.account-name {
-  margin: 0;
-  font-weight: 900;
-  overflow-wrap: anywhere;
-}
-
-.account-email {
-  margin-bottom: var(--space-3);
-  font-size: 13px;
-  overflow-wrap: anywhere;
 }
 
 .nav-toast {
@@ -2693,4 +2639,510 @@ button {
   width: 100%;
   height: 8px;
   accent-color: #2f6b52;
+}
+
+/* ==========================================================================
+   Getting started and the guide
+   ========================================================================== */
+.getting-started {
+  margin-bottom: var(--space-4);
+}
+
+.getting-started ol {
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.getting-started li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.getting-started li a {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.getting-started .step-done strong {
+  text-decoration: line-through;
+}
+
+.getting-started-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tutorial {
+  min-height: 320px;
+}
+
+.tutorial h2 {
+  margin-top: var(--space-4);
+}
+
+.tutorial-text {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.tutorial-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.tutorial-actions .btn {
+  flex: 1;
+}
+
+/* The − and + beside a counter. */
+.counter-row {
+  border-radius: var(--radius-item);
+}
+
+.counter-steps {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.counter-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sage-60);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--charcoal);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.counter-step-add {
+  border-color: var(--charcoal);
+  background: var(--charcoal);
+  color: var(--white);
+}
+
+.counter-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Desktop layout: a side bar for navigation, and two columns where a single
+   one would stretch across the screen. Phones and tablets are unchanged.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  body:has(.bottom-nav) .container {
+    padding-left: 152px;
+    padding-bottom: var(--space-6);
+  }
+
+  .bottom-nav {
+    left: 24px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 96px;
+    height: auto;
+    grid-template-columns: 1fr;
+    row-gap: var(--space-3);
+    padding: var(--space-4) var(--space-2);
+    border-radius: 32px;
+  }
+
+  .nav-toast {
+    bottom: 24px;
+  }
+
+  /* Timer: clock and buttons on the left, settings and today on the right. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .split > :last-child > :first-child {
+    margin-top: 0;
+  }
+
+  /* Today: streak and next steps on the left, the goals on the right. */
+  .today-layout:has(.today-view) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr auto;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .today-layout .today-view {
+    display: contents;
+  }
+
+  .today-side {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .today-extra {
+    grid-column: 1;
+    grid-row: 2 / span 2;
+  }
+
+  .today-main {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+
+  .today-layout:has(.today-view) .counters {
+    grid-column: 2;
+  }
+
+  /* One thing to read or fill in at a time: keep it narrow and centred. */
+  .tutorial-header,
+  .tutorial,
+  .tutorial-actions,
+  .narrow {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+}
+
+/* ==========================================================================
+   Planner, plans, vision board, period log, Me and group social
+   ========================================================================== */
+.list-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-item);
+  text-decoration: none;
+}
+
+a.list-row {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.list-row > span {
+  display: flex;
+  flex-direction: column;
+}
+
+.add-row,
+.step-row {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.add-row input,
+.step-row input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--sage-30);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+
+.task-list,
+.leaderboard,
+.vision-grid,
+.month-days {
+  padding: 0;
+  list-style: none;
+}
+
+.task-list,
+.leaderboard {
+  padding: var(--space-4);
+  border-radius: var(--radius-item);
+}
+
+.task-row,
+.leaderboard li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.task-row label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.task-done span {
+  text-decoration: line-through;
+}
+
+.task-star {
+  width: 36px;
+  height: 36px;
+  border: none;
+  background: none;
+  color: var(--sage-30);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.task-star-on {
+  color: #e3a21a;
+}
+
+.leaderboard progress {
+  flex: 1;
+}
+
+.vision-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.vision-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 200px;
+  padding: 0;
+  overflow: hidden;
+  border: none;
+  border-radius: var(--radius-item);
+  cursor: pointer;
+}
+
+.vision-card svg {
+  width: 100%;
+  height: 100%;
+}
+
+.vision-card span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--space-3);
+  background: rgba(0, 0, 0, 0.45);
+  color: #fff;
+  font-weight: 800;
+  text-align: left;
+}
+
+.vision-preview {
+  margin-bottom: var(--space-3);
+  cursor: default;
+}
+
+.vision-float {
+  animation: vision-float 3s ease-in-out infinite alternate;
+}
+
+@keyframes vision-float {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+.month-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-1);
+  text-align: center;
+}
+
+.month-days li:not(:empty) {
+  padding: var(--space-2) 0;
+  border: 2px solid transparent;
+  border-radius: var(--radius-small);
+  background: var(--white);
+}
+
+.month-days li.day-logged {
+  background: #8a3f52;
+  color: #fff;
+}
+
+.month-days li.day-due {
+  border: 2px dashed #8a3f52;
+}
+
+.sex-question,
+.plan-list {
+  margin-bottom: var(--space-4);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vision-float {
+    animation: none;
+  }
+}
+
+.new-goal {
+  margin-top: var(--space-4);
+}
+
+a.avatar {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Room for the label under the ring, clear of the weekday bars. */
+.streak-card-top .streak-ring {
+  margin-bottom: 18px;
+}
+
+.streak-ring-label {
+  position: absolute;
+  inset: 100% -12px auto;
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+}
+
+/* Space between blocks that follow each other, so none of them touch. */
+.narrow > .card + .card,
+.narrow > .card + .period-nav,
+.narrow > .add-row + .card,
+.rewards-view > .card,
+.rewards-view .feed-list.reward-list {
+  margin-top: var(--space-4);
+}
+
+.rewards-view .feed-list.reward-list {
+  margin-bottom: var(--space-5);
+}
+
+.narrow > .card + .period-nav {
+  margin-top: var(--space-5);
+}
+
+.dashboard-grid > .period-nav {
+  margin-bottom: var(--space-4);
+}
+
+/* The Week and Month summary, in one short row. */
+.hero-card.period-hero {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+}
+
+.period-hero h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 18px;
+}
+
+.period-hero .bento-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.period-hero .bento {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: var(--space-2);
+}
+
+.period-hero .bento p {
+  margin: 0;
+}
+
+.period-hero .progress-bar {
+  margin-top: var(--space-3);
+}
+
+.period-hero-note {
+  margin: var(--space-2) 0 0;
+  color: var(--charcoal);
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.timer-chip {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--charcoal);
+  box-shadow: var(--shadow);
+  color: var(--white);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.skeleton-block {
+  display: block;
+  height: 84px;
+  border-radius: var(--radius-item);
+  background: var(--sage-20);
+  animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeleton-tall {
+  height: 190px;
+}
+
+/* Counters wait with the rest, instead of appearing on their own. */
+.today-layout:has(> .skeleton) > :not(.skeleton) {
+  display: none;
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
 }

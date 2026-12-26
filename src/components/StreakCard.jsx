@@ -7,7 +7,7 @@ const LENGTH = 2 * Math.PI * RADIUS
 const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 
 // `week` is seven booleans, Monday first: was that day a good one?
-function StreakCard({ current, freezes, done, total, week, hasMinimum }) {
+function StreakCard({ current, freezes, done, total, week, hasMinimum, level, points }) {
   const closed = total > 0 && done === total
   let status = hasMinimum ? `${total - done} of your daily minimum left` : `${total - done} left today`
   if (closed) status = 'Today counts. Well done.'
@@ -45,6 +45,7 @@ function StreakCard({ current, freezes, done, total, week, hasMinimum }) {
           <span>
             {done}/{total}
           </span>
+          <p className="streak-ring-label">{hasMinimum ? 'Daily minimum' : 'Today'}</p>
         </div>
       </div>
       <ol className="streak-week" aria-label="This week">
@@ -56,7 +57,7 @@ function StreakCard({ current, freezes, done, total, week, hasMinimum }) {
         ))}
       </ol>
       <p className="streak-card-small">
-        {freezes} freeze{freezes === 1 ? '' : 's'} saved
+        Level {level} · {points} points · {freezes} freeze{freezes === 1 ? '' : 's'} saved
       </p>
     </section>
   )

@@ -17,6 +17,8 @@ import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '
 import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
+import { daysText } from '../utils/dates'
+import BackLink from '../components/BackLink'
 
 const FIRST_KEY = '0000-01-01'
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
@@ -81,7 +83,7 @@ function Review() {
   const weekKeys = dateKeysBetween(fromKey, todayKey)
   const countedLines = counted.map((counter) =>
     counter.period === 'day'
-      ? `${counter.name}: ${weekKeys.filter((key) => isMetOn(counter, key)).length} days`
+      ? `${counter.name}: ${daysText(weekKeys.filter((key) => isMetOn(counter, key)).length)}`
       : `${counter.name}: ${amountText(counter, periodTotal(counter, todayKey))} ${PERIOD_LABELS[counter.period]}`,
   )
   const allSlipped = [
@@ -132,14 +134,15 @@ function Review() {
   }
 
   return (
-    <>
+    <div className="narrow">
+      <BackLink to="/me" label="Me" />
       <div className="page-header">
         <h1>Sunday review</h1>
       </div>
 
       <h2 className="section-title">Done</h2>
       <div className="card">
-        <p className="today-summary-count">{goodDays} good days this week</p>
+        <p className="today-summary-count">{daysText(goodDays, 'good day')} this week</p>
         <p className="muted">{focusMinutes} focus minutes</p>
         {countedLines.map((line) => (
           <p key={line} className="muted">
@@ -187,7 +190,7 @@ function Review() {
       <h2 className="section-title">Rewards</h2>
       <div className="card">
         <p className="today-summary-count">
-          {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${next.toGo} good days`}
+          {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${daysText(next.toGo, 'good day')}`}
         </p>
         <p className="muted">
           {missed > 0 ? `${missed} missed day${missed === 1 ? '' : 's'} pushed rewards back ${missed * PUSH_DAYS} days.` : 'No missed days that a freeze didn’t cover.'}
@@ -220,7 +223,7 @@ function Review() {
           Share done and slipped
         </button>
       </form>
-    </>
+    </div>
   )
 }
 

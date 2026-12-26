@@ -78,7 +78,7 @@ function GroupWeekView({ group, goals: allGoals, members, checkins, myUid, isOwn
 
       <PeriodHero
         label={`${weekOffset === 0 ? 'This week' : 'Week'} · You`}
-        title={rangeLabel}
+        heading="You"
         done={totalDone}
         due={totalDue}
         goalCount={goals.length}

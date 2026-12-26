@@ -45,6 +45,9 @@ alphabet (`utils/groupCode.js`).
 - Personal rewards are a list (`rewardItems`): good days since `startedOn` against a random target
   per cost band; an uncovered missed day adds 7 (`utils/rewards.js`).
 - Personal streaks have freezes from `FREEZES_FROM` (1 per 7 good days, at most 2, computed).
+- Planner to-dos, plans, the vision board and the period log are private and never affect
+  streaks. A plan's daily steps are ordinary goals; deleting the plan keeps them.
+- Points and levels are computed from good days; the group leaderboard from this week's check-ins.
 - Group goals have no dates of their own; they take the group's (`withDates`). Old groups have
   none and start on their creation day.
 - Only the group owner manages goals, dates and stakes, and may check in for another member.

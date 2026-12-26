@@ -16,6 +16,7 @@ import { startOfWeek, toDateKey } from '../utils/dates'
 import { isLessonComplete, MISSED_REASONS } from '../utils/lessons'
 import { isDoneForPeriod, isGoalDueOn } from '../utils/progress'
 import { MAX_NOTE_LENGTH } from '../utils/validation'
+import BackLink from '../components/BackLink'
 
 function CheckIn() {
   const { user } = useAuth()
@@ -142,7 +143,8 @@ function CheckIn() {
   }
 
   return (
-    <>
+    <div className="narrow">
+      <BackLink to="/" label="Home" />
       <div className="page-header">
         <h1>How did today go?</h1>
       </div>
@@ -195,7 +197,7 @@ function CheckIn() {
           {saving ? 'Saving…' : 'Save my day'}
         </button>
       </form>
-    </>
+    </div>
   )
 }
 

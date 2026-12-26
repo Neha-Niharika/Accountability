@@ -2,6 +2,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
 import GoalCard from '../components/GoalCard'
 import LoadError from '../components/LoadError'
+import PlanList from '../components/PlanList'
 import { useAuth } from '../hooks/useAuth'
 import { useFlashMessage } from '../hooks/useFlashMessage'
 import { useGoals } from '../hooks/useGoals'
@@ -36,6 +37,8 @@ function MyGoals() {
       </div>
 
       {message && <p className="status status-success page-status">{message}</p>}
+
+      <PlanList uid={user.uid} />
 
       {loading ? (
         <p className="page-loading">Loading your goals…</p>

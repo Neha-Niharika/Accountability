@@ -57,3 +57,8 @@ export function formatDateKey(dateKey) {
   if (!dateKey) return '—'
   return dateKeyFormatter.format(parseDateKey(dateKey))
 }
+
+// '1 day', '3 days'; `word` can be a longer unit such as 'good day'.
+export function daysText(count, word = 'day') {
+  return `${count} ${word}${count === 1 ? '' : 's'}`
+}

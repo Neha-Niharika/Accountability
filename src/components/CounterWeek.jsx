@@ -5,6 +5,7 @@ import { amountText, isMetOn, isMissedOn, listCounters, PERIOD_LABELS, periodTot
 import { parseDateKey } from '../utils/dates'
 import { CheckIcon } from './Icons'
 import LoadError from './LoadError'
+import { daysText } from '../utils/dates'
 
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' })
 const longDayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
@@ -33,7 +34,7 @@ function CounterWeek({ uid, days, todayKey }) {
               <span className="feed-item-meta">
                 {counter.period !== 'day' || onScreen === todayKey
                   ? `${amountText(counter, periodTotal(counter, onScreen))} ${onScreen === todayKey ? PERIOD_LABELS[counter.period] : ''}`
-                  : `Reached on ${days.filter((key) => isMetOn(counter, key)).length} days`}
+                  : `Reached on ${daysText(days.filter((key) => isMetOn(counter, key)).length)}`}
               </span>
               <ol className="week-row" aria-label={`${counter.name}, this week`}>
                 {days.map((dateKey) => {

@@ -4,11 +4,14 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Counters from '../components/Counters'
 import DailyWin from '../components/DailyWin'
 import EmptyState from '../components/EmptyState'
+import GettingStarted from '../components/GettingStarted'
 import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
+import SexQuestion from '../components/SexQuestion'
+import Skeleton from '../components/Skeleton'
 import StarBurst from '../components/StarBurst'
 import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
@@ -29,7 +32,9 @@ import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
 import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
+import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
+import BackLink from '../components/BackLink'
 
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
@@ -207,6 +212,8 @@ function Dashboard() {
   const focusMinutes = sessions.data.reduce((sum, session) => sum + session.minutes, 0)
 
   const loading = goalsLoading || progressLoading || groupsLoading
+  // Only Today loads today's progress; elsewhere everything would look pending.
+  const badge = view === 'today' && !loading ? pendingCount : 0
   const name = user.displayName || 'there'
 
   function renderItem(entry) {
@@ -258,16 +265,17 @@ function Dashboard() {
 
   return (
     <>
+      {view !== 'today' && <BackLink to="/" label="Today" />}
       <header className="greeting-header">
         <div>
           <p className="label">{greetingFor(hour)}</p>
           <h1 className="greeting-name">{name}</h1>
           <p className="muted">{todayFormatter.format(today)}</p>
         </div>
-        <div className="avatar" aria-hidden="true">
+        <Link to="/me" className="avatar" aria-label={`Open Me${badge > 0 ? `, ${badge} left today` : ''}`}>
           {initialsOf(name) || <UserIcon size={22} />}
-          {!loading && pendingCount > 0 && <span className="avatar-badge">{pendingCount}</span>}
-        </div>
+          {badge > 0 && <span className="avatar-badge">{badge}</span>}
+        </Link>
       </header>
 
       <div className="segmented" role="group" aria-label="Dashboard view">
@@ -284,13 +292,26 @@ function Dashboard() {
         ))}
       </div>
 
+      {view === 'today' && !loading && !goalsError && !progressError && !rewards.loading && !rewards.error && (
+        <GettingStarted
+          uid={user.uid}
+          hasGoal={goals.length > 0}
+          hasMinimum={goals.some((goal) => goal.coreSince)}
+          hasTick={goals.some((goal) => doneDatesFor(goal).size > 0)}
+          hasReward={rewards.data.length > 0}
+        />
+      )}
+
+      {view === 'today' && <SexQuestion />}
+
       {view === 'today' && actionError && <p className="status status-error page-status">{actionError}</p>}
       {view === 'today' && groupsError && (
         <p className="status status-error page-status">Couldn’t load your group goals. {groupsError}</p>
       )}
 
+      <div className="today-layout">
       {goalsLoading || groupsLoading ? (
-        <p className="page-loading">Loading your goals…</p>
+        <Skeleton label="Loading your goals…" />
       ) : goalsError ? (
         <LoadError message={goalsError} />
       ) : goals.length === 0 && groupItems.length === 0 && view !== 'week' && view !== 'month' ? (
@@ -310,7 +331,7 @@ function Dashboard() {
       ) : view === 'rewards' ? (
         <RewardsView uid={user.uid} goals={goals} today={today} />
       ) : progressLoading ? (
-        <p className="page-loading">Loading today’s progress…</p>
+        <Skeleton label="Loading today’s progress…" />
       ) : progressError ? (
         <LoadError message={progressError} />
       ) : entries.length === 0 ? (
@@ -325,6 +346,7 @@ function Dashboard() {
         />
       ) : (
         <div className="today-view">
+          <div className="today-side">
           <StreakCard
             current={streak.current}
             freezes={streak.freezes}
@@ -332,7 +354,41 @@ function Dashboard() {
             total={streakEntries.length}
             week={weekDots}
             hasMinimum={hasMinimum}
+            {...pointsFor(streak.goodDays.length)}
           />
+          </div>
+
+          <div className="today-main">
+          <p className="muted">
+            {completedCount} of {entries.length} done today
+          </p>
+
+          <div className="selector" role="group" aria-label="Filter by category">
+            {categories.map(renderCategoryButton)}
+          </div>
+
+          <div className="dashboard-feed">
+            <section className="feed-section">
+              <h2 className="section-title">Pending ({pendingEntries.length})</h2>
+              {pendingEntries.length === 0 ? (
+                <p className="muted">Nothing left here. Great work!</p>
+              ) : (
+                <ul className="feed-list">{pendingEntries.map(renderItem)}</ul>
+              )}
+            </section>
+
+            <section className="feed-section">
+              <h2 className="section-title">Completed ({completedEntries.length})</h2>
+              {completedEntries.length === 0 ? (
+                <p className="muted">Nothing completed yet.</p>
+              ) : (
+                <ul className="feed-list">{completedEntries.map(renderItem)}</ul>
+              )}
+            </section>
+          </div>
+          </div>
+
+          <div className="today-extra">
           <DailyWin
             uid={user.uid}
             todayKey={todayKey}
@@ -361,38 +417,18 @@ function Dashboard() {
               Your Sunday review is ready
             </Link>
           )}
-          <p className="muted">
-            {completedCount} of {entries.length} done today
-          </p>
-
-          <div className="selector" role="group" aria-label="Filter by category">
-            {categories.map(renderCategoryButton)}
-          </div>
-
-          <div className="dashboard-feed">
-            <section className="feed-section">
-              <h2 className="section-title">Pending ({pendingEntries.length})</h2>
-              {pendingEntries.length === 0 ? (
-                <p className="muted">Nothing left here. Great work!</p>
-              ) : (
-                <ul className="feed-list">{pendingEntries.map(renderItem)}</ul>
-              )}
-            </section>
-
-            <section className="feed-section">
-              <h2 className="section-title">Completed ({completedEntries.length})</h2>
-              {completedEntries.length === 0 ? (
-                <p className="muted">Nothing completed yet.</p>
-              ) : (
-                <ul className="feed-list">{completedEntries.map(renderItem)}</ul>
-              )}
-            </section>
           </div>
         </div>
       )}
 
       {view === 'today' && !goalsLoading && !goalsError && (
         <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
+      )}
+      </div>
+      {view === 'today' && !loading && (
+        <Link to="/goals/new" className="btn btn-primary btn-block new-goal">
+          New goal
+        </Link>
       )}
       {celebrations > 0 && <StarBurst key={celebrations} />}
     </>
