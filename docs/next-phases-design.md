@@ -84,6 +84,10 @@ Goals built up in steps: a tap adds one (water: 250 ml towards at least 3 L) and
 marks the day or week done. Suits water, problems, applications, pages, words, savings and friends
 contacted; not single yes-or-no habits such as vitamins.
 
+Counter goals are daily goals: they appear in Week, Month, the check-in (answered from the count,
+with a reason when missed) and the Sunday review. Weekly and monthly ones show their running total.
+They don't change the streak or the daily minimum. The app will need to keep a count per day.
+
 ## Build order
 | Step | What | New data (under `users/{uid}` unless shown) |
 | --- | --- | --- |

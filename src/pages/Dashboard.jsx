@@ -293,7 +293,7 @@ function Dashboard() {
         <p className="page-loading">Loading your goals…</p>
       ) : goalsError ? (
         <LoadError message={goalsError} />
-      ) : goals.length === 0 && groupItems.length === 0 ? (
+      ) : goals.length === 0 && groupItems.length === 0 && view !== 'week' && view !== 'month' ? (
         <EmptyState
           title="No goals yet"
           message="Create your first goal and start tracking your progress each day."
@@ -392,7 +392,7 @@ function Dashboard() {
       )}
 
       {view === 'today' && !goalsLoading && !goalsError && (
-        <Counters uid={user.uid} todayKey={todayKey} weekStartKey={weekStartKey} onReached={celebrate} />
+        <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
       )}
       {celebrations > 0 && <StarBurst key={celebrations} />}
     </>

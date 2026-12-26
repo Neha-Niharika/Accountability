@@ -1,9 +1,7 @@
 // The counter goals on the Today tab: a glass of water, plus any you add.
 import { useState } from 'react'
-import { useLoad } from '../hooks/useLoad'
-import { deleteCounter, getCounters, saveCounter } from '../services/counterService'
-import { getFirestoreErrorMessage } from '../services/goalService'
-import { amountText, COUNTERS, countNow, PERIOD_LABELS, periodKeyFor, WATER_ID } from '../utils/counters'
+import { useCounters } from '../hooks/useCounters'
+import { amountText, COUNTERS, countOn, listCounters, newCounter, PERIOD_LABELS, periodTotal, WATER_ID } from '../utils/counters'
 import LoadError from './LoadError'
 
 function Glass({ full }) {
@@ -22,67 +20,38 @@ function Glass({ full }) {
   )
 }
 
-function Counters({ uid, todayKey, weekStartKey, onReached }) {
-  const { data: saved, setData: setSaved, loading, error } = useLoad(`counters|${uid}`, () => getCounters(uid), [])
+function Counters({ uid, todayKey, onReached }) {
+  const { saved, loading, error, actionError, setDay, remove } = useCounters(uid)
   const [adding, setAdding] = useState(false)
-  const [actionError, setActionError] = useState('')
 
   if (loading) return <p className="page-loading">Loading your counters…</p>
   if (error) return <LoadError message={error} />
 
-  const savedById = new Map(saved.map((counter) => [counter.id, counter]))
-  // Water is always there, even before its first glass.
-  const shown = COUNTERS.filter((template) => template.id === WATER_ID || savedById.has(template.id)).map(
-    (template) => savedById.get(template.id) ?? { ...template, periodKey: todayKey, count: 0 },
-  )
+  const shown = listCounters(saved, todayKey)
   const unused = COUNTERS.filter((template) => !shown.some((counter) => counter.id === template.id))
 
-  const put = (counter) => setSaved((previous) => [...previous.filter((other) => other.id !== counter.id), counter])
-  const drop = (id) => setSaved((previous) => previous.filter((other) => other.id !== id))
-
-  // Shown at once and saved behind; put back if saving fails.
-  async function write(counter) {
-    const before = savedById.get(counter.id)
-    setActionError('')
-    put(counter)
-    try {
-      await saveCounter(uid, counter)
-    } catch (firestoreError) {
-      if (before) put(before)
-      else drop(counter.id)
-      setActionError(getFirestoreErrorMessage(firestoreError))
-    }
-  }
-
   function tap(counter, direction) {
-    const count = countNow(counter, todayKey, weekStartKey)
-    const next = Math.max(0, count + direction * counter.step)
-    write({ ...counter, periodKey: periodKeyFor(counter.period, todayKey, weekStartKey), count: next })
-    if (count < counter.target && next >= counter.target) onReached()
+    const before = periodTotal(counter, todayKey)
+    const amount = Math.max(0, countOn(counter, todayKey) + direction * counter.step)
+    setDay(counter, todayKey, amount)
+    if (direction > 0 && before < counter.target && before + counter.step >= counter.target) onReached()
   }
 
   function add(template) {
     setAdding(false)
-    write({ ...template, periodKey: periodKeyFor(template.period, todayKey, weekStartKey), count: 0 })
+    setDay(newCounter(template, todayKey), todayKey, 0)
   }
 
-  async function remove(counter) {
-    if (!window.confirm(`Remove "${counter.name}"? Its count is lost.`)) return
-    setActionError('')
-    try {
-      await deleteCounter(uid, counter.id)
-      drop(counter.id)
-    } catch (firestoreError) {
-      setActionError(getFirestoreErrorMessage(firestoreError))
-    }
+  function handleRemove(counter) {
+    if (window.confirm(`Remove "${counter.name}"? Its history is lost.`)) remove(counter)
   }
 
   return (
     <section className="counters">
-      <h2 className="section-title">Counter goals</h2>
+      <h2 className="section-title">Daily goals you count</h2>
       {actionError && <p className="status status-error">{actionError}</p>}
       {shown.map((counter) => {
-        const count = countNow(counter, todayKey, weekStartKey)
+        const count = periodTotal(counter, todayKey)
         const full = Math.min(1, count / counter.target)
         return (
           <div key={counter.id} className="card counter-row">
@@ -102,7 +71,7 @@ function Counters({ uid, todayKey, weekStartKey, onReached }) {
               </span>
               <progress value={full} max="1" aria-label={counter.name} />
               {counter.id !== WATER_ID && (
-                <button type="button" className="reward-remove" onClick={() => remove(counter)}>
+                <button type="button" className="reward-remove" onClick={() => handleRemove(counter)}>
                   Remove
                 </button>
               )}
@@ -111,7 +80,7 @@ function Counters({ uid, todayKey, weekStartKey, onReached }) {
               type="button"
               className="btn btn-small btn-secondary"
               onClick={() => tap(counter, -1)}
-              disabled={count === 0}
+              disabled={countOn(counter, todayKey) === 0}
               aria-label={`Take ${counter.step} ${counter.unit} off ${counter.name}`}
             >
               −

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import LoadError from '../components/LoadError'
 import { useAuth } from '../hooks/useAuth'
+import { useCounters } from '../hooks/useCounters'
 import { useGoals } from '../hooks/useGoals'
 import { useLoad } from '../hooks/useLoad'
 import { useProgressRange } from '../hooks/useProgressRange'
@@ -11,6 +12,7 @@ import { getFirestoreErrorMessage } from '../services/goalService'
 import { getCheckins, getReview, saveReview } from '../services/reviewService'
 import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
+import { amountText, isMetOn, isMissedOn, listCounters, PERIOD_LABELS, periodTotal } from '../utils/counters'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
@@ -47,13 +49,14 @@ function Review() {
     },
     { saved: null, checkins: [], sessions: [], rewards: [] },
   )
+  const counters = useCounters(user.uid)
   const [typed, setTyped] = useState(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
 
-  if (goalsLoading || progress.loading || week.loading) return <p className="page-loading">Loading your week…</p>
-  const loadError = goalsError || progress.error || week.error
+  if (goalsLoading || progress.loading || week.loading || counters.loading) return <p className="page-loading">Loading your week…</p>
+  const loadError = goalsError || progress.error || week.error || counters.error
   if (loadError) return <LoadError message={loadError} />
 
   const { saved, checkins, sessions, rewards } = week.data
@@ -74,6 +77,23 @@ function Review() {
       ),
     }))
     .filter((item) => item.days.length > 0)
+  const counted = listCounters(counters.saved, todayKey)
+  const weekKeys = dateKeysBetween(fromKey, todayKey)
+  const countedLines = counted.map((counter) =>
+    counter.period === 'day'
+      ? `${counter.name}: ${weekKeys.filter((key) => isMetOn(counter, key)).length} days`
+      : `${counter.name}: ${amountText(counter, periodTotal(counter, todayKey))} ${PERIOD_LABELS[counter.period]}`,
+  )
+  const allSlipped = [
+    ...slipped.map(({ goal, days }) => ({ key: goal.id, title: goal.title, days })),
+    ...counted
+      .map((counter) => ({
+        key: `counter:${counter.id}`,
+        title: counter.name,
+        days: pastDays.filter((date) => isMissedOn(counter, date, todayKey)),
+      }))
+      .filter((item) => item.days.length > 0),
+  ]
   const next = nearestReward(rewards, streak.goodDays, streak.missedDays)
 
   async function handleSave(event) {
@@ -95,7 +115,7 @@ function Review() {
   async function handleShare() {
     const lines = [
       `My week: daily minimum on ${goodDays} of 7 days, ${focusMinutes} focus minutes.`,
-      ...slipped.map((item) => `Slipped: ${item.goal.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
+      ...allSlipped.map((item) => `Slipped: ${item.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
     ]
     setMessage('')
     setActionError('')
@@ -121,14 +141,19 @@ function Review() {
       <div className="card">
         <p className="today-summary-count">{goodDays} good days this week</p>
         <p className="muted">{focusMinutes} focus minutes</p>
+        {countedLines.map((line) => (
+          <p key={line} className="muted">
+            {line}
+          </p>
+        ))}
       </div>
 
       <h2 className="section-title">Slipped</h2>
       <div className="card">
-        {slipped.length === 0 && <p>Nothing so far. Well done.</p>}
-        {slipped.map(({ goal, days }) => (
-          <p key={goal.id}>
-            <strong>{goal.title}</strong>{' '}
+        {allSlipped.length === 0 && <p>Nothing so far. Well done.</p>}
+        {allSlipped.map(({ key, title, days }) => (
+          <p key={key}>
+            <strong>{title}</strong>{' '}
             <span className="muted">{days.map((date) => weekdayFormatter.format(parseDateKey(date))).join(', ')}</span>
           </p>
         ))}
