@@ -1,6 +1,8 @@
-// One plan: this month's milestone, this week's steps and today's daily goals.
+// One plan: this month's milestone, this week's steps, today's daily goals and
+// the rewards on the way.
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import GoalRewards from '../components/GoalRewards'
 import LoadError from '../components/LoadError'
 import VisionArt from '../components/VisionArt'
 import { useAuth } from '../hooks/useAuth'
@@ -8,9 +10,10 @@ import { useLoad } from '../hooks/useLoad'
 import { useProgressRange } from '../hooks/useProgressRange'
 import { useToday } from '../hooks/useToday'
 import { getFirestoreErrorMessage, getGoals } from '../services/goalService'
-import { getPlans, getVision, removeItem, savePlanDone } from '../services/personalService'
+import { getPlans, getVision, removeItem, savePlanDone, savePlanRewards } from '../services/personalService'
 import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { startOfWeek, toDateKey } from '../utils/dates'
+import { planProgress } from '../utils/goalRewards'
 import { joinBigGoals } from '../utils/planning'
 import { isGoalInRange } from '../utils/stats'
 
@@ -31,7 +34,9 @@ function PlanDetails() {
     { plan: null, goals: [] },
   )
   const dailyIds = (data.plan?.goalIds ?? []).filter((id) => data.goals.some((goal) => goal.id === id))
-  const progress = useProgressRange(user.uid, dailyIds, todayKey, todayKey)
+  // Progress towards the end date counts from the day the plan was made.
+  const startKey = data.plan?.createdAt?.toDate ? toDateKey(data.plan.createdAt.toDate()) : todayKey
+  const progress = useProgressRange(user.uid, dailyIds, startKey, todayKey)
   const [actionError, setActionError] = useState('')
 
   if (loading || progress.loading) return <p className="page-loading">Loading your plan…</p>
@@ -69,6 +74,12 @@ function PlanDetails() {
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
     }
+  }
+
+  // Errors are shown by the rewards card.
+  async function changeRewards(change) {
+    await savePlanRewards(user.uid, plan.id, change)
+    setData((previous) => ({ ...previous, plan: { ...previous.plan, ...change } }))
   }
 
   async function handleDelete() {
@@ -121,6 +132,16 @@ function PlanDetails() {
           </label>
         )
       })}
+
+      <GoalRewards
+        key={plan.id}
+        plan={plan}
+        progress={planProgress(plan, goals.filter((goal) => plan.goalIds.includes(goal.id)), progress.doneDatesByGoal, startKey)}
+        startKey={startKey}
+        todayKey={todayKey}
+        onSave={changeRewards}
+        onClaim={(claimed) => changeRewards({ claimed })}
+      />
 
       <button type="button" className="btn btn-danger btn-block" onClick={handleDelete}>
         Delete plan

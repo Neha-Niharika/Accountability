@@ -420,7 +420,7 @@ function GroupDetails() {
                   stakes={data.stakes}
                   onSubmit={handleSaveStakes}
                   heading="For everyone in the group"
-                  help="One reward and one punishment for every member. Leave both empty to remove them."
+                  help="Judged every week. Leave reward and punishment both empty to remove them."
                   idPrefix="group-stakes-"
                 />
               </details>

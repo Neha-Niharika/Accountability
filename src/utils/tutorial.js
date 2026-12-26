@@ -26,6 +26,12 @@ export const STEPS = [
     text: 'Add something you want and what it costs. It unlocks after a number of good days. A missed day with no freeze pushes it back 7 days.',
     link: ['/?view=rewards', 'Add a reward'],
   },
+  {
+    since: 2,
+    title: 'Rewards on big goals and groups',
+    text: 'Open a big goal to set an end date and a reward at 25, 50, 75 and 100 percent. In a group, the reward is shared: everyone must reach the week’s mark, or everyone gets the punishment.',
+    link: ['/goals', 'Open my goals'],
+  },
 ]
 
 export const LATEST_VERSION = Math.max(...STEPS.map((step) => step.since))

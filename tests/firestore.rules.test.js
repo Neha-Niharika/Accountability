@@ -513,7 +513,7 @@ describe('groups', () => {
     await setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), {
       reward: 'Eat out',
       punishment: '',
-      rewardEvery: 7,
+      need: 80,
       since: '2026-10-28',
       updatedAt: serverTimestamp(),
     })
@@ -546,7 +546,7 @@ describe('groups', () => {
     return {
       reward: 'Hot chocolate',
       punishment: 'Skip tea for 7 days',
-      rewardEvery: 7,
+      need: 80,
       since: '2026-10-28',
       updatedAt: serverTimestamp(),
       ...overrides,
@@ -560,7 +560,8 @@ describe('groups', () => {
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/other'), stakes()))
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ reward: 'x'.repeat(61) })))
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ reward: '', punishment: '' })))
-    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ rewardEvery: 0 })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 0 })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 101 })))
     await assertSucceeds(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes()))
     await assertSucceeds(getDoc(doc(db('bob'), 'groups/grp/stakes/settings')))
     await assertFails(getDoc(doc(db('carol'), 'groups/grp/stakes/settings')))
@@ -698,6 +699,12 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertSucceeds(setDoc(mine('plans/p1'), { title: 'Job', month: '', weekly: ['a'], done: {}, goalIds: [], createdAt: serverTimestamp() }))
     await assertSucceeds(updateDoc(mine('plans/p1'), { done: { '2026-10-05': [0] } }))
     await assertFails(updateDoc(mine('plans/p1'), { title: 'Other' }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { endDate: '2027-02-28', rewards: ['Coffee', '', '', 'Trip'] }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { claimed: [25] }))
+    await assertFails(updateDoc(mine('plans/p1'), { claimed: [30] }))
+    await assertFails(updateDoc(mine('plans/p1'), { endDate: 'soon' }))
+    await assertFails(updateDoc(mine('plans/p1'), { rewards: ['', '', '', 'x'.repeat(61)] }))
+    await assertFails(updateDoc(mine('plans/p1'), { rewards: ['a', 'b', 'c', 'd', 'e'] }))
     await assertSucceeds(setDoc(mine('vision/v1'), { title: 'Flat', theme: 1, createdAt: serverTimestamp() }))
     await assertSucceeds(updateDoc(mine('vision/v1'), { planId: 'p1' }))
     await assertFails(updateDoc(mine('vision/v1'), { title: 'Other' }))

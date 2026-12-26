@@ -3,13 +3,15 @@
 // Data model, the same for you and for a group:
 //   users/{uid}/stakes/settings              { reward, punishment, rewardEvery, since, updatedAt }
 //   users/{uid}/stakeClaims/{kind}_{date}    { kind, date, label, doneAt }
-//   groups/{groupId}/stakes/settings         (as above; only the owner sets it)
+//   groups/{groupId}/stakes/settings         { reward, punishment, need, since, updatedAt }
+//                                            only the owner sets it
 //   groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
 //                                            { uid, kind, date, label, doneAt }
 //
-// Which rewards are earned and punishments owed is worked out from the streak
-// (see streakStats in utils/stats.js), so only the settings and the claims are
-// saved. A claim existing means "reward claimed" or "punishment done".
+// A group's results are worked out from its check-ins (see utils/groupDeal.js),
+// so only the settings and the claims are saved. A claim existing means "reward
+// claimed" or "punishment done". The `rewardEvery` shape is from the older
+// streak rules and is no longer written.
 import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
 import { ensureOnline } from '../utils/network'
@@ -44,9 +46,9 @@ export async function getStakes(owner) {
   }
 }
 
-// `values` is { reward, punishment, rewardEvery } from the form. `since` stays
-// the day the stakes were first set, so editing them keeps earlier events.
-// Clearing both reward and punishment removes the stakes.
+// The group's deal. `values` is { reward, punishment, need } from the form.
+// `since` stays the day it was first set, so editing keeps earlier weeks.
+// Clearing both reward and punishment removes it.
 export async function saveStakes(owner, values, previous, todayKey) {
   ensureOnline()
   const reward = values.reward.trim()
@@ -55,7 +57,7 @@ export async function saveStakes(owner, values, previous, todayKey) {
     await deleteDoc(settingsDoc(owner))
     return null
   }
-  const stakes = { reward, punishment, rewardEvery: Number(values.rewardEvery), since: previous?.since ?? todayKey }
+  const stakes = { reward, punishment, need: Number(values.need), since: previous?.since ?? todayKey }
   await setDoc(settingsDoc(owner), { ...stakes, updatedAt: serverTimestamp() })
   return stakes
 }

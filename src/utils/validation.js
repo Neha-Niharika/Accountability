@@ -154,9 +154,9 @@ export function validateGroupGoal({ title, description, frequency }) {
   return errors
 }
 
-// Reward and punishment: at least one, each up to 60 characters, and the
-// reward comes every 1–365 streak days.
-export function validateStakes({ reward, punishment, rewardEvery }) {
+// Group reward and punishment: each up to 60 characters, and everyone must
+// reach 1–100 percent of the week.
+export function validateStakes({ reward, punishment, need }) {
   const errors = {}
   if (reward.trim().length > MAX_STAKE_LENGTH) {
     errors.reward = `Keep it to ${MAX_STAKE_LENGTH} characters or fewer.`
@@ -164,11 +164,20 @@ export function validateStakes({ reward, punishment, rewardEvery }) {
   if (punishment.trim().length > MAX_STAKE_LENGTH) {
     errors.punishment = `Keep it to ${MAX_STAKE_LENGTH} characters or fewer.`
   }
-  const every = Number(rewardEvery)
-  if (!Number.isInteger(every) || every < 1 || every > 365) {
-    errors.rewardEvery = 'Enter a whole number of days from 1 to 365.'
+  const percent = Number(need)
+  if (!Number.isInteger(percent) || percent < 1 || percent > 100) {
+    errors.need = 'Enter a whole number from 1 to 100.'
   }
   return errors
+}
+
+// A big goal's end date and its four rewards. Returns a message, or ''.
+export function validatePlanRewards({ endDate, rewards }, startKey) {
+  if (endDate && endDate < startKey) return 'The end date can’t be before you made the goal.'
+  if (rewards.some((text) => text.trim().length > MAX_STAKE_LENGTH)) {
+    return `Keep each reward to ${MAX_STAKE_LENGTH} characters or fewer.`
+  }
+  return ''
 }
 
 export function validateReward({ name, cost }) {

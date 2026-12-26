@@ -52,7 +52,6 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Add shared goals; the group's start and end dates apply to all of them
 - Each member checks in on their own goals and can leave a note; the owner can fill in anyone's day
 - Week and Month tabs compare every member's progress side by side
-- Group streaks count a day when you finish at least 80% of the group's daily goals
 
 **Your rewards, check-ins and focus**
 - A reward list with costs; each unlocks after a number of good days drawn from its cost, and a
@@ -66,15 +65,19 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Sunday review with next week's top three
 
 **Group rewards and punishments** (on each group page)
-- As the owner, set a group reward (earned every N streak days) and punishment (owed when the
-  streak breaks)
+- Judged every Monday to Sunday week: if every member does at least 80% of the group's check-ins
+  (the owner can change the number), all get the shared reward; if anyone falls short, all get the
+  punishment
+- One bar per member against the pass mark, so you can see who to nudge
 - One-tap samples like "Hot chocolate" or "Skip Instagram for 7 days", or type your own
-- Mark rewards claimed and punishments done; in a group everyone sees each other's streak
-- Days with nothing due neither extend nor break a streak
+- Mark past weeks' rewards claimed and punishments done
+- A goal counts from the day it was added, a member from the day they joined
 
 **Planning and your own corner**
 - Planner with to-dos by day, week and month
 - Plans that break a big goal into monthly, weekly and daily steps
+- Rewards at 25, 50, 75 and 100 percent of a plan, counted as steps done out of all the steps up
+  to its end date
 - Goals in two views: a list, and a board where each big goal is a picture
 - Daily steps say which big goal they serve; the review's top 3 lead next week's planner
 - A private period tracker
@@ -193,7 +196,8 @@ users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, m
 users/{uid}/settings/tutorial                 seen
 users/{uid}/settings/profile                  sex
 users/{uid}/tasks/{id}                        title, date, top, done
-users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt
+users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt,
+                                              endDate?, rewards?, claimed?
 users/{uid}/vision/{id}                       title, theme, planId (optional), createdAt
 users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
@@ -208,7 +212,7 @@ groups/{groupId}/checkins/{goalId}_{date}_{uid}
                                               goalId, uid, name, date, note, completedAt
 groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
                                               from, fromName, to, kind, line, date
-groups/{groupId}/stakes/settings              reward, punishment, rewardEvery, since, updatedAt
+groups/{groupId}/stakes/settings              reward, punishment, need, since, updatedAt
 groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
                                               uid, kind, date, label, doneAt
 groupCodes/{CODE}                             groupId                    (lets a code find its group)
