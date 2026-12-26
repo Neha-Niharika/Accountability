@@ -14,7 +14,9 @@ function TutorialGate() {
   useEffect(() => {
     if (pathname !== '/') return
     let ignore = false
+    console.log('TGATE run')
     getSeenTutorial(user.uid, LATEST_VERSION).then((seen) => {
+      console.log('TGATE seen', seen, 'ignore', ignore)
       if (!ignore && seen < LATEST_VERSION) navigate('/guide', { state: { seen } })
     })
     return () => {
