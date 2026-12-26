@@ -151,7 +151,8 @@ users/{uid}/goals/{goalId}                    title, description, category, freq
 users/{uid}/goals/{goalId}/progress/{date}    date, completedAt          (date = 'YYYY-MM-DD')
 users/{uid}/groupMemberships/{groupId}        joinedAt                   (lists "my groups")
 users/{uid}/rewardItems/{id}                  name, cost, days, startedOn, claims, createdAt
-users/{uid}/dailyCheckins/{date}              date, note, done, missed, updatedAt
+users/{uid}/dailyCheckins/{date}              date, note, done, missed, lessons, updatedAt
+users/{uid}/counters/{id}                     name, mark, unit, step, target, period, periodKey, count
 users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, missedDays,
                                               focusMinutes, updatedAt
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt

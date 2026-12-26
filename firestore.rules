@@ -252,7 +252,13 @@ service cloud.firestore {
     }
 
     function isValidDailyCheckin(data, date) {
-      return hasExactly(data, ['date', 'note', 'done', 'missed', 'updatedAt'])
+      // lessons is optional. Rules can't check each item of a list, only its
+      // length; the check-in is readable by its owner alone.
+      let required = ['date', 'note', 'done', 'missed', 'updatedAt'];
+      return data.keys().hasAll(required)
+        && data.keys().hasOnly(required.concat(['lessons']))
+        && data.get('lessons', []) is list
+        && data.get('lessons', []).size() <= 50
         && isDateKey(date)
         && data.date == date
         && isText(data.note, 0, 140)
@@ -285,6 +291,19 @@ service cloud.firestore {
         && (data.goalId == null || data.goalId is string)
         && data.minutes is int && data.minutes >= 1 && data.minutes <= 180
         && data.createdAt == request.time;
+    }
+
+    function isValidCounter(data) {
+      return hasExactly(data, ['name', 'mark', 'unit', 'step', 'target',
+          'period', 'periodKey', 'count'])
+        && isText(data.name, 1, 60)
+        && isText(data.mark, 1, 8)
+        && isText(data.unit, 1, 20)
+        && data.step is int && data.step >= 1 && data.step <= 100000
+        && data.target is int && data.target >= 1 && data.target <= 10000000
+        && data.period in ['day', 'week', 'month']
+        && isText(data.periodKey, 7, 10)
+        && isCount(data.count, 20000000);
     }
 
     // ------------------------------------------------------------ Rules
@@ -373,6 +392,14 @@ service cloud.firestore {
 
         allow create, update: if isOwner(userId)
           && isValidDailyCheckin(request.resource.data, date);
+      }
+
+      // Counter goals: users/{uid}/counters/{id}
+      match /counters/{counterId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && isValidCounter(request.resource.data);
       }
 
       // Sunday review: users/{uid}/weeklyReviews/{monday}
