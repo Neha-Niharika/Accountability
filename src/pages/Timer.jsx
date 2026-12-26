@@ -68,6 +68,9 @@ function Timer() {
         ))}
       </div>
 
+      {/* Two columns on a desktop, one on a phone. */}
+      <div className="split">
+      <div>
       <section className="hero-dark">
         <div className="clock" role="timer" aria-label={`${clock} left`}>
           {[...clock].map((digit, index) =>
@@ -107,6 +110,9 @@ function Timer() {
         )}
       </div>
 
+      </div>
+
+      <div>
       <div className="card timer-settings">
         <div className="form-field">
           <label htmlFor="timer-goal">Working on</label>
@@ -165,6 +171,8 @@ function Timer() {
           </ul>
         </div>
       )}
+      </div>
+      </div>
     </>
   )
 }

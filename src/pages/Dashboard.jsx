@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Counters from '../components/Counters'
 import DailyWin from '../components/DailyWin'
 import EmptyState from '../components/EmptyState'
+import GettingStarted from '../components/GettingStarted'
 import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
@@ -284,11 +285,22 @@ function Dashboard() {
         ))}
       </div>
 
+      {view === 'today' && !loading && !goalsError && !progressError && !rewards.loading && !rewards.error && (
+        <GettingStarted
+          uid={user.uid}
+          hasGoal={goals.length > 0}
+          hasMinimum={goals.some((goal) => goal.coreSince)}
+          hasTick={goals.some((goal) => doneDatesFor(goal).size > 0)}
+          hasReward={rewards.data.length > 0}
+        />
+      )}
+
       {view === 'today' && actionError && <p className="status status-error page-status">{actionError}</p>}
       {view === 'today' && groupsError && (
         <p className="status status-error page-status">Couldn’t load your group goals. {groupsError}</p>
       )}
 
+      <div className="today-layout">
       {goalsLoading || groupsLoading ? (
         <p className="page-loading">Loading your goals…</p>
       ) : goalsError ? (
@@ -325,6 +337,7 @@ function Dashboard() {
         />
       ) : (
         <div className="today-view">
+          <div className="today-side">
           <StreakCard
             current={streak.current}
             freezes={streak.freezes}
@@ -361,6 +374,9 @@ function Dashboard() {
               Your Sunday review is ready
             </Link>
           )}
+          </div>
+
+          <div className="today-main">
           <p className="muted">
             {completedCount} of {entries.length} done today
           </p>
@@ -388,12 +404,14 @@ function Dashboard() {
               )}
             </section>
           </div>
+          </div>
         </div>
       )}
 
       {view === 'today' && !goalsLoading && !goalsError && (
         <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
       )}
+      </div>
       {celebrations > 0 && <StarBurst key={celebrations} />}
     </>
   )

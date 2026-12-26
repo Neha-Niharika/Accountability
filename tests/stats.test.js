@@ -1,4 +1,5 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
+import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
 import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
 import { isLessonComplete } from '../src/utils/lessons.js'
 import assert from 'node:assert/strict'
@@ -363,5 +364,15 @@ describe('counter goals', () => {
     assert.equal(isLessonComplete({ reason: 'Forgot', next: 'Set an alarm' }), true)
     assert.equal(isLessonComplete({ reason: 'Forgot', next: '  ' }), false)
     assert.equal(isLessonComplete(undefined), false)
+  })
+})
+
+describe('tutorial', () => {
+  const steps = [{ since: 1 }, { since: 2 }]
+
+  test('new accounts see everything, others only what is new', () => {
+    assert.equal(stepsAfter(0, steps).length, 2)
+    assert.deepEqual(stepsAfter(1, steps), [{ since: 2 }])
+    assert.equal(stepsAfter(LATEST_VERSION).length, 0)
   })
 })

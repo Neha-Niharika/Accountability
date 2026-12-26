@@ -72,6 +72,10 @@ function Navbar() {
       <div id="account-menu" className="account-menu" popover="auto">
         <p className="account-name">{user.displayName || 'Signed in'}</p>
         <p className="account-email muted">{user.email}</p>
+        {/* Close the menu on the way, as a popover stays open across pages. */}
+        <Link to="/guide" className="btn btn-secondary btn-block" onClick={(event) => event.currentTarget.parentElement.hidePopover()}>
+          How it works
+        </Link>
         <button type="button" className="btn btn-secondary btn-block" onClick={handleSignOut}>
           <LogOutIcon size={18} />
           Sign out

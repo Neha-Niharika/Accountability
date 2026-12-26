@@ -142,7 +142,7 @@ function CheckIn() {
   }
 
   return (
-    <>
+    <div className="narrow">
       <div className="page-header">
         <h1>How did today go?</h1>
       </div>
@@ -195,7 +195,7 @@ function CheckIn() {
           {saving ? 'Saving…' : 'Save my day'}
         </button>
       </form>
-    </>
+    </div>
   )
 }
 

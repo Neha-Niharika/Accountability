@@ -132,7 +132,7 @@ function Review() {
   }
 
   return (
-    <>
+    <div className="narrow">
       <div className="page-header">
         <h1>Sunday review</h1>
       </div>
@@ -220,7 +220,7 @@ function Review() {
           Share done and slipped
         </button>
       </form>
-    </>
+    </div>
   )
 }
 

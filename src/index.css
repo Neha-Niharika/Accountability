@@ -1405,7 +1405,7 @@ button {
   max-width: 480px;
   height: var(--nav-height);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: center;
   justify-items: center;
   padding: 0 var(--space-2);
@@ -2693,4 +2693,210 @@ button {
   width: 100%;
   height: 8px;
   accent-color: #2f6b52;
+}
+
+/* ==========================================================================
+   Getting started and the guide
+   ========================================================================== */
+.getting-started {
+  margin-bottom: var(--space-4);
+}
+
+.getting-started ol {
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.getting-started li {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+}
+
+.getting-started li a {
+  display: flex;
+  flex-direction: column;
+  text-decoration: none;
+}
+
+.getting-started .step-done strong {
+  text-decoration: line-through;
+}
+
+.getting-started-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--charcoal);
+  color: var(--white);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.tutorial-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tutorial {
+  min-height: 320px;
+}
+
+.tutorial h2 {
+  margin-top: var(--space-4);
+}
+
+.tutorial-text {
+  margin: var(--space-3) 0 var(--space-4);
+}
+
+.tutorial-actions {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.tutorial-actions .btn {
+  flex: 1;
+}
+
+/* The − and + beside a counter. */
+.counter-row {
+  border-radius: var(--radius-item);
+}
+
+.counter-steps {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+}
+
+.counter-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--sage-60);
+  border-radius: 50%;
+  background: var(--white);
+  color: var(--charcoal);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.counter-step-add {
+  border-color: var(--charcoal);
+  background: var(--charcoal);
+  color: var(--white);
+}
+
+.counter-step:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Desktop layout: a side bar for navigation, and two columns where a single
+   one would stretch across the screen. Phones and tablets are unchanged.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  body:has(.bottom-nav) .container {
+    padding-left: 152px;
+    padding-bottom: var(--space-6);
+  }
+
+  .bottom-nav {
+    left: 24px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 96px;
+    height: auto;
+    grid-template-columns: 1fr;
+    row-gap: var(--space-3);
+    padding: var(--space-4) var(--space-2);
+    border-radius: 32px;
+  }
+
+  .nav-new {
+    height: auto;
+    gap: var(--space-1);
+    padding: 0;
+  }
+
+  .nav-fab {
+    position: static;
+    width: 48px;
+    height: 48px;
+    border-width: 0;
+  }
+
+  .account-menu {
+    inset: auto auto 24px 132px;
+  }
+
+  .nav-toast {
+    bottom: 24px;
+  }
+
+  /* Timer: clock and buttons on the left, settings and today on the right. */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+    gap: var(--space-6);
+    align-items: start;
+  }
+
+  .split > :last-child > :first-child {
+    margin-top: 0;
+  }
+
+  /* Today: streak and next steps on the left, the goals on the right. */
+  .today-layout:has(.today-view) {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto 1fr;
+    column-gap: var(--space-6);
+    align-items: start;
+  }
+
+  .today-layout .today-view {
+    display: contents;
+  }
+
+  .today-side {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .today-main {
+    grid-column: 2;
+  }
+
+  .today-layout:has(.today-view) .counters {
+    grid-column: 2;
+  }
+
+  /* One thing to read or fill in at a time: keep it narrow and centred. */
+  .tutorial-header,
+  .tutorial,
+  .tutorial-actions,
+  .narrow {
+    max-width: 640px;
+    margin-left: auto;
+    margin-right: auto;
+  }
 }

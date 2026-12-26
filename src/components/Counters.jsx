@@ -76,15 +76,25 @@ function Counters({ uid, todayKey, onReached }) {
                 </button>
               )}
             </div>
-            <button
-              type="button"
-              className="btn btn-small btn-secondary"
-              onClick={() => tap(counter, -1)}
-              disabled={countOn(counter, todayKey) === 0}
-              aria-label={`Take ${counter.step} ${counter.unit} off ${counter.name}`}
-            >
-              −
-            </button>
+            <div className="counter-steps">
+              <button
+                type="button"
+                className="counter-step"
+                onClick={() => tap(counter, -1)}
+                disabled={countOn(counter, todayKey) === 0}
+                aria-label={`Take ${counter.step} ${counter.unit} off ${counter.name}`}
+              >
+                −
+              </button>
+              <button
+                type="button"
+                className="counter-step counter-step-add"
+                onClick={() => tap(counter, 1)}
+                aria-label={`Add ${counter.step} ${counter.unit} to ${counter.name}`}
+              >
+                +
+              </button>
+            </div>
           </div>
         )
       })}

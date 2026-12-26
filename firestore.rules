@@ -397,6 +397,16 @@ service cloud.firestore {
           && isValidDailyCheckin(request.resource.data, date);
       }
 
+      // Which version of the tutorial you have seen: users/{uid}/settings/tutorial
+      match /settings/{settingId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && settingId == 'tutorial'
+          && hasExactly(request.resource.data, ['seen'])
+          && isCount(request.resource.data.seen, 1000);
+      }
+
       // Counter goals: users/{uid}/counters/{id}
       match /counters/{counterId} {
         allow read, delete: if isOwner(userId);

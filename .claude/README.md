@@ -4,13 +4,16 @@ Run `claude` from the project root. `CLAUDE.md`, the skills and the agents load 
 
 ## Skills
 
-| Command       | Use it to                                                   |
-| ------------- | ----------------------------------------------------------- |
-| `/acc-design` | Plan a change before writing code                           |
-| `/acc-build`  | Implement and verify a change (no push, no deploy)          |
-| `/acc-review` | Review uncommitted changes, a commit or a branch            |
+| Command               | Use it to                                                    |
+| --------------------- | ------------------------------------------------------------ |
+| `/acc-design`         | See a change in `docs/mockups/sample.html` and approve it    |
+| `/acc-build`          | Branch from `main` and build the approved change             |
+| `/acc-ship`           | Commit, push and raise the PR, once you say yes              |
+| `/acc-pr-review`      | Review a pull request                                        |
+| `/acc-review`         | Review uncommitted changes, a commit or a branch             |
+| `/acc-firebase-rules` | Get the complete Firestore rules to publish                  |
 
-Usual order: `/acc-design` → `/acc-build` → `/acc-review`.
+Usual order: `/acc-design` → `/acc-build` → `/acc-ship` → `/acc-pr-review`.
 
 ## Agents
 

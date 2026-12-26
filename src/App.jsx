@@ -8,6 +8,7 @@ import Dashboard from './pages/Dashboard'
 import EditGoal from './pages/EditGoal'
 import GoalDetails from './pages/GoalDetails'
 import GroupDetails from './pages/GroupDetails'
+import Guide from './pages/Guide'
 import Groups from './pages/Groups'
 import MyGoals from './pages/MyGoals'
 import NotFound from './pages/NotFound'
@@ -33,6 +34,7 @@ function App() {
             >
               <Route index element={<Dashboard />} />
               <Route path="timer" element={<Timer />} />
+              <Route path="guide" element={<Guide />} />
               <Route path="checkin" element={<CheckIn />} />
               <Route path="review" element={<Review />} />
               <Route path="goals" element={<MyGoals />} />

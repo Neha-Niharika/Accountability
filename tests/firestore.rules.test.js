@@ -665,6 +665,16 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertFails(setDoc(doc(db('bob'), 'users/alice/counters/water'), counter()))
   })
 
+  test('only you record which tutorial you have seen', async () => {
+    const item = doc(db('alice'), 'users/alice/settings/tutorial')
+    await assertSucceeds(setDoc(item, { seen: 1 }))
+    await assertSucceeds(setDoc(item, { seen: 2 }))
+    await assertFails(setDoc(item, { seen: -1 }))
+    await assertFails(setDoc(item, { seen: 1, extra: true }))
+    await assertFails(setDoc(doc(db('alice'), 'users/alice/settings/other'), { seen: 1 }))
+    await assertFails(getDoc(doc(db('bob'), 'users/alice/settings/tutorial')))
+  })
+
   test('a focus session cannot be edited', async () => {
     const item = doc(db('alice'), 'users/alice/sessions/s1')
     await setDoc(item, session())
