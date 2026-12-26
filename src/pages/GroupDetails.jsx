@@ -357,19 +357,22 @@ function GroupDetails() {
         </ul>
       </header>
 
-      <div className="segmented" role="group" aria-label="Group view">
-        {Object.entries(VIEWS).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="segmented-option"
-            aria-pressed={view === value}
-            onClick={() => setView(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* With no goals every tab would show the same empty page. */}
+      {goals.length > 0 && (
+        <div className="segmented" role="group" aria-label="Group view">
+          {Object.entries(VIEWS).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className="segmented-option"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {message && <p className="status status-success page-status">{message}</p>}
       {actionError && <p className="status status-error page-status">{actionError}</p>}
@@ -420,7 +423,7 @@ function GroupDetails() {
                   stakes={data.stakes}
                   onSubmit={handleSaveStakes}
                   heading="For everyone in the group"
-                  help="One reward and one punishment for every member. Leave both empty to remove them."
+                  help="Judged every week. Leave reward and punishment both empty to remove them."
                   idPrefix="group-stakes-"
                 />
               </details>

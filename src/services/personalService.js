@@ -3,8 +3,11 @@
 // Data model, under users/{uid}:
 //   settings/profile     { sex }                      'female' | 'male' | 'unsaid'
 //   tasks/{id}           { title, date, top, done }   planner to-dos
-//   plans/{id}           { title, month, weekly, done, goalIds, createdAt }
+//   plans/{id}           { title, month, weekly, done, goalIds, createdAt,
+//                          endDate?, rewards?, claimed? }
 //                        done: { <monday>: [indexes of weekly steps done] }
+//                        rewards: texts for 25, 50, 75 and 100 percent
+//                        claimed: the percent marks already enjoyed
 //   vision/{id}          { title, theme, planId?, createdAt }
 //                        planId: the big goal this picture belongs to
 //   periods/{start}      { start, end }
@@ -65,6 +68,12 @@ export const addPlan = (uid, { title, month, weekly, goalIds }) =>
 export async function savePlanDone(uid, id, done) {
   ensureOnline()
   await updateDoc(doc(col(uid, 'plans'), id), { done })
+}
+
+// `change` is { endDate, rewards } or { claimed }.
+export async function savePlanRewards(uid, id, change) {
+  ensureOnline()
+  await updateDoc(doc(col(uid, 'plans'), id), change)
 }
 
 export const getVision = async (uid) => rows(await getDocs(col(uid, 'vision'))).sort(oldestFirst)

@@ -32,5 +32,6 @@ export const SAMPLE_REWARDS = ['Eat out', 'Hot chocolate', 'Shopping', 'Spa day'
 
 export const SAMPLE_PUNISHMENTS = ['Skip tea for 7 days', 'Skip Instagram for 7 days', 'Put 500 rupees in piggy bank']
 
-// The group streak counts a day when at least this share of its daily goals is done.
+// The share of the week's check-ins everyone in a group must reach, unless the
+// owner picks another.
 export const GROUP_PERCENT_NEEDED = 80

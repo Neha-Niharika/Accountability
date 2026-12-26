@@ -3236,3 +3236,133 @@ label.card.check-field {
   margin: 0;
   font-size: 18px;
 }
+
+/* Rewards on the way to a big goal: one bar with a flag at each mark. */
+.goal-rewards {
+  margin-bottom: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.goal-rewards p {
+  margin: 0;
+}
+
+.mile-track {
+  position: relative;
+  height: 12px;
+  margin: var(--space-5) var(--space-3) 0 0;
+  border-radius: 999px;
+  background: var(--sage-30);
+}
+
+.mile-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--heat-3);
+  transition: width 0.4s;
+}
+
+.mile-flag {
+  position: absolute;
+  top: -24px;
+  transform: translateX(-50%);
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.mile-flag-on {
+  filter: none;
+  opacity: 1;
+}
+
+.mile-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.mile-row strong {
+  flex: none;
+  width: 3em;
+}
+
+.mile-row input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--sage);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+
+.mile-row .btn {
+  flex: none;
+  min-width: 96px;
+  white-space: nowrap;
+}
+
+/* The group's weekly deal: the verdict and one bar per member. */
+.stakes-panel h3 {
+  margin: var(--space-2) 0 0;
+  font-size: 16px;
+}
+
+.stakes-panel > .deal-verdict {
+  padding: var(--space-3);
+  border-radius: var(--radius-small);
+  font-size: 15px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.deal-win {
+  background: var(--heat-0);
+}
+
+.deal-risk {
+  background: var(--red-10);
+}
+
+.stakes-members li.deal-member {
+  display: grid;
+  justify-content: stretch;
+  gap: 6px;
+}
+
+.deal-member-name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-weight: 800;
+}
+
+.deal-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--sage-30);
+}
+
+.deal-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sage-text, #56655f);
+}
+
+.deal-fill-met {
+  background: var(--heat-3);
+}
+
+.deal-mark {
+  position: absolute;
+  top: -4px;
+  width: 2px;
+  height: 18px;
+  background: var(--charcoal);
+}

@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { useLoad } from '../hooks/useLoad'
 import { CHEER_LINES, getCheers, sendCheer } from '../services/cheerService'
 import { getGroupErrorMessage } from '../services/groupService'
-import { dateKeysBetween } from '../utils/dates'
-import { weekRanking } from '../utils/planning'
+import { GROUP_PERCENT_NEEDED } from '../utils/constants'
+import { weekResult } from '../utils/groupDeal'
 
 function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekStartKey }) {
   const { data: cheers, setData, error } = useLoad(`cheers|${groupId}|${todayKey}`, () => getCheers(groupId, todayKey), [])
@@ -13,6 +13,10 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
   const me = members.find((member) => member.id === myUid)
   const friends = members.filter((member) => member.id !== myUid)
   const received = cheers.filter((cheer) => cheer.to === myUid)
+  // The same percentages as the Rewards tab, best first. The pass mark doesn't change them.
+  const ranking = weekResult(goals, members, checkins, weekStartKey, GROUP_PERCENT_NEEDED, todayKey).rows.sort(
+    (a, b) => b.percent - a.percent || a.name.localeCompare(b.name),
+  )
 
   async function send(friend, kind) {
     setActionError('')
@@ -59,7 +63,7 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
 
       <h2 className="section-title">This week</h2>
       <ol className="card leaderboard">
-        {weekRanking(goals, members, checkins, dateKeysBetween(weekStartKey, todayKey)).map((member, index) => (
+        {ranking.map((member, index) => (
           <li key={member.id}>
             <span className="step-number">{index + 1}</span>
             <span>{member.id === myUid ? 'You' : member.name}</span>

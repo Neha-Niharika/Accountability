@@ -21,6 +21,12 @@ export async function hasCheckin(uid, dateKey) {
   return (await getDoc(checkinDoc(uid, dateKey))).exists()
 }
 
+// Today's saved answers, or null.
+export async function getCheckin(uid, dateKey) {
+  const snapshot = await getDoc(checkinDoc(uid, dateKey))
+  return snapshot.exists() ? snapshot.data() : null
+}
+
 export async function saveCheckin(uid, dateKey, { note, done, missed, lessons }) {
   ensureOnline()
   await setDoc(checkinDoc(uid, dateKey), { date: dateKey, note: note.trim(), done, missed, lessons, updatedAt: serverTimestamp() })

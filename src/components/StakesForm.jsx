@@ -1,9 +1,9 @@
-// Set a reward (earned every N streak days) and a punishment (owed when the
-// streak breaks). The samples fill a field in one tap; anything can be typed.
-// Leaving both empty and saving removes them.
+// Set the group's shared reward and punishment, and the share of the week
+// everyone must reach. The samples fill a field in one tap; anything can be
+// typed. Leaving both empty and saving removes them.
 import { useState } from 'react'
 import { getFirestoreErrorMessage } from '../services/goalService'
-import { SAMPLE_PUNISHMENTS, SAMPLE_REWARDS } from '../utils/constants'
+import { GROUP_PERCENT_NEEDED, SAMPLE_PUNISHMENTS, SAMPLE_REWARDS } from '../utils/constants'
 import { validateStakes } from '../utils/validation'
 import FormField from './FormField'
 
@@ -11,7 +11,7 @@ function initialValues(stakes) {
   return {
     reward: stakes?.reward ?? '',
     punishment: stakes?.punishment ?? '',
-    rewardEvery: String(stakes?.rewardEvery ?? 7),
+    need: String(stakes?.need ?? GROUP_PERCENT_NEEDED),
   }
 }
 
@@ -71,7 +71,20 @@ function StakesForm({ stakes, onSubmit, heading = 'Rewards and punishments', hel
       {serverError && <p className="status status-error page-status">{serverError}</p>}
 
       <FormField
-        label="Reward"
+        label="Everyone must reach (%)"
+        name="need"
+        id={`${idPrefix}need`}
+        type="number"
+        inputMode="numeric"
+        min={1}
+        max={100}
+        value={values.need}
+        onChange={(event) => setValue('need', event.target.value)}
+        error={errors.need}
+      />
+
+      <FormField
+        label="Shared reward"
         name="reward"
         id={`${idPrefix}reward`}
         value={values.reward}
@@ -83,20 +96,7 @@ function StakesForm({ stakes, onSubmit, heading = 'Rewards and punishments', hel
       {renderSamples('reward', SAMPLE_REWARDS)}
 
       <FormField
-        label="Earn it every … streak days"
-        name="rewardEvery"
-        id={`${idPrefix}reward-every`}
-        type="number"
-        inputMode="numeric"
-        min={1}
-        max={365}
-        value={values.rewardEvery}
-        onChange={(event) => setValue('rewardEvery', event.target.value)}
-        error={errors.rewardEvery}
-      />
-
-      <FormField
-        label="Punishment when the streak breaks"
+        label="Shared punishment"
         name="punishment"
         id={`${idPrefix}punishment`}
         value={values.punishment}

@@ -38,10 +38,13 @@ alphabet (`utils/groupCode.js`).
 - Counter goals (`utils/counters.js`) keep an amount per date; week and month totals are sums.
   They show in Week, Month, check-in and review, and never affect streaks.
 - A document existing means done (`progress`, `checkins`) or claimed (`stakeClaims`). Undo deletes it.
-- Streaks count daily goals only. Personal needs 100% of due goals, a group needs 80%
-  (`GROUP_PERCENT_NEEDED`). A day with nothing due is skipped. An unfinished today never breaks one.
-- Group rewards and punishments are computed from the streak, not stored; only settings and
-  claims are. Events before `stakes.since` do not count.
+- Streaks count daily goals only and need 100% of due goals. A day with nothing due is skipped.
+  An unfinished today never breaks one.
+- The group deal is judged per Monday–Sunday week (`utils/groupDeal.js`): every member must reach
+  `need` percent or all get the punishment. Results are computed, not stored; only settings and
+  claims are. Weeks before `stakes.since` or `WEEKLY_DEAL_FROM` do not count.
+- A plan's rewards at 25/50/75/100% count steps done out of all steps up to its `endDate`
+  (`utils/goalRewards.js`).
 - Personal rewards are a list (`rewardItems`): good days since `startedOn` against a random target
   per cost band; an uncovered missed day adds 7 (`utils/rewards.js`).
 - Personal streaks have freezes from `FREEZES_FROM` (1 per 7 good days, at most 2, computed).
@@ -49,7 +52,8 @@ alphabet (`utils/groupCode.js`).
   title); cards without a plan are picture only.
 - Planner to-dos, plans, the vision board and the period log are private and never affect
   streaks. A plan's daily steps are ordinary goals; deleting the plan keeps them.
-- Points and levels are computed from good days; the group leaderboard from this week's check-ins.
+- Points and levels are computed from good days; the group leaderboard shows the same week percent
+  as the deal (`weekResult`).
 - Group goals have no dates of their own; they take the group's (`withDates`). Old groups have
   none and start on their creation day.
 - Only the group owner manages goals, dates and stakes, and may check in for another member.

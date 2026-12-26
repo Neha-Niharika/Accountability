@@ -226,6 +226,19 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
 
+    // A group's shared deal: `need` is the percent of a week every member must
+    // reach. At least one of reward and punishment must be filled in.
+    function isValidGroupDeal(data) {
+      return hasExactly(data, ['reward', 'punishment', 'need', 'since',
+          'updatedAt'])
+        && isText(data.reward, 0, 60)
+        && isText(data.punishment, 0, 60)
+        && data.reward.size() + data.punishment.size() > 0
+        && data.need is int && data.need >= 1 && data.need <= 100
+        && isDateKey(data.since)
+        && data.updatedAt == request.time;
+    }
+
     // A reward marked claimed or a punishment marked done. `label` keeps the
     // text it had then, in case the stakes change later.
     function isValidClaim(data) {
@@ -317,10 +330,25 @@ service cloud.firestore {
         && data.done is bool;
     }
 
-    // Rules can't check each item of a list or map, only how many there are.
+    // Item `at` of a short list, if there is one.
+    function isShortText(list, at) {
+      return list.size() <= at || isText(list[at], 0, 60);
+    }
+
+    // Rules can't check each item of a long list or a map, only how many there are.
     function isValidPlan(data) {
-      return hasExactly(data, ['title', 'month', 'weekly', 'done', 'goalIds',
-          'createdAt'])
+      // endDate, rewards and claimed are optional, so older plans still save.
+      let required = ['title', 'month', 'weekly', 'done', 'goalIds', 'createdAt'];
+      return data.keys().hasAll(required)
+        && data.keys().hasOnly(required.concat(['endDate', 'rewards', 'claimed']))
+        && (data.get('endDate', '') == '' || isDateKey(data.get('endDate', '')))
+        && data.get('rewards', []) is list && data.get('rewards', []).size() <= 4
+        && isShortText(data.get('rewards', []), 0)
+        && isShortText(data.get('rewards', []), 1)
+        && isShortText(data.get('rewards', []), 2)
+        && isShortText(data.get('rewards', []), 3)
+        && data.get('claimed', []) is list
+        && data.get('claimed', []).hasOnly([25, 50, 75, 100])
         && isText(data.title, 1, 100)
         && isText(data.month, 0, 100)
         && data.weekly is list && data.weekly.size() <= 5
@@ -445,9 +473,9 @@ service cloud.firestore {
           && isValidPlan(request.resource.data)
           && request.resource.data.createdAt == request.time;
 
-        // Only the weekly ticks change.
+        // Weekly ticks and the rewards on the way change.
         allow update: if isOwner(userId)
-          && onlyChanged(['done'])
+          && onlyChanged(['done', 'endDate', 'rewards', 'claimed'])
           && isValidPlan(request.resource.data);
       }
 
@@ -623,7 +651,7 @@ service cloud.firestore {
 
         allow create, update: if isGroupOwner(groupId)
           && stakesId == 'settings'
-          && isValidStakes(request.resource.data);
+          && isValidGroupDeal(request.resource.data);
 
         allow delete: if isGroupOwner(groupId);
       }
