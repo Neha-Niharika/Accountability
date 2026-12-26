@@ -11,6 +11,7 @@ import MonthView from '../components/MonthView'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
 import SexQuestion from '../components/SexQuestion'
+import Skeleton from '../components/Skeleton'
 import StarBurst from '../components/StarBurst'
 import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
@@ -310,7 +311,7 @@ function Dashboard() {
 
       <div className="today-layout">
       {goalsLoading || groupsLoading ? (
-        <p className="page-loading">Loading your goals…</p>
+        <Skeleton label="Loading your goals…" />
       ) : goalsError ? (
         <LoadError message={goalsError} />
       ) : goals.length === 0 && groupItems.length === 0 && view !== 'week' && view !== 'month' ? (
@@ -330,7 +331,7 @@ function Dashboard() {
       ) : view === 'rewards' ? (
         <RewardsView uid={user.uid} goals={goals} today={today} />
       ) : progressLoading ? (
-        <p className="page-loading">Loading today’s progress…</p>
+        <Skeleton label="Loading today’s progress…" />
       ) : progressError ? (
         <LoadError message={progressError} />
       ) : entries.length === 0 ? (
@@ -424,7 +425,7 @@ function Dashboard() {
         <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
       )}
       </div>
-      {view === 'today' && (
+      {view === 'today' && !loading && (
         <Link to="/goals/new" className="btn btn-primary btn-block new-goal">
           New goal
         </Link>

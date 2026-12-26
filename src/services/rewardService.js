@@ -15,7 +15,10 @@ function rewardsCollection(uid) {
 
 export async function getRewards(uid) {
   const snapshot = await getDocs(rewardsCollection(uid))
-  return snapshot.docs.map((reward) => ({ id: reward.id, ...reward.data() }))
+  // Oldest first; ID order is random.
+  return snapshot.docs
+    .map((reward) => ({ id: reward.id, ...reward.data() }))
+    .sort((a, b) => (a.createdAt?.toMillis() ?? 0) - (b.createdAt?.toMillis() ?? 0))
 }
 
 export async function addReward(uid, { name, cost }, todayKey) {

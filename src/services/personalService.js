@@ -14,6 +14,9 @@ import { ensureOnline } from '../utils/network'
 const col = (uid, name) => collection(db, 'users', uid, name)
 const rows = (snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
 
+// Firestore returns documents in ID order, which is random for generated IDs.
+const oldestFirst = (a, b) => (a.createdAt?.toMillis?.() ?? 0) - (b.createdAt?.toMillis?.() ?? 0)
+
 async function add(uid, name, data) {
   ensureOnline()
   const ref = await addDoc(col(uid, name), data)
@@ -39,14 +42,21 @@ export async function getTasks(uid, fromKey, toKey) {
   return rows(await getDocs(query(col(uid, 'tasks'), where('date', '>=', fromKey), where('date', '<=', toKey))))
 }
 
-export const addTask = (uid, title, date) => add(uid, 'tasks', { title: title.trim(), date, top: false, done: false })
+// To-dos have no creation time, so the ID starts with one: the order added.
+export async function addTask(uid, title, date) {
+  ensureOnline()
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+  const task = { title: title.trim(), date, top: false, done: false }
+  await setDoc(doc(col(uid, 'tasks'), id), task)
+  return { id, ...task }
+}
 
 export async function updateTask(uid, id, change) {
   ensureOnline()
   await updateDoc(doc(col(uid, 'tasks'), id), change)
 }
 
-export const getPlans = async (uid) => rows(await getDocs(col(uid, 'plans')))
+export const getPlans = async (uid) => rows(await getDocs(col(uid, 'plans'))).sort(oldestFirst)
 
 export const addPlan = (uid, { title, month, weekly, goalIds }) =>
   add(uid, 'plans', { title, month, weekly, goalIds, done: {}, createdAt: serverTimestamp() })
@@ -56,7 +66,7 @@ export async function savePlanDone(uid, id, done) {
   await updateDoc(doc(col(uid, 'plans'), id), { done })
 }
 
-export const getVision = async (uid) => rows(await getDocs(col(uid, 'vision')))
+export const getVision = async (uid) => rows(await getDocs(col(uid, 'vision'))).sort(oldestFirst)
 
 export const addVisionCard = (uid, title, theme) =>
   add(uid, 'vision', { title: title.trim(), theme, createdAt: serverTimestamp() })

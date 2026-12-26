@@ -4,6 +4,7 @@ import { useOnlineStatus } from '../hooks/useOnlineStatus'
 import { TimerProvider } from '../context/TimerProvider'
 import CheckinReminder from './CheckinReminder'
 import Navbar from './Navbar'
+import TimerChip from './TimerChip'
 import TutorialGate from './TutorialGate'
 
 function AppLayout() {
@@ -19,6 +20,7 @@ function AppLayout() {
       )}
       <CheckinReminder />
       <TutorialGate />
+      <TimerChip />
       {/* A new key on each page change replays the CSS fade-in transition. */}
       <main className="container page-transition" key={location.pathname}>
         {/* React Router renders the matching child route here. */}

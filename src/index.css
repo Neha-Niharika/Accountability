@@ -3054,3 +3054,95 @@ a.avatar {
 .dashboard-grid > .period-nav {
   margin-bottom: var(--space-4);
 }
+
+/* The Week and Month summary, in one short row. */
+.hero-card.period-hero {
+  margin-bottom: var(--space-4);
+  padding: var(--space-4);
+}
+
+.period-hero h2 {
+  margin: 0 0 var(--space-3);
+  font-size: 18px;
+}
+
+.period-hero .bento-grid {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.period-hero .bento {
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: var(--space-2);
+}
+
+.period-hero .bento p {
+  margin: 0;
+}
+
+.period-hero .progress-bar {
+  margin-top: var(--space-3);
+}
+
+.period-hero-note {
+  margin: var(--space-2) 0 0;
+  color: var(--charcoal);
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.timer-chip {
+  position: fixed;
+  top: max(8px, env(safe-area-inset-top));
+  left: 50%;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  transform: translateX(-50%);
+  border-radius: 999px;
+  background: var(--charcoal);
+  box-shadow: var(--shadow);
+  color: var(--white);
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.skeleton {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.skeleton-block {
+  display: block;
+  height: 84px;
+  border-radius: var(--radius-item);
+  background: var(--sage-20);
+  animation: skeleton-pulse 1.2s ease-in-out infinite alternate;
+}
+
+.skeleton-tall {
+  height: 190px;
+}
+
+/* Counters wait with the rest, instead of appearing on their own. */
+.today-layout:has(> .skeleton) > :not(.skeleton) {
+  display: none;
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-block {
+    animation: none;
+  }
+}
