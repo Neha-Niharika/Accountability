@@ -35,7 +35,8 @@ alphabet (`utils/groupCode.js`).
   record (once if unset).
 - Daily minimum: up to 3 personal daily goals with `coreSince`/`coreUntil` dates. On days it has
   goals, only they count for the personal streak (`utils/minimum.js`).
-- Counter goals (`utils/counters.js`) restart each day, week or month and never affect streaks.
+- Counter goals (`utils/counters.js`) keep an amount per date; week and month totals are sums.
+  They show in Week, Month, check-in and review, and never affect streaks.
 - A document existing means done (`progress`, `checkins`) or claimed (`stakeClaims`). Undo deletes it.
 - Streaks count daily goals only. Personal needs 100% of due goals, a group needs 80%
   (`GROUP_PERCENT_NEEDED`). A day with nothing due is skipped. An unfinished today never breaks one.

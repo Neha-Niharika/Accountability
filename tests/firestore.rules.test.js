@@ -649,13 +649,16 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
 
   test('counter goals are yours, with known fields', async () => {
     const counter = (extra = {}) => ({
-      name: 'Water', mark: '💧', unit: 'ml', step: 250, target: 3000, period: 'day', periodKey: '2026-10-05', count: 250,
+      name: 'Water', mark: '💧', unit: 'ml', step: 250, target: 3000, period: 'day', since: '2026-10-05',
+      days: { '2026-10-05': 250 },
       ...extra,
     })
     const item = doc(db('alice'), 'users/alice/counters/water')
     await assertSucceeds(setDoc(item, counter()))
-    await assertSucceeds(setDoc(item, counter({ count: 500 })))
-    await assertFails(setDoc(item, counter({ count: -250 })))
+    // One more day is merged into the rest, as the app does it.
+    await assertSucceeds(setDoc(item, counter({ days: { '2026-10-06': 500 } }), { merge: true }))
+    await assertFails(setDoc(item, counter({ days: 250 })))
+    await assertFails(setDoc(item, counter({ since: 'yesterday' })))
     await assertFails(setDoc(item, counter({ period: 'year' })))
     await assertFails(setDoc(item, counter({ extra: true })))
     await assertFails(getDoc(doc(db('bob'), 'users/alice/counters/water')))

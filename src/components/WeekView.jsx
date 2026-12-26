@@ -13,6 +13,7 @@ import { frequencyLabel } from '../utils/constants'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { completionPercent } from '../utils/progress'
 import { goalStreak, isGoalInRange, nextMilestone, periodStats } from '../utils/stats'
+import CounterWeek from './CounterWeek'
 import { CategoryIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon, InfoIcon } from './Icons'
 import LoadError from './LoadError'
 import PeriodHero from './PeriodHero'
@@ -225,6 +226,7 @@ function WeekView({ uid, goals, today }) {
                 })}
               </ul>
             )}
+            <CounterWeek uid={uid} days={days} todayKey={todayKey} />
           </div>
         </>
       )}

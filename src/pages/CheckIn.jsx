@@ -4,12 +4,14 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import LoadError from '../components/LoadError'
 import { useAuth } from '../hooks/useAuth'
+import { useCounters } from '../hooks/useCounters'
 import { useGoals } from '../hooks/useGoals'
 import { useProgressRange } from '../hooks/useProgressRange'
 import { useToday } from '../hooks/useToday'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { saveCheckin } from '../services/reviewService'
+import { amountText, isMetOn, listCounters, countOn } from '../utils/counters'
 import { startOfWeek, toDateKey } from '../utils/dates'
 import { isLessonComplete, MISSED_REASONS } from '../utils/lessons'
 import { isDoneForPeriod, isGoalDueOn } from '../utils/progress'
@@ -29,6 +31,7 @@ function CheckIn() {
     weekStartKey,
     todayKey,
   )
+  const counters = useCounters(user.uid)
   const [answers, setAnswers] = useState({})
   const [note, setNote] = useState('')
   // For missed goals: goal id -> { reason, next }.
@@ -36,8 +39,9 @@ function CheckIn() {
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
-  if (loading || progress.loading) return <p className="page-loading">Loading today…</p>
-  if (error || progress.error) return <LoadError message={error || progress.error} />
+  if (loading || progress.loading || counters.loading) return <p className="page-loading">Loading today…</p>
+  const loadError = error || progress.error || counters.error
+  if (loadError) return <LoadError message={loadError} />
 
   const datesFor = (goal) => progress.doneDatesByGoal.get(goal.id) ?? new Set()
   // A weekly goal already met on another day has nothing to ask about.
@@ -47,6 +51,9 @@ function CheckIn() {
   // Already ticked counts as answered.
   const answerFor = (goal) => answers[goal.id] ?? (datesFor(goal).has(todayKey) ? true : undefined)
 
+  // Daily counters answer themselves from today's count.
+  const counted = listCounters(counters.saved, todayKey).filter((counter) => counter.period === 'day')
+
   async function handleSave(event) {
     event.preventDefault()
     if (asked.some((goal) => answerFor(goal) === undefined)) {
@@ -54,7 +61,13 @@ function CheckIn() {
       return
     }
     const missed = asked.filter((goal) => !answerFor(goal))
-    if (!missed.every((goal) => isLessonComplete(lessons[goal.id]))) {
+    // Everything missed, goals and counters, each needing a reason.
+    const short = counted.filter((counter) => !isMetOn(counter, todayKey))
+    const allMissed = [
+      ...missed.map((goal) => ({ key: goal.id, title: goal.title })),
+      ...short.map((counter) => ({ key: `counter:${counter.id}`, title: counter.name })),
+    ]
+    if (!allMissed.every((item) => isLessonComplete(lessons[item.key]))) {
       setFormError('For each missed one, pick a reason and write what you’ll do differently.')
       return
     }
@@ -73,14 +86,19 @@ function CheckIn() {
           return next
         })
       }
+      // Water not saved yet is saved at zero, so the review knows it was missed.
+      // Saved counters are left alone: another device may have added to them.
+      for (const counter of counted.filter((item) => !counters.saved.some((other) => other.id === item.id))) {
+        await counters.setDay(counter, todayKey, 0)
+      }
       await saveCheckin(user.uid, todayKey, {
         note,
-        done: asked.length - missed.length,
-        missed: missed.length,
-        lessons: missed.map((goal) => ({
-          title: goal.title,
-          reason: lessons[goal.id].reason,
-          next: lessons[goal.id].next.trim(),
+        done: asked.length + counted.length - allMissed.length,
+        missed: allMissed.length,
+        lessons: allMissed.map((item) => ({
+          title: item.title,
+          reason: lessons[item.key].reason,
+          next: lessons[item.key].next.trim(),
         })),
       })
       navigate('/')
@@ -92,6 +110,35 @@ function CheckIn() {
 
   function setLesson(goalId, field, value) {
     setLessons((previous) => ({ ...previous, [goalId]: { ...previous[goalId], [field]: value } }))
+  }
+
+  function whyFields(key) {
+    return (
+      <div className="checkin-why">
+        <div className="form-field">
+          <label htmlFor={`reason-${key}`}>Why did you miss it?</label>
+          <select
+            id={`reason-${key}`}
+            value={lessons[key]?.reason ?? ''}
+            onChange={(event) => setLesson(key, 'reason', event.target.value)}
+          >
+            <option value="">Pick a reason</option>
+            {MISSED_REASONS.map((reason) => (
+              <option key={reason}>{reason}</option>
+            ))}
+          </select>
+        </div>
+        <div className="form-field">
+          <label htmlFor={`next-${key}`}>What can you do differently?</label>
+          <input
+            id={`next-${key}`}
+            value={lessons[key]?.next ?? ''}
+            maxLength={MAX_NOTE_LENGTH}
+            onChange={(event) => setLesson(key, 'next', event.target.value)}
+          />
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -121,32 +168,18 @@ function CheckIn() {
                 </button>
               ))}
             </fieldset>
-            {answerFor(goal) === false && (
-              <div className="checkin-why">
-                <div className="form-field">
-                  <label htmlFor={`reason-${goal.id}`}>Why did you miss it?</label>
-                  <select
-                    id={`reason-${goal.id}`}
-                    value={lessons[goal.id]?.reason ?? ''}
-                    onChange={(event) => setLesson(goal.id, 'reason', event.target.value)}
-                  >
-                    <option value="">Pick a reason</option>
-                    {MISSED_REASONS.map((reason) => (
-                      <option key={reason}>{reason}</option>
-                    ))}
-                  </select>
-                </div>
-                <div className="form-field">
-                  <label htmlFor={`next-${goal.id}`}>What can you do differently?</label>
-                  <input
-                    id={`next-${goal.id}`}
-                    value={lessons[goal.id]?.next ?? ''}
-                    maxLength={MAX_NOTE_LENGTH}
-                    onChange={(event) => setLesson(goal.id, 'next', event.target.value)}
-                  />
-                </div>
-              </div>
-            )}
+            {answerFor(goal) === false && whyFields(goal.id)}
+          </div>
+        ))}
+        {counted.map((counter) => (
+          <div key={counter.id}>
+            <div className="card checkin-row">
+              <span>{counter.name}</span>
+              <span className="muted">
+                {isMetOn(counter, todayKey) ? 'Achieved' : 'Missed'} · {amountText(counter, countOn(counter, todayKey))}
+              </span>
+            </div>
+            {!isMetOn(counter, todayKey) && whyFields(`counter:${counter.id}`)}
           </div>
         ))}
         <div className="form-field">

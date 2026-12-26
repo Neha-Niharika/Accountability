@@ -1,5 +1,5 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
-import { amountText, countNow, periodKeyFor } from '../src/utils/counters.js'
+import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
 import { isLessonComplete } from '../src/utils/lessons.js'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
@@ -331,13 +331,26 @@ describe('focus timer', () => {
 })
 
 describe('counter goals', () => {
-  const water = { period: 'day', periodKey: '2026-12-26', count: 750 }
+  const water = { period: 'day', target: 3000, since: '2026-12-23', days: { '2026-12-23': 3000, '2026-12-26': 750 } }
 
-  test('a count applies only to its own day, week or month', () => {
-    assert.equal(countNow(water, '2026-12-26', '2026-12-21'), 750)
-    assert.equal(countNow(water, '2026-12-27', '2026-12-21'), 0)
-    assert.equal(periodKeyFor('week', '2026-12-26', '2026-12-21'), '2026-12-21')
-    assert.equal(periodKeyFor('month', '2026-12-26', '2026-12-21'), '2026-12')
+  test('each day has its own count, and weeks and months add theirs up', () => {
+    assert.equal(periodTotal(water, '2026-12-26'), 750)
+    assert.equal(periodTotal(water, '2026-12-27'), 0)
+    const days = { '2026-11-30': 1, '2026-12-21': 2, '2026-12-27': 3, '2026-12-28': 4 }
+    assert.equal(periodTotal({ period: 'week', days }, '2026-12-26'), 5)
+    assert.equal(periodTotal({ period: 'month', days }, '2026-12-26'), 9)
+  })
+
+  test('only past days since it was added can be missed', () => {
+    assert.equal(isMetOn(water, '2026-12-23'), true)
+    assert.equal(isMissedOn(water, '2026-12-22', '2026-12-26'), false)
+    assert.equal(isMissedOn(water, '2026-12-24', '2026-12-26'), true)
+    assert.equal(isMissedOn(water, '2026-12-26', '2026-12-26'), false)
+    assert.equal(isMissedOn({ ...water, period: 'week' }, '2026-12-24', '2026-12-26'), false)
+  })
+
+  test('water is listed before its first glass', () => {
+    assert.deepEqual(listCounters([], '2026-12-26').map((counter) => counter.id), ['water'])
   })
 
   test('amounts read naturally', () => {

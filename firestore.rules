@@ -294,16 +294,19 @@ service cloud.firestore {
     }
 
     function isValidCounter(data) {
+      // `days` maps a date to an amount. Rules can't check each entry, only how
+      // many there are; a counter is readable by its owner alone.
       return hasExactly(data, ['name', 'mark', 'unit', 'step', 'target',
-          'period', 'periodKey', 'count'])
+          'period', 'since', 'days'])
         && isText(data.name, 1, 60)
         && isText(data.mark, 1, 8)
         && isText(data.unit, 1, 20)
         && data.step is int && data.step >= 1 && data.step <= 100000
         && data.target is int && data.target >= 1 && data.target <= 10000000
         && data.period in ['day', 'week', 'month']
-        && isText(data.periodKey, 7, 10)
-        && isCount(data.count, 20000000);
+        && isDateKey(data.since)
+        && data.days is map
+        && data.days.size() <= 4000;
     }
 
     // ------------------------------------------------------------ Rules
