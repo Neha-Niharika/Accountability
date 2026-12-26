@@ -141,6 +141,24 @@ function Review() {
           ))}
       </div>
 
+      {checkins.some((checkin) => checkin.lessons?.length) && (
+        <>
+          <h2 className="section-title">Why, and next time</h2>
+          <div className="card">
+            {checkins.flatMap((checkin) =>
+              (checkin.lessons ?? []).map((lesson, index) => (
+                <p key={`${checkin.date}-${index}`}>
+                  <strong>{lesson.title}</strong>{' '}
+                  <span className="muted">
+                    {weekdayFormatter.format(parseDateKey(checkin.date))}: {lesson.reason}. Next time: {lesson.next}
+                  </span>
+                </p>
+              )),
+            )}
+          </div>
+        </>
+      )}
+
       <h2 className="section-title">Rewards</h2>
       <div className="card">
         <p className="today-summary-count">

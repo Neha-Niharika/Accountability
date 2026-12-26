@@ -2579,3 +2579,112 @@ button {
     margin-top: 0;
   }
 }
+
+/* ==========================================================================
+   Counter goals, daily win and missed-task reasons
+   ========================================================================== */
+.counter-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+}
+
+.counter-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  min-height: 64px;
+  border: none;
+  background: none;
+  font-size: 30px;
+  cursor: pointer;
+}
+
+.counter-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.counter-text progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #2f6b52;
+}
+
+.glass-empty {
+  fill: #eef3f4;
+}
+
+.glass-water {
+  fill: #4aa8d8;
+  transition: y 0.5s ease, height 0.5s ease;
+}
+
+.glass-outline {
+  fill: none;
+  stroke: #2f5c70;
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+
+.counter-choice {
+  display: flex;
+  width: 100%;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  text-align: left;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.counter-choice .muted {
+  display: block;
+  font-weight: 400;
+}
+
+.daily-win {
+  margin-bottom: var(--space-3);
+  padding: var(--space-4);
+  background: #f4f0fb;
+  border-color: #ddd2f0;
+}
+
+.daily-win .btn {
+  margin-top: var(--space-2);
+}
+
+.daily-win-clock {
+  font-size: 40px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.checkin-why {
+  margin: 0 0 var(--space-4) var(--space-4);
+}
+
+.checkin-why select {
+  width: 100%;
+}
+
+.reward-list .feed-item {
+  border-radius: 22px;
+}
+
+.btn-pill {
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-water {
+    transition: none;
+  }
+}

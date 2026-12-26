@@ -11,6 +11,7 @@ import { getFirestoreErrorMessage } from '../services/goalService'
 import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { saveCheckin } from '../services/reviewService'
 import { startOfWeek, toDateKey } from '../utils/dates'
+import { isLessonComplete, MISSED_REASONS } from '../utils/lessons'
 import { isDoneForPeriod, isGoalDueOn } from '../utils/progress'
 import { MAX_NOTE_LENGTH } from '../utils/validation'
 
@@ -30,6 +31,8 @@ function CheckIn() {
   )
   const [answers, setAnswers] = useState({})
   const [note, setNote] = useState('')
+  // For missed goals: goal id -> { reason, next }.
+  const [lessons, setLessons] = useState({})
   const [saving, setSaving] = useState(false)
   const [formError, setFormError] = useState('')
 
@@ -50,6 +53,11 @@ function CheckIn() {
       setFormError('Answer each goal first.')
       return
     }
+    const missed = asked.filter((goal) => !answerFor(goal))
+    if (!missed.every((goal) => isLessonComplete(lessons[goal.id]))) {
+      setFormError('For each missed one, pick a reason and write what you’ll do differently.')
+      return
+    }
     setFormError('')
     setSaving(true)
     try {
@@ -65,13 +73,25 @@ function CheckIn() {
           return next
         })
       }
-      const done = asked.filter(answerFor).length
-      await saveCheckin(user.uid, todayKey, { note, done, missed: asked.length - done })
+      await saveCheckin(user.uid, todayKey, {
+        note,
+        done: asked.length - missed.length,
+        missed: missed.length,
+        lessons: missed.map((goal) => ({
+          title: goal.title,
+          reason: lessons[goal.id].reason,
+          next: lessons[goal.id].next.trim(),
+        })),
+      })
       navigate('/')
     } catch (firestoreError) {
       setFormError(getFirestoreErrorMessage(firestoreError))
       setSaving(false)
     }
+  }
+
+  function setLesson(goalId, field, value) {
+    setLessons((previous) => ({ ...previous, [goalId]: { ...previous[goalId], [field]: value } }))
   }
 
   return (
@@ -82,24 +102,52 @@ function CheckIn() {
       <form onSubmit={handleSave} noValidate>
         {asked.length === 0 && <p className="muted">Nothing was due today. You can still leave a note.</p>}
         {asked.map((goal) => (
-          <fieldset key={goal.id} className="card checkin-row">
-            <legend className="visually-hidden">{goal.title}</legend>
-            <span aria-hidden="true">{goal.title}</span>
-            {[
-              [true, 'Achieved'],
-              [false, 'Missed'],
-            ].map(([value, label]) => (
-              <button
-                key={label}
-                type="button"
-                className={`btn btn-small ${answerFor(goal) === value ? 'btn-chosen' : 'btn-secondary'}`}
-                aria-pressed={answerFor(goal) === value}
-                onClick={() => setAnswers((previous) => ({ ...previous, [goal.id]: value }))}
-              >
-                {label}
-              </button>
-            ))}
-          </fieldset>
+          <div key={goal.id}>
+            <fieldset className="card checkin-row">
+              <legend className="visually-hidden">{goal.title}</legend>
+              <span aria-hidden="true">{goal.title}</span>
+              {[
+                [true, 'Achieved'],
+                [false, 'Missed'],
+              ].map(([value, label]) => (
+                <button
+                  key={label}
+                  type="button"
+                  className={`btn btn-small ${answerFor(goal) === value ? 'btn-chosen' : 'btn-secondary'}`}
+                  aria-pressed={answerFor(goal) === value}
+                  onClick={() => setAnswers((previous) => ({ ...previous, [goal.id]: value }))}
+                >
+                  {label}
+                </button>
+              ))}
+            </fieldset>
+            {answerFor(goal) === false && (
+              <div className="checkin-why">
+                <div className="form-field">
+                  <label htmlFor={`reason-${goal.id}`}>Why did you miss it?</label>
+                  <select
+                    id={`reason-${goal.id}`}
+                    value={lessons[goal.id]?.reason ?? ''}
+                    onChange={(event) => setLesson(goal.id, 'reason', event.target.value)}
+                  >
+                    <option value="">Pick a reason</option>
+                    {MISSED_REASONS.map((reason) => (
+                      <option key={reason}>{reason}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="form-field">
+                  <label htmlFor={`next-${goal.id}`}>What can you do differently?</label>
+                  <input
+                    id={`next-${goal.id}`}
+                    value={lessons[goal.id]?.next ?? ''}
+                    maxLength={MAX_NOTE_LENGTH}
+                    onChange={(event) => setLesson(goal.id, 'next', event.target.value)}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
         ))}
         <div className="form-field">
           <label htmlFor="checkin-note">What got in the way, or what else went well? (optional)</label>

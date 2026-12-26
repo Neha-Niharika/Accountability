@@ -1,12 +1,15 @@
 // Rendered inside ProtectedRoute, so `user` is always set here.
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import Counters from '../components/Counters'
+import DailyWin from '../components/DailyWin'
 import EmptyState from '../components/EmptyState'
 import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
+import StarBurst from '../components/StarBurst'
 import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
 import { useAuth } from '../hooks/useAuth'
@@ -89,6 +92,9 @@ function Dashboard() {
   const [selectedCategory, setSelectedCategory] = useState(ALL)
   const [busyKey, setBusyKey] = useState(null)
   const [actionError, setActionError] = useState('')
+  // Goes up on each thing worth celebrating; a new key replays the stars.
+  const [celebrations, setCelebrations] = useState(0)
+  const celebrate = () => setCelebrations((count) => count + 1)
 
   const timer = useTimer()
   const rewards = useLoad(`rewards|${user.uid}|${view}`, () => getRewards(user.uid), [])
@@ -157,6 +163,9 @@ function Dashboard() {
           return next
         })
       }
+      // Stars when this tick is the one that completes the daily minimum.
+      const others = minimumEntries.filter((other) => other.key !== entry.key)
+      if (done && isMinimum(entry) && others.every(isDone)) celebrate()
     } catch (firestoreError) {
       setActionError(group ? getGroupErrorMessage(firestoreError) : getFirestoreErrorMessage(firestoreError))
     } finally {
@@ -324,12 +333,18 @@ function Dashboard() {
             week={weekDots}
             hasMinimum={hasMinimum}
           />
+          <DailyWin
+            uid={user.uid}
+            todayKey={todayKey}
+            earned={streakEntries.length > 0 && streakEntries.every(isDone)}
+            onStart={celebrate}
+          />
           {!rewards.loading && !rewards.error && (
             <Link to="/?view=rewards" className="card nudge">
               {!nextReward
                 ? 'Add a reward to work towards'
                 : nextReward.toGo === 0
-                  ? `You earned ${nextReward.reward.name}! Claim it`
+                  ? `You earned ${nextReward.reward.name}! Pick it`
                   : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
               {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
                 <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
@@ -375,6 +390,11 @@ function Dashboard() {
           </div>
         </div>
       )}
+
+      {view === 'today' && !goalsLoading && !goalsError && (
+        <Counters uid={user.uid} todayKey={todayKey} weekStartKey={weekStartKey} onReached={celebrate} />
+      )}
+      {celebrations > 0 && <StarBurst key={celebrations} />}
     </>
   )
 }

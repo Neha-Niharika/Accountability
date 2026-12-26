@@ -1,4 +1,6 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
+import { amountText, countNow, periodKeyFor } from '../src/utils/counters.js'
+import { isLessonComplete } from '../src/utils/lessons.js'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { addDays, dateKeysBetween, endOfMonth, startOfWeek, toDateKey } from '../src/utils/dates.js'
@@ -325,5 +327,28 @@ describe('focus timer', () => {
     assert.equal(nextMode('focus', 4), 'long')
     assert.equal(nextMode('long', 4), 'focus')
     assert.equal(formatClock(secondsFor(0, 'focus')), '25:00')
+  })
+})
+
+describe('counter goals', () => {
+  const water = { period: 'day', periodKey: '2026-12-26', count: 750 }
+
+  test('a count applies only to its own day, week or month', () => {
+    assert.equal(countNow(water, '2026-12-26', '2026-12-21'), 750)
+    assert.equal(countNow(water, '2026-12-27', '2026-12-21'), 0)
+    assert.equal(periodKeyFor('week', '2026-12-26', '2026-12-21'), '2026-12-21')
+    assert.equal(periodKeyFor('month', '2026-12-26', '2026-12-21'), '2026-12')
+  })
+
+  test('amounts read naturally', () => {
+    assert.equal(amountText({ unit: 'ml', target: 3000 }, 1250), '1.25 of 3 L')
+    assert.equal(amountText({ unit: '₹', target: 10000 }, 500), '₹500 of ₹10000')
+    assert.equal(amountText({ unit: 'pages', target: 20 }, 5), '5 of 20 pages')
+  })
+
+  test('a missed task needs a reason and a next step', () => {
+    assert.equal(isLessonComplete({ reason: 'Forgot', next: 'Set an alarm' }), true)
+    assert.equal(isLessonComplete({ reason: 'Forgot', next: '  ' }), false)
+    assert.equal(isLessonComplete(undefined), false)
   })
 })

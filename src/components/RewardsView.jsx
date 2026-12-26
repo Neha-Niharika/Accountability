@@ -145,7 +145,7 @@ function RewardsView({ uid, goals, today }) {
                   <span className="feed-item-title">{reward.name}</span>
                   <span className="feed-item-meta">
                     ₹{reward.cost}
-                    {toGo > 0 && ` · ${toGo} more good day${toGo === 1 ? '' : 's'}`}
+                    {toGo > 0 ? ` · ${toGo} more good day${toGo === 1 ? '' : 's'}` : ' · earned'}
                     {pushed > 0 && toGo > 0 && ` · pushed back ${pushed}`}
                   </span>
                   <button type="button" className="reward-remove" onClick={() => handleDelete(reward)} disabled={busy}>
@@ -154,12 +154,12 @@ function RewardsView({ uid, goals, today }) {
                 </div>
                 <button
                   type="button"
-                  className={`btn btn-small ${toGo === 0 ? 'btn-primary' : 'btn-secondary'}`}
+                  className={`btn btn-small btn-pill ${toGo === 0 ? 'btn-primary' : 'btn-secondary'}`}
                   onClick={() => handleClaim(reward)}
                   disabled={busy || toGo > 0}
-                  aria-label={`Claim ${reward.name}`}
+                  aria-label={`Pick ${reward.name}`}
                 >
-                  Claim
+                  Pick
                 </button>
               </li>
             )
