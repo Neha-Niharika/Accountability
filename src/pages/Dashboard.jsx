@@ -178,8 +178,6 @@ function Dashboard() {
 
   const completedCount = entries.filter(isDone).length
   const pendingCount = entries.length - completedCount
-  // Only Today loads today's progress; elsewhere everything would look pending.
-  const badge = view === 'today' && !loading ? pendingCount : 0
 
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
@@ -212,6 +210,8 @@ function Dashboard() {
   const focusMinutes = sessions.data.reduce((sum, session) => sum + session.minutes, 0)
 
   const loading = goalsLoading || progressLoading || groupsLoading
+  // Only Today loads today's progress; elsewhere everything would look pending.
+  const badge = view === 'today' && !loading ? pendingCount : 0
   const name = user.displayName || 'there'
 
   function renderItem(entry) {

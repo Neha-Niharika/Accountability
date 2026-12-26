@@ -2992,7 +2992,7 @@ a.list-row {
   background: var(--white);
 }
 
-.month-days .day-logged {
+.month-days li.day-logged {
   background: #8a3f52;
   color: #fff;
 }
@@ -3019,6 +3019,11 @@ a.list-row {
 a.avatar {
   color: inherit;
   text-decoration: none;
+}
+
+/* Room for the label under the ring, clear of the weekday bars. */
+.streak-card-top .streak-ring {
+  margin-bottom: 18px;
 }
 
 .streak-ring-label {

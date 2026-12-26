@@ -82,12 +82,19 @@ export function pointsFor(goodDays) {
 
 // Each member's share of the group's check-ins so far this week, best first.
 export function weekRanking(goals, members, checkins, dayKeys) {
-  const possible = goals.reduce((sum, goal) => sum + (goal.frequency === 'weekly' ? 1 : dayKeys.length), 0)
+  // Only days the goal was running: a group that started today isn't behind.
+  const daysFor = (goal) =>
+    dayKeys.filter((key) => key >= (goal.startDate ?? key) && (!goal.endDate || key <= goal.endDate))
+  const possible = goals.reduce((sum, goal) => {
+    const days = daysFor(goal).length
+    return sum + (goal.frequency === 'weekly' ? Math.min(days, 1) : days)
+  }, 0)
   return members
     .map((member) => {
-      const mine = checkins.filter((checkin) => checkin.uid === member.id && dayKeys.includes(checkin.date))
+      const mine = checkins.filter((checkin) => checkin.uid === member.id)
       const done = goals.reduce((sum, goal) => {
-        const days = mine.filter((checkin) => checkin.goalId === goal.id).length
+        const running = daysFor(goal)
+        const days = mine.filter((checkin) => checkin.goalId === goal.id && running.includes(checkin.date)).length
         return sum + (goal.frequency === 'weekly' ? Math.min(days, 1) : days)
       }, 0)
       return { id: member.id, name: member.name, percent: possible ? Math.round((done / possible) * 100) : 0 }

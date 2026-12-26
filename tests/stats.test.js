@@ -409,5 +409,7 @@ describe('planning helpers', () => {
     const checkins = [{ uid: 'b', goalId: 'g', date: '2026-12-21' }]
     const ranked = weekRanking(goals, members, checkins, ['2026-12-21', '2026-12-22'])
     assert.deepEqual(ranked.map((member) => [member.id, member.percent]), [['b', 50], ['a', 0]])
+    const late = [{ id: 'g', frequency: 'daily', startDate: '2026-12-21' }]
+    assert.equal(weekRanking(late, members, checkins, ['2026-12-19', '2026-12-20', '2026-12-21'])[0].percent, 100)
   })
 })
