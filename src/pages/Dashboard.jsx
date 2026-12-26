@@ -33,6 +33,7 @@ import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
+import BackLink from '../components/BackLink'
 
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
@@ -263,6 +264,7 @@ function Dashboard() {
 
   return (
     <>
+      {view !== 'today' && <BackLink to="/" label="Today" />}
       <header className="greeting-header">
         <div>
           <p className="label">{greetingFor(hour)}</p>

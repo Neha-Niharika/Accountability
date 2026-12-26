@@ -18,6 +18,7 @@ import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
 import { daysText } from '../utils/dates'
+import BackLink from '../components/BackLink'
 
 const FIRST_KEY = '0000-01-01'
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
@@ -134,6 +135,7 @@ function Review() {
 
   return (
     <div className="narrow">
+      <BackLink to="/me" label="Me" />
       <div className="page-header">
         <h1>Sunday review</h1>
       </div>

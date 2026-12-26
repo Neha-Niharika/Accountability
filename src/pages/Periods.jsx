@@ -9,6 +9,7 @@ import { getFirestoreErrorMessage } from '../services/goalService'
 import { addPeriod, getPeriods, removeItem } from '../services/personalService'
 import { dateKeysBetween, endOfMonth, formatDateKey, toDateKey } from '../utils/dates'
 import { estimatePeriod, periodError } from '../utils/planning'
+import BackLink from '../components/BackLink'
 
 const monthFormatter = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
 
@@ -58,6 +59,7 @@ function Periods() {
 
   return (
     <div className="narrow">
+      <BackLink to="/me" label="Me" />
       <div className="page-header">
         <h1>Period tracker</h1>
       </div>

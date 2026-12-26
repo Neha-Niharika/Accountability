@@ -7,6 +7,7 @@ import { useLoad } from '../hooks/useLoad'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { addVisionCard, getVision, removeItem } from '../services/personalService'
 import { suggestTheme, VISION_THEMES } from '../utils/planning'
+import BackLink from '../components/BackLink'
 
 function Vision() {
   const { user } = useAuth()
@@ -50,6 +51,7 @@ function Vision() {
 
   return (
     <div className="narrow">
+      <BackLink to="/me" label="Me" />
       <div className="page-header">
         <h1>Vision board</h1>
       </div>

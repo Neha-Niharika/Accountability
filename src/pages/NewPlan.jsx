@@ -7,6 +7,7 @@ import { createGoal, getFirestoreErrorMessage } from '../services/goalService'
 import { addPlan, addVisionCard } from '../services/personalService'
 import { toDateKey } from '../utils/dates'
 import { MAX_WEEK_STEPS, suggestSteps, suggestTheme } from '../utils/planning'
+import BackLink from '../components/BackLink'
 
 const asRows = (texts) => texts.map((text) => ({ text, on: true }))
 
@@ -66,6 +67,7 @@ function NewPlan() {
 
   return (
     <div className="narrow">
+      <BackLink to="/goals" label="My goals" />
       <div className="page-header">
         <h1>New goal with a plan</h1>
       </div>

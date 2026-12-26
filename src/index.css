@@ -3033,3 +3033,24 @@ a.avatar {
   font-size: 11px;
   text-align: center;
 }
+
+/* Space between blocks that follow each other, so none of them touch. */
+.narrow > .card + .card,
+.narrow > .card + .period-nav,
+.narrow > .add-row + .card,
+.rewards-view > .card,
+.rewards-view .feed-list.reward-list {
+  margin-top: var(--space-4);
+}
+
+.rewards-view .feed-list.reward-list {
+  margin-bottom: var(--space-5);
+}
+
+.narrow > .card + .period-nav {
+  margin-top: var(--space-5);
+}
+
+.dashboard-grid > .period-nav {
+  margin-bottom: var(--space-4);
+}
