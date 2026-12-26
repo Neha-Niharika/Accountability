@@ -2,34 +2,31 @@
 import { useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
-import {
-  CalendarIcon,
-  CategoryIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  GridIcon,
-  InfoIcon,
-  TargetIcon,
-  TrendingUpIcon,
-  UserIcon,
-} from '../components/Icons'
+import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
+import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
 import { useAuth } from '../hooks/useAuth'
 import { useGoals } from '../hooks/useGoals'
+import { useLoad } from '../hooks/useLoad'
+import { useTimer } from '../hooks/useTimer'
 import { useMyGroupGoals } from '../hooks/useMyGroupGoals'
 import { useToday } from '../hooks/useToday'
 import { useProgressRange } from '../hooks/useProgressRange'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { checkIn, getGroupErrorMessage, memberName, undoCheckIn } from '../services/groupService'
 import { markGoalDone, undoGoalDone } from '../services/progressService'
-import { startOfWeek, toDateKey } from '../utils/dates'
+import { getRewards } from '../services/rewardService'
+import { getSessions } from '../services/sessionService'
+import { addDays, startOfWeek, toDateKey } from '../utils/dates'
+import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
-import { completionPercent, isDoneForPeriod, isGoalDueOn } from '../utils/progress'
-import { isGoalInRange } from '../utils/stats'
+import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
+import { FREEZES_FROM, nearestReward } from '../utils/rewards'
+import { isGoalInRange, streakStats } from '../utils/stats'
 
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
@@ -75,8 +72,9 @@ function Dashboard() {
     error: progressError,
   } = useProgressRange(
     user.uid,
-    todaysGoals.map((goal) => goal.id),
-    weekStartKey,
+    // Every date, for the streak. Reloads on coming back from another tab, which may have changed days.
+    view === 'today' ? goals.filter((goal) => goal.status === 'active').map((goal) => goal.id) : [],
+    '0000-01-01',
     todayKey,
   )
 
@@ -92,9 +90,20 @@ function Dashboard() {
   const [busyKey, setBusyKey] = useState(null)
   const [actionError, setActionError] = useState('')
 
+  const timer = useTimer()
+  const rewards = useLoad(`rewards|${user.uid}|${view}`, () => getRewards(user.uid), [])
+  const sessions = useLoad(
+    `sessions|${user.uid}|${todayKey}|${timer.saved}`,
+    () => getSessions(user.uid, todayKey, todayKey),
+    [],
+  )
+
   // Stats are calculated from state on every render, never stored.
   function doneDatesFor(goal) {
-    return doneDatesByGoal.get(goal.id) ?? new Set()
+    const dates = doneDatesByGoal.get(goal.id) ?? new Set()
+    // The timer may have ticked a goal since the dates were loaded.
+    if (timer.ticked?.goalId !== goal.id) return dates
+    return new Set([...dates, timer.ticked.date])
   }
 
   // One list for today: your goals, then your groups' goals (filed under "Groups").
@@ -111,8 +120,14 @@ function Dashboard() {
       })),
   ]
 
+  // Nothing more to do today: ticked today, or a weekly goal already met.
   function isDone(entry) {
-    return isDoneForPeriod(entry.goal, entry.doneDates, todayKey, weekStartKey)
+    return entry.doneDates.has(todayKey) || isDoneForPeriod(entry.goal, entry.doneDates, todayKey, weekStartKey)
+  }
+
+  // Your own goals only: group goals have no daily minimum.
+  function isMinimum(entry) {
+    return !entry.group && isCoreOn(entry.goal, todayKey)
   }
 
   async function handleToggle(entry, done) {
@@ -151,7 +166,6 @@ function Dashboard() {
 
   const completedCount = entries.filter(isDone).length
   const pendingCount = entries.length - completedCount
-  const percent = completionPercent(completedCount, entries.length)
 
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
@@ -159,8 +173,29 @@ function Dashboard() {
   const activeCategory = categories.includes(selectedCategory) ? selectedCategory : ALL
   const entriesInCategory =
     activeCategory === ALL ? entries : entries.filter((entry) => entry.goal.category === activeCategory)
-  const pendingEntries = entriesInCategory.filter((entry) => !isDone(entry))
+  // The daily minimum comes first.
+  const pendingEntries = entriesInCategory
+    .filter((entry) => !isDone(entry))
+    .sort((a, b) => Number(isMinimum(b)) - Number(isMinimum(a)))
   const completedEntries = entriesInCategory.filter(isDone)
+  const minimumEntries = entries.filter(isMinimum)
+  const hasMinimum = minimumEntries.length > 0
+  // With no minimum chosen, the streak needs all of your own daily goals.
+  const streakEntries = hasMinimum
+    ? minimumEntries
+    : entries.filter((entry) => !entry.group && entry.goal.frequency === 'daily')
+
+  const activeGoals = goals.filter((goal) => goal.status === 'active')
+  const streak = streakStats(
+    activeGoals,
+    new Map(activeGoals.map((goal) => [goal.id, doneDatesFor(goal)])),
+    todayKey,
+    { freezesFrom: FREEZES_FROM },
+  )
+  const good = new Set(streak.goodDays)
+  const weekDots = Array.from({ length: 7 }, (_, day) => good.has(toDateKey(addDays(startOfWeek(today), day))))
+  const nextReward = nearestReward(rewards.data, streak.goodDays, streak.missedDays)
+  const focusMinutes = sessions.data.reduce((sum, session) => sum + session.minutes, 0)
 
   const loading = goalsLoading || progressLoading || groupsLoading
   const name = user.displayName || 'there'
@@ -173,6 +208,7 @@ function Dashboard() {
         done={isDone(entry)}
         doneToday={entry.doneDates.has(todayKey)}
         busy={busyKey === entry.key}
+        daysThisWeek={weekCount(entry.doneDates, weekStartKey, todayKey)}
         onToggle={(_goal, done) => handleToggle(entry, done)}
         {...(entry.group && { to: `/groups/${entry.group.id}`, label: entry.group.name })}
       />
@@ -201,10 +237,11 @@ function Dashboard() {
               <span className="selector-status">{left === 0 ? 'All done' : 'left today'}</span>
             </span>
           </>
-        ) : category === ALL ? (
-          <GridIcon />
         ) : (
-          <CategoryIcon category={category} />
+          <>
+            {category === ALL ? <GridIcon /> : <CategoryIcon category={category} />}
+            <span>{category}</span>
+          </>
         )}
       </button>
     )
@@ -278,83 +315,44 @@ function Dashboard() {
           }
         />
       ) : (
-        // Phones: one column. Desktop: progress card on the left, goal lists on the right.
-        <div className="dashboard-grid">
+        <div className="today-view">
+          <StreakCard
+            current={streak.current}
+            freezes={streak.freezes}
+            done={streakEntries.filter(isDone).length}
+            total={streakEntries.length}
+            week={weekDots}
+            hasMinimum={hasMinimum}
+          />
+          {!rewards.loading && !rewards.error && (
+            <Link to="/?view=rewards" className="card nudge">
+              {!nextReward
+                ? 'Add a reward to work towards'
+                : nextReward.toGo === 0
+                  ? `You earned ${nextReward.reward.name}! Claim it`
+                  : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
+              {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
+                <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
+              )}
+            </Link>
+          )}
+          {focusMinutes > 0 && (
+            <Link to="/timer" className="card nudge">
+              Achieved today: {focusMinutes} focus minutes
+            </Link>
+          )}
+          {today.getDay() === 0 && (
+            <Link to="/review" className="card nudge">
+              Your Sunday review is ready
+            </Link>
+          )}
+          <p className="muted">
+            {completedCount} of {entries.length} done today
+          </p>
+
           <div className="selector" role="group" aria-label="Filter by category">
             {categories.map(renderCategoryButton)}
           </div>
-
-          <section className="hero-card" aria-labelledby="today-title">
-            <span className="hero-blob" aria-hidden="true" />
-            <div className="hero-heading">
-              <span className="hero-icon" aria-hidden="true">
-                <TargetIcon size={30} />
-              </span>
-              <div>
-                <p className="label">Today</p>
-                <h2 id="today-title">Your progress</h2>
-              </div>
-            </div>
-
-            <div className="bento-grid">
-              <div className="bento">
-                <span className="bento-icon" aria-hidden="true">
-                  <CheckCircleIcon size={16} />
-                </span>
-                <div>
-                  <p className="label">Completed</p>
-                  <p className="bento-value">{completedCount}</p>
-                </div>
-              </div>
-              <div className="bento">
-                <span className="bento-icon" aria-hidden="true">
-                  <ClockIcon size={16} />
-                </span>
-                <div>
-                  <p className="label">Pending</p>
-                  <p className="bento-value">{pendingCount}</p>
-                </div>
-              </div>
-              <div className="bento">
-                <span className="bento-icon" aria-hidden="true">
-                  <CalendarIcon size={16} />
-                </span>
-                <div>
-                  <p className="label">Today’s goals</p>
-                  <p className="bento-value">{entries.length}</p>
-                </div>
-              </div>
-              <div className="bento">
-                <span className="bento-icon" aria-hidden="true">
-                  <TrendingUpIcon size={16} />
-                </span>
-                <div>
-                  <p className="label">Done</p>
-                  <p className="bento-value">{percent}%</p>
-                </div>
-              </div>
-            </div>
-
-            <div
-              className="progress-bar"
-              role="progressbar"
-              aria-label="Today’s completion"
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={percent}
-            >
-              <div className="progress-bar-fill" style={{ width: `${percent}%` }} />
-            </div>
-
-            <p className="info-box">
-              {pendingCount === 0 ? <CheckCircleIcon size={20} /> : <InfoIcon size={20} />}
-              <span>
-                {pendingCount === 0
-                  ? 'Everything is done for today. Great work!'
-                  : `${pendingCount} goal${pendingCount === 1 ? '' : 's'} left today. Tap the circle to mark one done.`}
-              </span>
-            </p>
-          </section>
 
           <div className="dashboard-feed">
             <section className="feed-section">

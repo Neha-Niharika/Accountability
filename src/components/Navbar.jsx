@@ -1,12 +1,15 @@
-// Floating bottom navigation: Home, Goals, a raised "+" button for a new goal,
-// Groups, and Sign out. Each item is a 48px touch target.
+// Floating bottom navigation: Home, Timer, Goals, a raised "+" button for a new goal,
+// Groups, and Account. Every item has a text label under its icon.
+// Sign out lives in the Account menu, so one stray tap can't sign you out.
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
 import { signOut } from '../services/authService'
-import { HomeIcon, ListIcon, LogOutIcon, PlusIcon, UsersIcon } from './Icons'
+import { ClockIcon, HomeIcon, ListIcon, LogOutIcon, PlusIcon, UserIcon, UsersIcon } from './Icons'
 
 function Navbar() {
   const location = useLocation()
+  const { user } = useAuth()
   const [error, setError] = useState('')
 
   // Work out which item is active. /goals/new belongs to the "+" button.
@@ -38,22 +41,42 @@ function Navbar() {
         </p>
       )}
       <nav className="bottom-nav" aria-label="Main">
-        <Link to="/" {...itemProps(location.pathname === '/')} aria-label="Dashboard">
+        <Link to="/" {...itemProps(location.pathname === '/')}>
           <HomeIcon />
+          <span>Home</span>
         </Link>
-        <Link to="/goals" {...itemProps(goalsActive)} aria-label="My goals">
+        <Link to="/timer" {...itemProps(location.pathname === '/timer')}>
+          <ClockIcon />
+          <span>Timer</span>
+        </Link>
+        <Link to="/goals" {...itemProps(goalsActive)}>
           <ListIcon />
+          <span>Goals</span>
         </Link>
-        <Link to="/goals/new" className="nav-fab" aria-label="New goal">
-          <PlusIcon />
+        <Link to="/goals/new" className="nav-new" aria-label="New goal">
+          <span className="nav-fab">
+            <PlusIcon />
+          </span>
+          <span>New</span>
         </Link>
-        <Link to="/groups" {...itemProps(groupsActive)} aria-label="Groups">
+        <Link to="/groups" {...itemProps(groupsActive)}>
           <UsersIcon />
+          <span>Groups</span>
         </Link>
-        <button type="button" className="nav-item" onClick={handleSignOut} aria-label="Sign out">
-          <LogOutIcon />
+        {/* The browser's popover closes on Escape or a tap outside. */}
+        <button type="button" className="nav-item" popoverTarget="account-menu">
+          <UserIcon />
+          <span>Account</span>
         </button>
       </nav>
+      <div id="account-menu" className="account-menu" popover="auto">
+        <p className="account-name">{user.displayName || 'Signed in'}</p>
+        <p className="account-email muted">{user.email}</p>
+        <button type="button" className="btn btn-secondary btn-block" onClick={handleSignOut}>
+          <LogOutIcon size={18} />
+          Sign out
+        </button>
+      </div>
     </>
   )
 }

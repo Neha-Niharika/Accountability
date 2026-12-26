@@ -3,8 +3,10 @@ import EmptyState from '../components/EmptyState'
 import GoalForm from '../components/GoalForm'
 import LoadError from '../components/LoadError'
 import { useAuth } from '../hooks/useAuth'
+import { useGoals } from '../hooks/useGoals'
 import { useGoal } from '../hooks/useGoal'
 import { updateGoal } from '../services/goalService'
+import { isInMinimum } from '../utils/minimum'
 
 // Firestore goal → form values. Inputs need '' rather than null.
 function toFormValues(goal) {
@@ -13,6 +15,10 @@ function toFormValues(goal) {
     description: goal.description,
     category: goal.category,
     frequency: goal.frequency,
+    timesPerWeek: String(goal.timesPerWeek ?? 1),
+    inMinimum: isInMinimum(goal),
+    coreSince: goal.coreSince ?? null,
+    coreUntil: goal.coreUntil ?? null,
     startDate: goal.startDate,
     endDate: goal.endDate ?? '',
     status: goal.status,
@@ -24,6 +30,10 @@ function EditGoal() {
   const { user } = useAuth()
   const navigate = useNavigate()
   const { goal, loading, error } = useGoal(user.uid, goalId)
+  const { goals } = useGoals(user.uid)
+  const minimumCount = goals.filter(
+    (other) => other.id !== goalId && other.status === 'active' && isInMinimum(other),
+  ).length
 
   async function handleSave(values) {
     await updateGoal(user.uid, goalId, values)
@@ -52,6 +62,7 @@ function EditGoal() {
         <h1>Edit goal</h1>
       </div>
       <GoalForm
+        minimumCount={minimumCount}
         initialValues={toFormValues(goal)}
         showStatus
         submitLabel="Save changes"

@@ -11,7 +11,10 @@ There is no custom backend: the browser talks to Firestore directly, and
 ## Features
 
 **Personal goals**
-- Daily or weekly goals with a category, start date and optional end date
+- Daily or weekly goals with a category, start date and optional end date; a weekly goal can ask for
+  1 to 7 days a week
+- Pick up to three daily goals as your daily minimum: a ring fills as you do them, and only they
+  keep your personal streak
 - Mark a goal active or completed; edit or delete it at any time
 
 **Dashboard**
@@ -28,9 +31,17 @@ There is no custom backend: the browser talks to Firestore directly, and
 - Week and Month tabs compare every member's progress side by side
 - Group streaks count a day when you finish at least 80% of the group's daily goals
 
-**Rewards and punishments** (the Rewards tab on the dashboard and on each group page)
-- Set a reward (earned every N streak days) and a punishment (owed when the streak breaks),
-  for your personal goals and, as the owner, for each group
+**Your rewards, check-ins and focus**
+- A reward list with costs; each unlocks after a number of good days drawn from its cost, and a
+  missed day pushes it back 7 days
+- Streak card with a flame; every 7 good days earn a freeze that covers a missed day
+- Focus timer with breaks; 45 minutes on a goal ticks it
+- From 7 pm the app asks what you achieved and missed (while it is open)
+- Sunday review with next week's top three
+
+**Group rewards and punishments** (on each group page)
+- As the owner, set a group reward (earned every N streak days) and punishment (owed when the
+  streak breaks)
 - One-tap samples like "Hot chocolate" or "Skip Instagram for 7 days", or type your own
 - Mark rewards claimed and punishments done; in a group everyone sees each other's streak
 - Days with nothing due neither extend nor break a streak
@@ -135,10 +146,16 @@ npx firebase deploy --only firestore:rules
 ```
 users/{uid}                                   name, email, createdAt
 users/{uid}/goals/{goalId}                    title, description, category, frequency,
-                                              startDate, endDate, status, createdAt, updatedAt
+                                              startDate, endDate, status, createdAt, updatedAt,
+                                              timesPerWeek, coreSince, coreUntil
 users/{uid}/goals/{goalId}/progress/{date}    date, completedAt          (date = 'YYYY-MM-DD')
 users/{uid}/groupMemberships/{groupId}        joinedAt                   (lists "my groups")
-users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt
+users/{uid}/rewardItems/{id}                  name, cost, days, startedOn, claims, createdAt
+users/{uid}/dailyCheckins/{date}              date, note, done, missed, updatedAt
+users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, missedDays,
+                                              focusMinutes, updatedAt
+users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
+users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt  (no longer used)
 users/{uid}/stakeClaims/{kind}_{date}         kind, date, label, doneAt  (a claimed reward / done punishment)
 
 groups/{groupId}                              name, code, ownerId, ownerName,

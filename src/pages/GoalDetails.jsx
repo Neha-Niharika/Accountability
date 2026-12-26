@@ -9,8 +9,9 @@ import { useAuth } from '../hooks/useAuth'
 import { useFlashMessage } from '../hooks/useFlashMessage'
 import { useGoal } from '../hooks/useGoal'
 import { deleteGoal, getFirestoreErrorMessage, setGoalStatus } from '../services/goalService'
-import { FREQUENCY_LABELS } from '../utils/constants'
+import { frequencyLabel } from '../utils/constants'
 import { formatDateKey } from '../utils/dates'
+import { isInMinimum } from '../utils/minimum'
 
 const timestampFormatter = new Intl.DateTimeFormat(undefined, {
   dateStyle: 'medium',
@@ -105,7 +106,9 @@ function GoalDetails() {
             <dt>Category</dt>
             <dd>{goal.category}</dd>
             <dt>Frequency</dt>
-            <dd>{FREQUENCY_LABELS[goal.frequency]}</dd>
+            <dd>{frequencyLabel(goal)}</dd>
+            <dt>Daily minimum</dt>
+            <dd>{isInMinimum(goal) ? 'Yes' : 'No'}</dd>
             <dt>Start date</dt>
             <dd>{formatDateKey(goal.startDate)}</dd>
             <dt>End date</dt>

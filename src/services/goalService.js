@@ -1,7 +1,10 @@
 // All Firestore calls for goals live here, so pages never talk to Firestore directly.
 //
 // Data model: users/{uid}/goals/{goalId}
-//   { title, description, category, frequency, startDate, endDate, status, createdAt, updatedAt }
+//   { title, description, category, frequency, startDate, endDate, status, createdAt, updatedAt,
+//     timesPerWeek, coreSince, coreUntil }
+// The last three are missing on goals saved before they existed. coreSince and
+// coreUntil are the daily minimum's dates (utils/minimum.js).
 // The goal's `id` is the document ID, so it is not stored as a field.
 import {
   addDoc,
@@ -16,6 +19,8 @@ import {
   updateDoc,
 } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { addDays, toDateKey } from '../utils/dates'
+import { minimumDates } from '../utils/minimum'
 import { ensureOnline } from '../utils/network'
 import { deleteAllProgress } from './progressService'
 
@@ -29,6 +34,7 @@ function goalDoc(uid, goalId) {
 
 // The fields a user can edit, cleaned up: strings trimmed, empty end date stored as null.
 function toGoalFields(values) {
+  const now = new Date()
   return {
     title: values.title.trim(),
     description: values.description.trim(),
@@ -37,6 +43,8 @@ function toGoalFields(values) {
     startDate: values.startDate,
     endDate: values.endDate || null,
     status: values.status,
+    timesPerWeek: values.frequency === 'weekly' ? Number(values.timesPerWeek) : 1,
+    ...minimumDates(values, toDateKey(now), toDateKey(addDays(now, -1))),
   }
 }
 

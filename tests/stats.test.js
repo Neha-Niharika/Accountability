@@ -13,6 +13,10 @@ import {
   stakeEvents,
   streakStats,
 } from '../src/utils/stats.js'
+import { isCoreOn, isInMinimum, minimumDates } from '../src/utils/minimum.js'
+import { isDoneForPeriod } from '../src/utils/progress.js'
+import { drawDays, nearestReward, rewardProgress } from '../src/utils/rewards.js'
+import { formatClock, nextMode, secondsFor } from '../src/utils/timer.js'
 
 function goal(overrides = {}) {
   return { id: 'g1', frequency: 'daily', startDate: '2026-10-01', endDate: null, status: 'active', ...overrides }
@@ -139,7 +143,7 @@ describe('streakStats', () => {
 
   test('weekly goals are ignored', () => {
     const stats = streakStats([goal({ frequency: 'weekly' })], new Map(), '2026-10-24')
-    assert.deepEqual(stats, { current: 0, best: 0, streakDays: new Set(), events: [] })
+    assert.deepEqual(stats, { current: 0, best: 0, streakDays: new Set(), events: [], freezes: 0, goodDays: [], missedDays: [] })
   })
 
   test('80% of the day is enough when percentNeeded is 80', () => {
@@ -214,5 +218,112 @@ describe('nextMilestone', () => {
     assert.equal(nextMilestone(365, 'day'), 730)
     assert.equal(nextMilestone(1, 'week'), 2)
     assert.equal(nextMilestone(60, 'week'), 104)
+  })
+})
+
+describe('goals done several days a week', () => {
+  const g = goal({ frequency: 'weekly', timesPerWeek: 3 })
+
+  test('the week counts only once enough days are done', () => {
+    const two = new Set(['2026-10-26', '2026-10-27'])
+    const three = new Set([...two, '2026-10-29'])
+    assert.equal(isDoneForPeriod(g, two, '2026-10-29', '2026-10-26'), false)
+    assert.equal(isDoneForPeriod(g, three, '2026-10-29', '2026-10-26'), true)
+    assert.deepEqual(periodStats(g, two, '2026-10-26', '2026-11-01', '2026-11-01'), { due: 1, done: 0 })
+    assert.deepEqual(periodStats(g, three, '2026-10-26', '2026-11-01', '2026-11-01'), { due: 1, done: 1 })
+  })
+
+  test('a goal that started late in the week needs no more days than it had', () => {
+    const late = goal({ frequency: 'weekly', timesPerWeek: 3, startDate: '2026-10-31' })
+    const done = new Set(['2026-10-31', '2026-11-01'])
+    assert.equal(goalStreak(late, done, '2026-11-02').current, 1)
+  })
+})
+
+describe('daily minimum', () => {
+  const core = goal({ id: 'core', coreSince: '2026-10-03' })
+  const other = goal({ id: 'other' })
+
+  test('only the minimum counts, from the day it was chosen', () => {
+    const done = new Map([
+      ['core', new Set(['2026-10-01', '2026-10-02', '2026-10-03', '2026-10-04'])],
+      ['other', new Set(['2026-10-01'])],
+    ])
+    // Oct 2 still needs both goals, so it breaks; Oct 3 and 4 need only the core one.
+    assert.equal(streakStats([core, other], done, '2026-10-04').current, 2)
+    assert.equal(streakStats([core, other], done, '2026-10-02').current, 1)
+  })
+
+  test('taking a goal out keeps the days it counted', () => {
+    const taken = { ...core, coreUntil: '2026-10-03' }
+    assert.equal(isInMinimum(taken), false)
+    assert.equal(isCoreOn(taken, '2026-10-03'), true)
+    assert.equal(isCoreOn(taken, '2026-10-04'), false)
+  })
+
+  test('dates saved for each change', () => {
+    const save = (values) => minimumDates({ frequency: 'daily', ...values }, '2026-10-10', '2026-10-09')
+    assert.deepEqual(save({ inMinimum: true }), { coreSince: '2026-10-10', coreUntil: null })
+    assert.deepEqual(save({ inMinimum: true, coreSince: '2026-10-01' }), { coreSince: '2026-10-01', coreUntil: null })
+    assert.deepEqual(save({ inMinimum: false, coreSince: '2026-10-01' }), { coreSince: '2026-10-01', coreUntil: '2026-10-09' })
+    // Put back the same day: nothing is lost. Put back later: it starts again.
+    assert.deepEqual(save({ inMinimum: true, coreSince: '2026-10-01', coreUntil: '2026-10-09' }), { coreSince: '2026-10-01', coreUntil: null })
+    assert.deepEqual(save({ inMinimum: true, coreSince: '2026-10-01', coreUntil: '2026-10-05' }), { coreSince: '2026-10-10', coreUntil: null })
+    assert.deepEqual(minimumDates({ frequency: 'weekly', inMinimum: true }, '2026-10-10', '2026-10-09'), { coreSince: null, coreUntil: null })
+  })
+})
+
+describe('freezes', () => {
+  const run = (done, today) =>
+    streakStats([goal()], new Map([['g1', new Set(done)]]), today, { freezesFrom: '2026-10-01' })
+
+  test('seven good days earn one, which covers a missed day', () => {
+    const week = dateKeysBetween('2026-10-01', '2026-10-07')
+    const stats = run([...week, '2026-10-09'], '2026-10-09')
+    assert.equal(stats.current, 8)
+    assert.equal(stats.freezes, 0)
+    assert.deepEqual(stats.missedDays, [])
+  })
+
+  test('with none saved the streak breaks, and at most two are held', () => {
+    assert.deepEqual(run(['2026-10-01'], '2026-10-03').missedDays, ['2026-10-02'])
+    assert.equal(run(dateKeysBetween('2026-10-01', '2026-10-28'), '2026-10-28').freezes, 2)
+  })
+})
+
+describe('rewards', () => {
+  const reward = { days: 3, startedOn: '2026-10-02' }
+
+  test('good days count from the start, and a miss pushes by 7', () => {
+    const progress = rewardProgress(reward, ['2026-10-01', '2026-10-02', '2026-10-04'], ['2026-10-03'])
+    assert.deepEqual(progress, { done: 2, target: 10, toGo: 8, pushed: 7 })
+  })
+
+  test('a miss after it is earned changes nothing', () => {
+    const progress = rewardProgress(reward, ['2026-10-02', '2026-10-03', '2026-10-04'], ['2026-10-05'])
+    assert.equal(progress.toGo, 0)
+    assert.equal(progress.pushed, 0)
+  })
+
+  test('the days drawn stay within the band for the cost', () => {
+    assert.equal(drawDays(200, () => 0), 8)
+    assert.equal(drawDays(200, () => 0.999), 12)
+    assert.equal(drawDays(201, () => 0), 13)
+    assert.equal(drawDays(9000, () => 0.999), 90)
+  })
+
+  test('the nearest reward is named', () => {
+    const rewards = [{ ...reward, days: 9, cost: 50 }, { ...reward, cost: 500 }]
+    assert.equal(nearestReward(rewards, [], []).reward.cost, 500)
+    assert.equal(nearestReward([], [], []), null)
+  })
+})
+
+describe('focus timer', () => {
+  test('a long break every fourth focus session', () => {
+    assert.equal(nextMode('focus', 1), 'short')
+    assert.equal(nextMode('focus', 4), 'long')
+    assert.equal(nextMode('long', 4), 'focus')
+    assert.equal(formatClock(secondsFor(0, 'focus')), '25:00')
   })
 })

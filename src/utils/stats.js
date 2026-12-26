@@ -4,6 +4,8 @@
 // The '.js' extensions let Node's test runner import this file directly;
 // Vite is happy either way.
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from './dates.js'
+import { isCoreOn } from './minimum.js'
+import { isWeekMet } from './progress.js'
 
 function maxKey(a, b) {
   return a > b ? a : b
@@ -28,8 +30,8 @@ function trackableRange(goal, fromKey, toKey, todayKey) {
 }
 
 // How many times the goal was due in the period, and how many of those were done.
-// Daily goals: one per day. Weekly goals: one per Monday–Sunday week, done if any
-// day of that week has a record (so pass `doneDates` covering whole weeks).
+// Daily goals: one per day. Weekly goals: one per Monday–Sunday week, done once
+// enough days of that week have a record (so pass `doneDates` covering whole weeks).
 export function periodStats(goal, doneDates, fromKey, toKey, todayKey) {
   const range = trackableRange(goal, fromKey, toKey, todayKey)
   if (!range) return { due: 0, done: 0 }
@@ -41,7 +43,7 @@ export function periodStats(goal, doneDates, fromKey, toKey, todayKey) {
       const weekStart = toDateKey(monday)
       const weekEnd = toDateKey(addDays(monday, 6))
       due += 1
-      if ([...doneDates].some((date) => date >= weekStart && date <= weekEnd)) done += 1
+      if (isWeekMet(goal, doneDates, weekStart, weekEnd)) done += 1
     }
     return { due, done }
   }
@@ -81,6 +83,7 @@ export function sinceStartStats(goals, doneDatesByGoal, todayKey) {
 
 // Streaks of good days. A day is good when at least `percentNeeded` of the
 // daily goals due that day are done (100 for personal goals, 80 for groups).
+// If some of them were in the daily minimum that day, only those count.
 // A day with no daily goals due is skipped: it neither extends nor breaks a
 // streak. Today is still in progress, so an unfinished today is skipped too.
 //
@@ -88,12 +91,22 @@ export function sinceStartStats(goals, doneDatesByGoal, todayKey) {
 // hang on: a reward every `rewardEvery` streak days, and a punishment when a
 // missed day breaks a streak. Each event is { kind, date }.
 //
-// Returns { current, best, streakDays, events }: `streakDays` holds the dates
-// that belong to a run of two or more good days, for marking on the heatmap.
-export function streakStats(goals, doneDatesByGoal, todayKey, { percentNeeded = 100, rewardEvery = 0 } = {}) {
+// With `freezesFrom` set, every 7 good days from then earn a freeze (at most 2
+// are held). A missed day uses one up: the streak neither grows nor breaks.
+//
+// Returns { current, best, streakDays, events, freezes, goodDays, missedDays }:
+// `streakDays` holds the dates that belong to a run of two or more good days,
+// for marking on the heatmap. `missedDays` are the misses no freeze covered.
+export function streakStats(goals, doneDatesByGoal, todayKey, { percentNeeded = 100, rewardEvery = 0, freezesFrom = null } = {}) {
   const dailyGoals = goals.filter((goal) => goal.frequency === 'daily')
   const events = []
-  if (dailyGoals.length === 0) return { current: 0, best: 0, streakDays: new Set(), events }
+  const goodDays = []
+  const missedDays = []
+  let freezes = 0
+  let towardsFreeze = 0
+  if (dailyGoals.length === 0) {
+    return { current: 0, best: 0, streakDays: new Set(), events, freezes, goodDays, missedDays }
+  }
 
   const firstKey = dailyGoals.map((goal) => goal.startDate).reduce(minKey)
   let run = []
@@ -107,13 +120,24 @@ export function streakStats(goals, doneDatesByGoal, todayKey, { percentNeeded = 
   }
 
   for (const dateKey of dateKeysBetween(firstKey, todayKey)) {
-    const { due, done } = dayCompletion(dailyGoals, doneDatesByGoal, dateKey)
+    const core = dailyGoals.filter((goal) => isCoreOn(goal, dateKey) && isGoalInRange(goal, dateKey, dateKey))
+    const { due, done } = dayCompletion(core.length > 0 ? core : dailyGoals, doneDatesByGoal, dateKey)
     if (due === 0) continue
     // Whole numbers only: 4 of 5 is exactly 80%, with no rounding surprises.
     if (done * 100 >= due * percentNeeded) {
       run.push(dateKey)
+      goodDays.push(dateKey)
+      if (freezesFrom && dateKey >= freezesFrom && ++towardsFreeze === 7) {
+        towardsFreeze = 0
+        freezes = Math.min(2, freezes + 1)
+      }
       if (rewardEvery > 0 && run.length % rewardEvery === 0) events.push({ kind: 'reward', date: dateKey })
     } else if (dateKey !== todayKey) {
+      if (freezesFrom && dateKey >= freezesFrom && freezes > 0) {
+        freezes -= 1
+        continue
+      }
+      missedDays.push(dateKey)
       if (run.length > 0) events.push({ kind: 'punishment', date: dateKey })
       endRun()
     }
@@ -121,7 +145,7 @@ export function streakStats(goals, doneDatesByGoal, todayKey, { percentNeeded = 
   const current = run.length
   endRun()
 
-  return { current, best, streakDays, events }
+  return { current, best, streakDays, events, freezes, goodDays, missedDays }
 }
 
 // The streak events a reward and punishment apply to, newest first: those on
@@ -133,7 +157,7 @@ export function stakeEvents(stakes, events) {
 
 // One goal's own streak, counted from its start date up to today. Daily goals
 // count days in a row done; weekly goals count Monday–Sunday weeks in a row
-// with at least one record. The day or week still in progress never breaks a
+// done often enough. The day or week still in progress never breaks a
 // streak: it only adds to it once it's done.
 // Returns { current, best, unit, doneNow }: `doneNow` says whether today (or
 // this week, for weekly goals) is already done.
@@ -151,7 +175,7 @@ export function goalStreak(goal, doneDates, todayKey) {
     for (let monday = startOfWeek(parseDateKey(range.start)); toDateKey(monday) <= range.end; monday = addDays(monday, 7)) {
       const weekStart = toDateKey(monday)
       const weekEnd = toDateKey(addDays(monday, 6))
-      const done = [...doneDates].some((date) => date >= weekStart && date <= weekEnd)
+      const done = isWeekMet(goal, doneDates, weekStart, weekEnd)
       const inProgress = weekEnd >= todayKey
       if (inProgress) doneNow = done
       if (done) {

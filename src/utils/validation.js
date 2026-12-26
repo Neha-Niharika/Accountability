@@ -13,6 +13,8 @@ export const MAX_GOAL_DESCRIPTION_LENGTH = 500
 export const MAX_GROUP_NAME_LENGTH = 60
 export const MAX_NOTE_LENGTH = 140
 export const MAX_STAKE_LENGTH = 60
+export const MAX_REWARD_NAME_LENGTH = 60
+export const MAX_REWARD_COST = 1000000
 
 export function validateSignUp({ name, email, password, confirmPassword }) {
   const errors = {}
@@ -74,7 +76,7 @@ function validateDates(errors, startDate, endDate) {
   }
 }
 
-export function validateGoal({ title, description, category, frequency, startDate, endDate, status }) {
+export function validateGoal({ title, description, category, frequency, timesPerWeek, startDate, endDate, status }) {
   const errors = {}
 
   if (!title.trim()) {
@@ -93,6 +95,11 @@ export function validateGoal({ title, description, category, frequency, startDat
 
   if (!Object.hasOwn(FREQUENCY_LABELS, frequency)) {
     errors.frequency = 'Choose how often.'
+  }
+
+  const times = Number(timesPerWeek)
+  if (frequency === 'weekly' && !(Number.isInteger(times) && times >= 1 && times <= 7)) {
+    errors.timesPerWeek = 'Choose 1 to 7 days.'
   }
 
   validateDates(errors, startDate, endDate)
@@ -160,6 +167,20 @@ export function validateStakes({ reward, punishment, rewardEvery }) {
   const every = Number(rewardEvery)
   if (!Number.isInteger(every) || every < 1 || every > 365) {
     errors.rewardEvery = 'Enter a whole number of days from 1 to 365.'
+  }
+  return errors
+}
+
+export function validateReward({ name, cost }) {
+  const errors = {}
+  if (!name.trim()) {
+    errors.name = 'Name your reward.'
+  } else if (name.trim().length > MAX_REWARD_NAME_LENGTH) {
+    errors.name = `Keep it to ${MAX_REWARD_NAME_LENGTH} characters or fewer.`
+  }
+  const price = Number(cost)
+  if (!Number.isInteger(price) || price < 1 || price > MAX_REWARD_COST) {
+    errors.cost = 'Enter the cost in whole rupees.'
   }
   return errors
 }
