@@ -3302,7 +3302,8 @@ label.card.check-field {
 
 .mile-row .btn {
   flex: none;
-  min-width: 84px;
+  min-width: 96px;
+  white-space: nowrap;
 }
 
 /* The group's weekly deal: the verdict and one bar per member. */

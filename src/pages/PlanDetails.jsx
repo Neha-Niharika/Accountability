@@ -1,7 +1,8 @@
 // One plan: this month's milestone, this week's steps, today's daily goals and
 // the rewards on the way.
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
+import BackLink from '../components/BackLink'
 import GoalRewards from '../components/GoalRewards'
 import LoadError from '../components/LoadError'
 import VisionArt from '../components/VisionArt'
@@ -95,11 +96,9 @@ function PlanDetails() {
 
   return (
     <div className="narrow">
-      <Link to="/goals" className="back-link">
-        All goals
-      </Link>
+      <BackLink to="/goals" label="All goals" />
       <div className="plan-hero">
-        <VisionArt theme={data.theme} />
+        <VisionArt theme={data.theme} whole />
       </div>
       <div className="page-header">
         <h1>{plan.title}</h1>

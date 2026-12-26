@@ -65,10 +65,13 @@ function GoalRewards({ plan, progress, startKey, todayKey, onSave, onClaim }) {
         {REWARD_MARKS.map((mark, i) => {
           const got = claimed.includes(mark)
           const earned = progress !== null && progress >= mark
+          // Reached, but there is no saved reward to claim yet.
+          const missing = earned && !got && !saved[i]
           return (
             <div key={mark} className="mile-row">
               <strong>{mark}%</strong>
               <input
+                id={`plan-reward-${mark}`}
                 value={rewards[i]}
                 maxLength={60}
                 placeholder="Reward"
@@ -79,13 +82,16 @@ function GoalRewards({ plan, progress, startKey, todayKey, onSave, onClaim }) {
               <button
                 type="button"
                 className={`btn btn-small ${earned && !got ? 'btn-primary' : 'btn-secondary'}`}
-                disabled={busy || got || !earned || !saved[i] || changed}
-                onClick={() => run(async () => {
-                  await onClaim([...claimed, mark])
-                  setBurst((count) => count + 1)
-                })}
+                disabled={busy || got || !earned || (!missing && changed)}
+                onClick={() => {
+                  if (missing) return document.getElementById(`plan-reward-${mark}`).focus()
+                  run(async () => {
+                    await onClaim([...claimed, mark])
+                    setBurst((count) => count + 1)
+                  })
+                }}
               >
-                {got ? 'Enjoyed' : earned ? 'Claim' : 'Locked'}
+                {got ? 'Enjoyed' : missing ? 'Add reward' : earned ? 'Claim' : 'Locked'}
               </button>
             </div>
           )

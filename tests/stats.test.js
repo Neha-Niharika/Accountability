@@ -1,7 +1,7 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
 import { planProgress } from '../src/utils/goalRewards.js'
 import { pastWeeks, weekResult } from '../src/utils/groupDeal.js'
-import { estimatePeriod, joinBigGoals, periodError, pointsFor, suggestSteps, suggestTheme, weekRanking } from '../src/utils/planning.js'
+import { estimatePeriod, joinBigGoals, periodError, pointsFor, suggestSteps, suggestTheme } from '../src/utils/planning.js'
 import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
 import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
 import { isLessonComplete } from '../src/utils/lessons.js'
@@ -404,16 +404,6 @@ describe('planning helpers', () => {
     assert.equal(suggestTheme('Something'), 7)
     assert.deepEqual(pointsFor(6), { points: 120, level: 2 })
   })
-
-  test('the leaderboard ranks by share of check-ins', () => {
-    const goals = [{ id: 'g', frequency: 'daily' }]
-    const members = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }]
-    const checkins = [{ uid: 'b', goalId: 'g', date: '2026-12-21' }]
-    const ranked = weekRanking(goals, members, checkins, ['2026-12-21', '2026-12-22'])
-    assert.deepEqual(ranked.map((member) => [member.id, member.percent]), [['b', 50], ['a', 0]])
-    const late = [{ id: 'g', frequency: 'daily', startDate: '2026-12-21' }]
-    assert.equal(weekRanking(late, members, checkins, ['2026-12-19', '2026-12-20', '2026-12-21'])[0].percent, 100)
-  })
 })
 
 describe('big goals', () => {
@@ -465,6 +455,14 @@ describe('the group’s shared deal', () => {
     assert.deepEqual(result.rows.map((row) => row.percent), [85, 100])
     assert.equal(result.won, true)
     assert.deepEqual(weekResult(goals, members, done, '2026-12-28', 90, '2027-01-04').short.map((row) => row.name), ['Asha'])
+  })
+
+  test('a weekly goal counts once, and only from the day the group started', () => {
+    const weekly = [{ ...goals[0], frequency: 'weekly', startDate: '2026-12-30' }]
+    const daily = [{ ...goals[0], startDate: '2026-12-30' }]
+    const done = checkins('a', '2026-12-30', '2026-12-31')
+    assert.equal(weekResult(weekly, members.slice(0, 1), done, '2026-12-28', 80, '2027-01-04').rows[0].percent, 100)
+    assert.equal(weekResult(daily, members.slice(0, 1), done, '2026-12-28', 80, '2027-01-04').rows[0].percent, 40)
   })
 
   test('only finished weeks from the start of the weekly rule are judged', () => {

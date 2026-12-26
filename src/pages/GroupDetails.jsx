@@ -357,19 +357,22 @@ function GroupDetails() {
         </ul>
       </header>
 
-      <div className="segmented" role="group" aria-label="Group view">
-        {Object.entries(VIEWS).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="segmented-option"
-            aria-pressed={view === value}
-            onClick={() => setView(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* With no goals every tab would show the same empty page. */}
+      {goals.length > 0 && (
+        <div className="segmented" role="group" aria-label="Group view">
+          {Object.entries(VIEWS).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className="segmented-option"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {message && <p className="status status-success page-status">{message}</p>}
       {actionError && <p className="status status-error page-status">{actionError}</p>}

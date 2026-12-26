@@ -80,28 +80,6 @@ export function pointsFor(goodDays) {
   return { points, level: 1 + Math.floor(points / 100) }
 }
 
-// Each member's share of the group's check-ins so far this week, best first.
-export function weekRanking(goals, members, checkins, dayKeys) {
-  // Only days the goal was running: a group that started today isn't behind.
-  const daysFor = (goal) =>
-    dayKeys.filter((key) => key >= (goal.startDate ?? key) && (!goal.endDate || key <= goal.endDate))
-  const possible = goals.reduce((sum, goal) => {
-    const days = daysFor(goal).length
-    return sum + (goal.frequency === 'weekly' ? Math.min(days, 1) : days)
-  }, 0)
-  return members
-    .map((member) => {
-      const mine = checkins.filter((checkin) => checkin.uid === member.id)
-      const done = goals.reduce((sum, goal) => {
-        const running = daysFor(goal)
-        const days = mine.filter((checkin) => checkin.goalId === goal.id && running.includes(checkin.date)).length
-        return sum + (goal.frequency === 'weekly' ? Math.min(days, 1) : days)
-      }, 0)
-      return { id: member.id, name: member.name, percent: possible ? Math.round((done / possible) * 100) : 0 }
-    })
-    .sort((a, b) => b.percent - a.percent || a.name.localeCompare(b.name))
-}
-
 // Each plan with its picture and this week's progress: weekly steps ticked plus
 // daily steps done today. Cards made before plans and pictures were linked
 // match by title. `loose` are the pictures with no plan.
