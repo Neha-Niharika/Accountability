@@ -1,4 +1,4 @@
-// Your own corner: review, vision board, period tracker, profile and sign out.
+// Your own corner: review, period tracker, profile and sign out.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -38,7 +38,6 @@ function Me() {
       {error && <p className="status status-error">{error}</p>}
 
       {link('/review', 'Sunday review', 'What you did, missed and earned')}
-      {link('/vision', 'Vision board', 'Pictures of where you are going')}
       {sex === 'female' && link('/periods', 'Period tracker', 'History and next estimate')}
       {link('/guide', 'How it works', 'The tutorial again')}
 

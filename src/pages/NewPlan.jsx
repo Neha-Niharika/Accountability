@@ -1,10 +1,10 @@
 // Type a big goal, get suggested monthly, weekly and daily steps, change what
 // you like, then add everything at once. Daily steps become daily goals.
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { createGoal, getFirestoreErrorMessage } from '../services/goalService'
-import { addPlan, addVisionCard } from '../services/personalService'
+import { addPlan, addVisionCard, linkVisionCard } from '../services/personalService'
 import { toDateKey } from '../utils/dates'
 import { MAX_WEEK_STEPS, suggestSteps, suggestTheme } from '../utils/planning'
 import BackLink from '../components/BackLink'
@@ -14,9 +14,10 @@ const asRows = (texts) => texts.map((text) => ({ text, on: true }))
 function NewPlan() {
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [title, setTitle] = useState('')
+  // Set when you came from "Make a plan" on a picture.
+  const picture = useLocation().state
+  const [title, setTitle] = useState(picture?.title ?? '')
   const [draft, setDraft] = useState(null)
-  const [vision, setVision] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -49,7 +50,12 @@ function NewPlan() {
       const plan = await addPlan(user.uid, {
         title: title.trim(), month: draft.month.trim(), weekly: picked(draft.weekly).slice(0, MAX_WEEK_STEPS), goalIds,
       })
-      if (vision) await addVisionCard(user.uid, title.trim().slice(0, 60), suggestTheme(title))
+      // The plan is saved by now. Without its picture it still shows on the
+      // board, so a failure here mustn't make you add everything again.
+      const link = picture?.cardId
+        ? linkVisionCard(user.uid, picture.cardId, plan.id)
+        : addVisionCard(user.uid, title.trim().slice(0, 60), suggestTheme(title), plan.id)
+      await link.catch(() => {})
       navigate(`/plans/${plan.id}`)
     } catch (firestoreError) {
       setError(getFirestoreErrorMessage(firestoreError))
@@ -91,10 +97,6 @@ function NewPlan() {
           {rowsFor('weekly', 'Weekly')}
           <h2>Each day</h2>
           {rowsFor('daily', 'Daily')}
-          <label className="check-field">
-            <input type="checkbox" checked={vision} onChange={(event) => setVision(event.target.checked)} />
-            <span>Add a card to my vision board</span>
-          </label>
           {error && <p className="status status-error">{error}</p>}
           <button type="button" className="btn btn-primary btn-block" onClick={handleAdd} disabled={saving}>
             {saving ? 'Adding…' : 'Add all together'}

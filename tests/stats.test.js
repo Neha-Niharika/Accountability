@@ -1,5 +1,5 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
-import { estimatePeriod, periodError, pointsFor, suggestSteps, suggestTheme, weekRanking } from '../src/utils/planning.js'
+import { estimatePeriod, joinBigGoals, periodError, pointsFor, suggestSteps, suggestTheme, weekRanking } from '../src/utils/planning.js'
 import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
 import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
 import { isLessonComplete } from '../src/utils/lessons.js'
@@ -411,5 +411,22 @@ describe('planning helpers', () => {
     assert.deepEqual(ranked.map((member) => [member.id, member.percent]), [['b', 50], ['a', 0]])
     const late = [{ id: 'g', frequency: 'daily', startDate: '2026-12-21' }]
     assert.equal(weekRanking(late, members, checkins, ['2026-12-19', '2026-12-20', '2026-12-21'])[0].percent, 100)
+  })
+})
+
+describe('big goals', () => {
+  test('pictures join their plan by link or old title; the rest stay loose', () => {
+    const plans = [
+      { id: 'p1', title: 'Job', weekly: ['a', 'b'], done: { '2026-12-21': [0] }, goalIds: ['g', 'gone'] },
+      { id: 'p2', title: 'Kannada', weekly: [], done: {}, goalIds: [] },
+    ]
+    const cards = [
+      { id: 'c1', title: 'Office', theme: 3, planId: 'p1' },
+      { id: 'c2', title: 'Kannada', theme: 2 },
+      { id: 'c3', title: 'Flat', theme: 1 },
+    ]
+    const { bigGoals, loose } = joinBigGoals(plans, cards, ['g'], new Set(['g']), '2026-12-21')
+    assert.deepEqual(bigGoals.map((big) => [big.theme, big.done, big.total]), [[3, 2, 3], [2, 0, 0]])
+    assert.deepEqual(loose.map((card) => card.id), ['c3'])
   })
 })

@@ -451,17 +451,23 @@ service cloud.firestore {
           && isValidPlan(request.resource.data);
       }
 
-      // Vision board: users/{uid}/vision/{id}. Never edited.
+      // Vision board: users/{uid}/vision/{id}. A picture may belong to a plan;
+      // only that link is ever changed.
       match /vision/{cardId} {
         allow read, delete: if isOwner(userId);
 
         allow create: if isOwner(userId)
-          && hasExactly(request.resource.data, ['title', 'theme', 'createdAt'])
+          && request.resource.data.keys().hasAll(['title', 'theme', 'createdAt'])
+          && request.resource.data.keys().hasOnly(
+            ['title', 'theme', 'createdAt', 'planId'])
           && isText(request.resource.data.title, 1, 60)
           && isCount(request.resource.data.theme, 7)
+          && isText(request.resource.data.get('planId', '-'), 1, 100)
           && request.resource.data.createdAt == request.time;
 
-        allow update: if false;
+        allow update: if isOwner(userId)
+          && onlyChanged(['planId'])
+          && isText(request.resource.data.planId, 1, 100);
       }
 
       // Period log, private: users/{uid}/periods/{first day}

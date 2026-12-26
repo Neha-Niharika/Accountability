@@ -198,6 +198,7 @@ function Review() {
       </div>
 
       <h2 className="section-title">Next week’s top 3</h2>
+      <p className="muted">They show in your planner next week.</p>
       <form onSubmit={handleSave}>
         {priorities.map((priority, index) => (
           <div key={index} className="form-field">

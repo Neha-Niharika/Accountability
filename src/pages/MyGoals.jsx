@@ -1,12 +1,16 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import EmptyState from '../components/EmptyState'
+import GoalBoard from '../components/GoalBoard'
 import GoalCard from '../components/GoalCard'
 import LoadError from '../components/LoadError'
 import PlanList from '../components/PlanList'
 import { useAuth } from '../hooks/useAuth'
+import { useBigGoals } from '../hooks/useBigGoals'
 import { useFlashMessage } from '../hooks/useFlashMessage'
 import { useGoals } from '../hooks/useGoals'
+import { useToday } from '../hooks/useToday'
 import { STATUS_LABELS } from '../utils/constants'
+import { startOfWeek, toDateKey } from '../utils/dates'
 
 const FILTERS = { all: 'All', ...STATUS_LABELS }
 
@@ -18,6 +22,9 @@ function MyGoals() {
   // browser's back button can change it, and a refresh keeps it.
   const [searchParams, setSearchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
+  const board = searchParams.get('view') === 'board'
+  const today = useToday()
+  const big = useBigGoals(user.uid, goals, toDateKey(today), toDateKey(startOfWeek(today)))
   const filter = Object.hasOwn(STATUS_LABELS, statusParam ?? '') ? statusParam : 'all'
 
   function setFilter(value) {
@@ -30,7 +37,7 @@ function MyGoals() {
   return (
     <>
       <div className="page-header">
-        <h1>My goals</h1>
+        <h1>Goals</h1>
         <Link to="/goals/new" className="btn btn-primary">
           + New goal
         </Link>
@@ -38,9 +45,26 @@ function MyGoals() {
 
       {message && <p className="status status-success page-status">{message}</p>}
 
-      <PlanList uid={user.uid} />
+      <div className="segmented" role="group" aria-label="Goals view">
+        <button type="button" className="segmented-option" aria-pressed={!board} onClick={() => setSearchParams({})}>
+          List
+        </button>
+        <button type="button" className="segmented-option" aria-pressed={board} onClick={() => setSearchParams({ view: 'board' })}>
+          Board
+        </button>
+      </div>
 
-      {loading ? (
+      {big.error && <p className="status status-error">{big.error}</p>}
+      {!board && !big.loading && <PlanList bigGoals={big.bigGoals} />}
+      {!board && <h2 className="section-title">Daily and weekly goals</h2>}
+
+      {board ? (
+        big.loading || loading ? (
+          <p className="page-loading">Loading your board…</p>
+        ) : (
+          <GoalBoard uid={user.uid} bigGoals={big.bigGoals} loose={big.loose} setCards={big.setCards} />
+        )
+      ) : loading ? (
         <p className="page-loading">Loading your goals…</p>
       ) : error ? (
         <LoadError message={error} />

@@ -75,7 +75,9 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 **Planning and your own corner**
 - Planner with to-dos by day, week and month
 - Plans that break a big goal into monthly, weekly and daily steps
-- Vision board, and a private period tracker
+- Goals in two views: a list, and a board where each big goal is a picture
+- Daily steps say which big goal they serve; the review's top 3 lead next week's planner
+- A private period tracker
 - Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
 **Also**
@@ -192,7 +194,7 @@ users/{uid}/settings/tutorial                 seen
 users/{uid}/settings/profile                  sex
 users/{uid}/tasks/{id}                        title, date, top, done
 users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt
-users/{uid}/vision/{id}                       title, theme, createdAt
+users/{uid}/vision/{id}                       title, theme, planId (optional), createdAt
 users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
 users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt  (no longer used)
