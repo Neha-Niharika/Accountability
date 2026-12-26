@@ -7,7 +7,7 @@ export const STEPS = [
   {
     since: 1,
     title: 'Create a goal',
-    text: 'Tap New at the bottom. Give it a name and a category, and choose daily, or weekly with the number of days.',
+    text: 'Tap New goal on Home or Goals. Give it a name and a category, and choose daily, or weekly with the number of days.',
     link: ['/goals/new', 'Create a goal'],
   },
   {
@@ -53,6 +53,24 @@ export const STEPS = [
     title: 'Bring friends',
     text: 'Create a group and share its code, or join with a friend’s code. You’ll see each other’s progress.',
     link: ['/groups', 'Open groups'],
+  },
+  {
+    since: 2,
+    title: 'Plan your days',
+    text: 'Planner holds your to-dos by day, week and month. Star up to three for the day.',
+    link: ['/planner', 'Open the planner'],
+  },
+  {
+    since: 2,
+    title: 'Break down a big goal',
+    text: 'On Goals, choose New goal with a plan. You get steps for the month, each week and each day.',
+    link: ['/plans/new', 'Make a plan'],
+  },
+  {
+    since: 2,
+    title: 'Your own corner',
+    text: 'Me holds your Sunday review, vision board and private trackers. Sign out is there too.',
+    link: ['/me', 'Open Me'],
   },
 ]
 

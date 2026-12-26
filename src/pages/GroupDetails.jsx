@@ -7,6 +7,7 @@ import GroupDatesForm from '../components/GroupDatesForm'
 import GroupGoalForm from '../components/GroupGoalForm'
 import GroupGoalItem from '../components/GroupGoalItem'
 import GroupMonthView from '../components/GroupMonthView'
+import GroupSocial from '../components/GroupSocial'
 import GroupStakes from '../components/GroupStakes'
 import GroupWeekView from '../components/GroupWeekView'
 import TodaySummary from '../components/TodaySummary'
@@ -428,6 +429,15 @@ function GroupDetails() {
         </div>
       ) : (
         <div className="today-view">
+          <GroupSocial
+            groupId={groupId}
+            goals={goals}
+            members={members}
+            checkins={checkins}
+            myUid={user.uid}
+            todayKey={todayKey}
+            weekStartKey={weekStartKey}
+          />
           <TodaySummary
             done={completedGoals.length}
             total={todaysGoals.length}

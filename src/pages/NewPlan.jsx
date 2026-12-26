@@ -1,0 +1,106 @@
+// Type a big goal, get suggested monthly, weekly and daily steps, change what
+// you like, then add everything at once. Daily steps become daily goals.
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../hooks/useAuth'
+import { createGoal, getFirestoreErrorMessage } from '../services/goalService'
+import { addPlan, addVisionCard } from '../services/personalService'
+import { toDateKey } from '../utils/dates'
+import { MAX_WEEK_STEPS, suggestSteps, suggestTheme } from '../utils/planning'
+
+const asRows = (texts) => texts.map((text) => ({ text, on: true }))
+
+function NewPlan() {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const [title, setTitle] = useState('')
+  const [draft, setDraft] = useState(null)
+  const [vision, setVision] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
+
+  function suggest(event) {
+    event.preventDefault()
+    if (!title.trim()) return
+    const { month, weekly, daily } = suggestSteps(title)
+    setDraft({ month, weekly: asRows(weekly), daily: asRows(daily) })
+  }
+
+  const picked = (rows) => rows.filter((row) => row.on && row.text.trim()).map((row) => row.text.trim())
+
+  function setRow(kind, index, values) {
+    setDraft((previous) => ({ ...previous, [kind]: previous[kind].map((row, i) => (i === index ? { ...row, ...values } : row)) }))
+  }
+
+  async function handleAdd() {
+    setSaving(true)
+    setError('')
+    try {
+      const goalIds = []
+      for (const step of picked(draft.daily).slice(0, 3)) {
+        goalIds.push(
+          await createGoal(user.uid, {
+            title: step, description: '', category: 'Personal', frequency: 'daily',
+            startDate: toDateKey(new Date()), endDate: '', status: 'active',
+          }),
+        )
+      }
+      const plan = await addPlan(user.uid, {
+        title: title.trim(), month: draft.month.trim(), weekly: picked(draft.weekly).slice(0, MAX_WEEK_STEPS), goalIds,
+      })
+      if (vision) await addVisionCard(user.uid, title.trim().slice(0, 60), suggestTheme(title))
+      navigate(`/plans/${plan.id}`)
+    } catch (firestoreError) {
+      setError(getFirestoreErrorMessage(firestoreError))
+      setSaving(false)
+    }
+  }
+
+  const rowsFor = (kind, label) =>
+    draft[kind].map((row, index) => (
+      <div key={index} className="step-row">
+        <input type="checkbox" checked={row.on} aria-label={`Include ${row.text}`} onChange={() => setRow(kind, index, { on: !row.on })} />
+        <input value={row.text} aria-label={`${label} step`} maxLength={100} onChange={(event) => setRow(kind, index, { text: event.target.value })} />
+      </div>
+    ))
+
+  return (
+    <div className="narrow">
+      <div className="page-header">
+        <h1>New goal with a plan</h1>
+      </div>
+      <form className="card" onSubmit={suggest}>
+        <div className="form-field">
+          <label htmlFor="plan-title">Your goal</label>
+          <input id="plan-title" value={title} maxLength={100} placeholder="Get a new job, learn Kannada" onChange={(event) => setTitle(event.target.value)} />
+        </div>
+        <button type="submit" className="btn btn-secondary btn-block" disabled={!title.trim()}>
+          Suggest my steps
+        </button>
+      </form>
+
+      {draft && (
+        <div className="card">
+          <div className="form-field">
+            <label htmlFor="plan-month">This month</label>
+            <input id="plan-month" value={draft.month} maxLength={100} onChange={(event) => setDraft({ ...draft, month: event.target.value })} />
+          </div>
+          <h2>Each week</h2>
+          {rowsFor('weekly', 'Weekly')}
+          <h2>Each day</h2>
+          {rowsFor('daily', 'Daily')}
+          <label className="check-field">
+            <input type="checkbox" checked={vision} onChange={(event) => setVision(event.target.checked)} />
+            <span>Add a card to my vision board</span>
+          </label>
+          {error && <p className="status status-error">{error}</p>}
+          <button type="button" className="btn btn-primary btn-block" onClick={handleAdd} disabled={saving}>
+            {saving ? 'Adding…' : 'Add all together'}
+          </button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default NewPlan

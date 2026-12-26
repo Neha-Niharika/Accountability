@@ -10,6 +10,7 @@ import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
+import SexQuestion from '../components/SexQuestion'
 import StarBurst from '../components/StarBurst'
 import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
@@ -30,6 +31,7 @@ import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
 import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
+import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
 
 const ALL = 'All'
@@ -295,6 +297,8 @@ function Dashboard() {
         />
       )}
 
+      {view === 'today' && <SexQuestion />}
+
       {view === 'today' && actionError && <p className="status status-error page-status">{actionError}</p>}
       {view === 'today' && groupsError && (
         <p className="status status-error page-status">Couldn’t load your group goals. {groupsError}</p>
@@ -345,35 +349,8 @@ function Dashboard() {
             total={streakEntries.length}
             week={weekDots}
             hasMinimum={hasMinimum}
+            {...pointsFor(streak.goodDays.length)}
           />
-          <DailyWin
-            uid={user.uid}
-            todayKey={todayKey}
-            earned={streakEntries.length > 0 && streakEntries.every(isDone)}
-            onStart={celebrate}
-          />
-          {!rewards.loading && !rewards.error && (
-            <Link to="/?view=rewards" className="card nudge">
-              {!nextReward
-                ? 'Add a reward to work towards'
-                : nextReward.toGo === 0
-                  ? `You earned ${nextReward.reward.name}! Pick it`
-                  : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
-              {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
-                <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
-              )}
-            </Link>
-          )}
-          {focusMinutes > 0 && (
-            <Link to="/timer" className="card nudge">
-              Achieved today: {focusMinutes} focus minutes
-            </Link>
-          )}
-          {today.getDay() === 0 && (
-            <Link to="/review" className="card nudge">
-              Your Sunday review is ready
-            </Link>
-          )}
           </div>
 
           <div className="today-main">
@@ -405,6 +382,37 @@ function Dashboard() {
             </section>
           </div>
           </div>
+
+          <div className="today-extra">
+          <DailyWin
+            uid={user.uid}
+            todayKey={todayKey}
+            earned={streakEntries.length > 0 && streakEntries.every(isDone)}
+            onStart={celebrate}
+          />
+          {!rewards.loading && !rewards.error && (
+            <Link to="/?view=rewards" className="card nudge">
+              {!nextReward
+                ? 'Add a reward to work towards'
+                : nextReward.toGo === 0
+                  ? `You earned ${nextReward.reward.name}! Pick it`
+                  : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
+              {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
+                <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
+              )}
+            </Link>
+          )}
+          {focusMinutes > 0 && (
+            <Link to="/timer" className="card nudge">
+              Achieved today: {focusMinutes} focus minutes
+            </Link>
+          )}
+          {today.getDay() === 0 && (
+            <Link to="/review" className="card nudge">
+              Your Sunday review is ready
+            </Link>
+          )}
+          </div>
         </div>
       )}
 
@@ -412,6 +420,11 @@ function Dashboard() {
         <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
       )}
       </div>
+      {view === 'today' && (
+        <Link to="/goals/new" className="btn btn-primary btn-block new-goal">
+          New goal
+        </Link>
+      )}
       {celebrations > 0 && <StarBurst key={celebrations} />}
     </>
   )

@@ -1,0 +1,70 @@
+// Firestore calls for your private extras. Only you can read any of these.
+//
+// Data model, under users/{uid}:
+//   settings/profile     { sex }                      'female' | 'male' | 'unsaid'
+//   tasks/{id}           { title, date, top, done }   planner to-dos
+//   plans/{id}           { title, month, weekly, done, goalIds, createdAt }
+//                        done: { <monday>: [indexes of weekly steps done] }
+//   vision/{id}          { title, theme, createdAt }
+//   periods/{start}      { start, end }
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
+import { db } from '../firebase/config'
+import { ensureOnline } from '../utils/network'
+
+const col = (uid, name) => collection(db, 'users', uid, name)
+const rows = (snapshot) => snapshot.docs.map((item) => ({ id: item.id, ...item.data() }))
+
+async function add(uid, name, data) {
+  ensureOnline()
+  const ref = await addDoc(col(uid, name), data)
+  return { id: ref.id, ...data }
+}
+
+export async function removeItem(uid, name, id) {
+  ensureOnline()
+  await deleteDoc(doc(col(uid, name), id))
+}
+
+export async function getSex(uid) {
+  const snapshot = await getDoc(doc(col(uid, 'settings'), 'profile'))
+  return snapshot.data()?.sex ?? null
+}
+
+export async function saveSex(uid, sex) {
+  ensureOnline()
+  await setDoc(doc(col(uid, 'settings'), 'profile'), { sex })
+}
+
+export async function getTasks(uid, fromKey, toKey) {
+  return rows(await getDocs(query(col(uid, 'tasks'), where('date', '>=', fromKey), where('date', '<=', toKey))))
+}
+
+export const addTask = (uid, title, date) => add(uid, 'tasks', { title: title.trim(), date, top: false, done: false })
+
+export async function updateTask(uid, id, change) {
+  ensureOnline()
+  await updateDoc(doc(col(uid, 'tasks'), id), change)
+}
+
+export const getPlans = async (uid) => rows(await getDocs(col(uid, 'plans')))
+
+export const addPlan = (uid, { title, month, weekly, goalIds }) =>
+  add(uid, 'plans', { title, month, weekly, goalIds, done: {}, createdAt: serverTimestamp() })
+
+export async function savePlanDone(uid, id, done) {
+  ensureOnline()
+  await updateDoc(doc(col(uid, 'plans'), id), { done })
+}
+
+export const getVision = async (uid) => rows(await getDocs(col(uid, 'vision')))
+
+export const addVisionCard = (uid, title, theme) =>
+  add(uid, 'vision', { title: title.trim(), theme, createdAt: serverTimestamp() })
+
+export const getPeriods = async (uid) => rows(await getDocs(col(uid, 'periods')))
+
+export async function addPeriod(uid, start, end) {
+  ensureOnline()
+  await setDoc(doc(col(uid, 'periods'), start), { start, end })
+  return { id: start, start, end }
+}

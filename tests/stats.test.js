@@ -1,4 +1,5 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
+import { estimatePeriod, periodError, pointsFor, suggestSteps, suggestTheme, weekRanking } from '../src/utils/planning.js'
 import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
 import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
 import { isLessonComplete } from '../src/utils/lessons.js'
@@ -374,5 +375,37 @@ describe('tutorial', () => {
     assert.equal(stepsAfter(0, steps).length, 2)
     assert.deepEqual(stepsAfter(1, steps), [{ since: 2 }])
     assert.equal(stepsAfter(LATEST_VERSION).length, 0)
+  })
+})
+
+describe('planning helpers', () => {
+  test('the next period follows the average of recent cycles', () => {
+    assert.equal(estimatePeriod([]), null)
+    assert.equal(estimatePeriod([{ start: '2026-12-01' }]).next, '2026-12-29')
+    const three = [{ start: '2026-10-01' }, { start: '2026-10-31' }, { start: '2026-11-28' }]
+    assert.equal(estimatePeriod(three).next, '2026-12-27')
+  })
+
+  test('bad period entries are refused', () => {
+    const saved = [{ start: '2026-12-01', end: '2026-12-05' }]
+    assert.equal(periodError('2026-11-01', '2026-11-04', saved, '2026-12-26'), '')
+    assert.match(periodError('2026-12-04', '2026-12-06', saved, '2026-12-26'), /overlap/)
+    assert.match(periodError('2026-12-27', '2026-12-27', saved, '2026-12-26'), /past 12 months/)
+    assert.match(periodError('2026-11-01', '2026-11-20', saved, '2026-12-26'), /14 days/)
+  })
+
+  test('suggestions, pictures and points', () => {
+    assert.equal(suggestSteps('Get an SDE job').weekly.length, 2)
+    assert.equal(suggestTheme('Trip to Goa'), 2)
+    assert.equal(suggestTheme('Something'), 7)
+    assert.deepEqual(pointsFor(6), { points: 120, level: 2 })
+  })
+
+  test('the leaderboard ranks by share of check-ins', () => {
+    const goals = [{ id: 'g', frequency: 'daily' }]
+    const members = [{ id: 'a', name: 'A' }, { id: 'b', name: 'B' }]
+    const checkins = [{ uid: 'b', goalId: 'g', date: '2026-12-21' }]
+    const ranked = weekRanking(goals, members, checkins, ['2026-12-21', '2026-12-22'])
+    assert.deepEqual(ranked.map((member) => [member.id, member.percent]), [['b', 50], ['a', 0]])
   })
 })

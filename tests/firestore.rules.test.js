@@ -303,6 +303,23 @@ describe('groups', () => {
     return { goalId: 'run', uid, name: uid, date, note, completedAt: serverTimestamp() }
   }
 
+  test('members nudge each other once a day, as themselves only', async () => {
+    await seedGroup()
+    await bobJoins()
+    const cheer = { from: 'bob', fromName: 'Bob', to: 'alice', kind: 'nudge', line: 0, date: '2026-10-28' }
+    const at = (uid, id) => doc(db(uid), `groups/grp/cheers/${id}`)
+    const id = '2026-10-28_bob_alice_nudge'
+
+    await assertSucceeds(setDoc(at('bob', id), cheer))
+    await assertFails(setDoc(at('bob', id), { ...cheer, line: 1 }))
+    await assertFails(setDoc(at('alice', '2026-10-29_bob_alice_nudge'), { ...cheer, date: '2026-10-29' }))
+    await assertFails(setDoc(at('bob', '2026-10-28_bob_carol_nudge'), { ...cheer, to: 'carol' }))
+    await assertSucceeds(getDocs(query(collection(db('alice'), 'groups/grp/cheers'), where('date', '==', '2026-10-28'))))
+    await assertSucceeds(getDocs(query(collection(db('bob'), 'groups/grp/cheers'), where('from', '==', 'bob'))))
+    await assertFails(getDoc(at('carol', id)))
+    await assertSucceeds(deleteDoc(at('alice', id)))
+  })
+
   test('owner creates a group, its code and their membership in one batch', async () => {
     const firestore = db('alice')
     const batch = writeBatch(firestore)
@@ -673,6 +690,22 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertFails(setDoc(item, { seen: 1, extra: true }))
     await assertFails(setDoc(doc(db('alice'), 'users/alice/settings/other'), { seen: 1 }))
     await assertFails(getDoc(doc(db('bob'), 'users/alice/settings/tutorial')))
+  })
+
+  test('planner, plans, vision and periods are private and checked', async () => {
+    const mine = (path) => doc(db('alice'), `users/alice/${path}`)
+    await assertSucceeds(setDoc(mine('tasks/t1'), { title: 'Call', date: '2026-10-05', top: false, done: false }))
+    await assertSucceeds(setDoc(mine('plans/p1'), { title: 'Job', month: '', weekly: ['a'], done: {}, goalIds: [], createdAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { done: { '2026-10-05': [0] } }))
+    await assertFails(updateDoc(mine('plans/p1'), { title: 'Other' }))
+    await assertSucceeds(setDoc(mine('vision/v1'), { title: 'Flat', theme: 1, createdAt: serverTimestamp() }))
+    await assertSucceeds(setDoc(mine('periods/2026-10-05'), { start: '2026-10-05', end: '2026-10-09' }))
+    await assertFails(setDoc(mine('periods/2026-10-06'), { start: '2026-10-06', end: '2026-10-01' }))
+    await assertSucceeds(setDoc(mine('settings/profile'), { sex: 'female' }))
+    await assertFails(setDoc(mine('settings/profile'), { sex: 'x' }))
+    for (const path of ['tasks/t1', 'plans/p1', 'vision/v1', 'periods/2026-10-05', 'settings/profile']) {
+      await assertFails(getDoc(doc(db('bob'), `users/alice/${path}`)))
+    }
   })
 
   test('a focus session cannot be edited', async () => {

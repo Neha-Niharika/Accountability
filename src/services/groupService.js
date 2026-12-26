@@ -320,6 +320,21 @@ export async function updateGroupDates(groupId, values) {
 }
 
 // Members: removes your check-ins, then your membership.
+// Nudges and cheers to remove: all of the group's, or those from or to `uid`.
+// Older rules don't cover them, and then there are none to remove.
+async function cheerRefs(groupId, uid) {
+  const cheers = collection(db, 'groups', groupId, 'cheers')
+  try {
+    const found = uid
+      ? await Promise.all([getDocs(query(cheers, where('from', '==', uid))), getDocs(query(cheers, where('to', '==', uid)))])
+      : [await getDocs(cheers)]
+    return found.flatMap((snapshot) => snapshot.docs.map((cheer) => cheer.ref))
+  } catch (error) {
+    if (error?.code === 'permission-denied') return []
+    throw error
+  }
+}
+
 export async function leaveGroup(groupId, uid) {
   ensureOnline()
   const [myCheckins, myClaims] = await Promise.all([
@@ -327,6 +342,7 @@ export async function leaveGroup(groupId, uid) {
     getGroupClaimRefs(groupId, uid),
   ])
   await deleteInBatches([...myCheckins.docs.map((checkin) => checkin.ref), ...(myClaims ?? [])])
+  await deleteInBatches(await cheerRefs(groupId, uid))
 
   const batch = writeBatch(db)
   batch.delete(doc(membersCollection(groupId), uid))
@@ -344,6 +360,7 @@ export async function deleteGroup(group, uid) {
     getDocs(membersCollection(group.id)),
     getGroupClaimRefs(group.id),
   ])
+  await deleteInBatches(await cheerRefs(group.id))
   await deleteInBatches([
     // null: the rules don't cover rewards yet, so there are none to remove.
     ...(claims ? [groupStakesRef(group.id), ...claims] : []),

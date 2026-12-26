@@ -309,6 +309,25 @@ service cloud.firestore {
         && data.days.size() <= 4000;
     }
 
+    function isValidTask(data) {
+      return hasExactly(data, ['title', 'date', 'top', 'done'])
+        && isText(data.title, 1, 100)
+        && isDateKey(data.date)
+        && data.top is bool
+        && data.done is bool;
+    }
+
+    // Rules can't check each item of a list or map, only how many there are.
+    function isValidPlan(data) {
+      return hasExactly(data, ['title', 'month', 'weekly', 'done', 'goalIds',
+          'createdAt'])
+        && isText(data.title, 1, 100)
+        && isText(data.month, 0, 100)
+        && data.weekly is list && data.weekly.size() <= 5
+        && data.done is map && data.done.size() <= 600
+        && data.goalIds is list && data.goalIds.size() <= 3;
+    }
+
     // ------------------------------------------------------------ Rules
 
     // User profile: users/{uid}
@@ -402,9 +421,59 @@ service cloud.firestore {
         allow read, delete: if isOwner(userId);
 
         allow create, update: if isOwner(userId)
-          && settingId == 'tutorial'
-          && hasExactly(request.resource.data, ['seen'])
-          && isCount(request.resource.data.seen, 1000);
+          && ((settingId == 'tutorial'
+              && hasExactly(request.resource.data, ['seen'])
+              && isCount(request.resource.data.seen, 1000))
+            || (settingId == 'profile'
+              && hasExactly(request.resource.data, ['sex'])
+              && request.resource.data.sex in ['female', 'male', 'unsaid']));
+      }
+
+      // Planner to-dos: users/{uid}/tasks/{id}
+      match /tasks/{taskId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && isValidTask(request.resource.data);
+      }
+
+      // Plans: users/{uid}/plans/{id}
+      match /plans/{planId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && isValidPlan(request.resource.data)
+          && request.resource.data.createdAt == request.time;
+
+        // Only the weekly ticks change.
+        allow update: if isOwner(userId)
+          && onlyChanged(['done'])
+          && isValidPlan(request.resource.data);
+      }
+
+      // Vision board: users/{uid}/vision/{id}. Never edited.
+      match /vision/{cardId} {
+        allow read, delete: if isOwner(userId);
+
+        allow create: if isOwner(userId)
+          && hasExactly(request.resource.data, ['title', 'theme', 'createdAt'])
+          && isText(request.resource.data.title, 1, 60)
+          && isCount(request.resource.data.theme, 7)
+          && request.resource.data.createdAt == request.time;
+
+        allow update: if false;
+      }
+
+      // Period log, private: users/{uid}/periods/{first day}
+      match /periods/{start} {
+        allow read, delete: if isOwner(userId);
+
+        allow create, update: if isOwner(userId)
+          && hasExactly(request.resource.data, ['start', 'end'])
+          && isDateKey(start)
+          && request.resource.data.start == start
+          && isDateKey(request.resource.data.end)
+          && request.resource.data.end >= start;
       }
 
       // Counter goals: users/{uid}/counters/{id}
@@ -512,6 +581,32 @@ service cloud.firestore {
         // Members undo their own; the owner can clear any.
         allow delete: if signedIn()
           && (resource.data.uid == request.auth.uid
+            || isGroupOwner(groupId));
+      }
+
+      // Nudges and cheers: groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
+      // One of each per friend per day; only between members.
+      match /cheers/{cheerId} {
+        allow read: if isMember(groupId);
+
+        allow create: if isMember(groupId)
+          && hasExactly(request.resource.data,
+            ['from', 'fromName', 'to', 'kind', 'line', 'date'])
+          && request.resource.data.from == request.auth.uid
+          && request.resource.data.to != request.auth.uid
+          && exists(memberPath(groupId, request.resource.data.to))
+          && isValidName(request.resource.data.fromName)
+          && request.resource.data.kind in ['nudge', 'cheer']
+          && isCount(request.resource.data.line, 2)
+          && isDateKey(request.resource.data.date)
+          && cheerId == request.resource.data.date + '_' + request.auth.uid + '_'
+            + request.resource.data.to + '_' + request.resource.data.kind;
+
+        allow update: if false;
+
+        allow delete: if signedIn()
+          && (resource.data.from == request.auth.uid
+            || resource.data.to == request.auth.uid
             || isGroupOwner(groupId));
       }
 

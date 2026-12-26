@@ -72,6 +72,12 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Mark rewards claimed and punishments done; in a group everyone sees each other's streak
 - Days with nothing due neither extend nor break a streak
 
+**Planning and your own corner**
+- Planner with to-dos by day, week and month
+- Plans that break a big goal into monthly, weekly and daily steps
+- Vision board, and a private period tracker
+- Nudge and cheer friends, with a weekly group leaderboard; levels and points
+
 **Also**
 - Works on phones and desktop
 - Shows a banner when you're offline, since changes can't be saved without a connection
@@ -183,6 +189,11 @@ users/{uid}/counters/{id}                     name, mark, unit, step, target, pe
 users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, missedDays,
                                               focusMinutes, updatedAt
 users/{uid}/settings/tutorial                 seen
+users/{uid}/settings/profile                  sex
+users/{uid}/tasks/{id}                        title, date, top, done
+users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt
+users/{uid}/vision/{id}                       title, theme, createdAt
+users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
 users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt  (no longer used)
 users/{uid}/stakeClaims/{kind}_{date}         kind, date, label, doneAt  (a claimed reward / done punishment)
@@ -193,6 +204,8 @@ groups/{groupId}/members/{uid}                name, role, code, joinedAt
 groups/{groupId}/goals/{goalId}               title, description, frequency, createdAt, updatedAt
 groups/{groupId}/checkins/{goalId}_{date}_{uid}
                                               goalId, uid, name, date, note, completedAt
+groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
+                                              from, fromName, to, kind, line, date
 groups/{groupId}/stakes/settings              reward, punishment, rewardEvery, since, updatedAt
 groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
                                               uid, kind, date, label, doneAt
