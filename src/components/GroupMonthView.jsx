@@ -87,7 +87,7 @@ function GroupMonthView({ goals, members, checkins, myUid, today }) {
 
       <PeriodHero
         label={`${monthOffset === 0 ? 'This month' : 'Month'} · Everyone`}
-        title={monthLabel}
+        heading="Everyone"
         done={monthDone}
         due={monthDue}
         goalCount={monthGoals.length}

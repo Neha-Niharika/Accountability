@@ -1,5 +1,5 @@
 // The tutorial, one step at a time. Opened by itself it shows only what you
-// haven't seen; opened from the Account menu it shows everything.
+// haven't seen; opened from the Me page it shows everything.
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'

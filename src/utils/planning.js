@@ -7,17 +7,18 @@ export const MAX_WEEK_STEPS = 5
 // Ready-made steps, matched on words in the goal. There is no AI service: the
 // app has no backend.
 const SUGGESTIONS = [
-  [/job|sde|interview|career/i, 'Resume and applications', ['Apply to 10 companies', 'Do 1 mock interview'], ['Solve 1 coding problem', '45 minutes of study']],
-  [/fit|run|weight|health|strong|yoga|stretch/i, 'Build the habit', ['Move 3 times', 'Plan home meals'], ['10 minutes stretching']],
-  [/save|money|spend|shop|budget/i, 'Save the first amount', ['Cook 3 dinners', 'One online order day only'], ['Note what you spent']],
-  [/kannada|english|language|speak|learn/i, 'Learn the basics', ['1 conversation with a person', 'Revise the week’s words'], ['15 minutes practice']],
+  [/job|sde|interview|career/i, 'Career', 'Resume and applications', ['Apply to 10 companies', 'Do 1 mock interview'], ['Solve 1 coding problem', '45 minutes of study']],
+  [/fit|run|weight|health|strong|yoga|stretch/i, 'Fitness', 'Build the habit', ['Move 3 times', 'Plan home meals'], ['10 minutes stretching']],
+  [/save|money|spend|shop|budget/i, 'Finance', 'Save the first amount', ['Cook 3 dinners', 'One online order day only'], ['Note what you spent']],
+  [/kannada|english|language|speak|learn/i, 'Learning', 'Learn the basics', ['1 conversation with a person', 'Revise the week’s words'], ['15 minutes practice']],
 ]
 
 export function suggestSteps(title) {
   const found = SUGGESTIONS.find(([words]) => words.test(title))
-  if (!found) return { month: 'First month: build the habit', weekly: ['Do it 3 times', 'Review on Sunday'], daily: ['15 minutes on it'] }
-  const [, month, weekly, daily] = found
-  return { month, weekly, daily }
+  const [, category, month, weekly, daily] =
+    found ?? [null, 'Personal', 'First month: build the habit', ['Do it 3 times', 'Review on Sunday'], ['15 minutes on it']]
+  // A daily step is listed among all your goals, so it names the one it serves.
+  return { category, month, weekly, daily: daily.map((step) => `${title.trim()}: ${step}`.slice(0, 100)) }
 }
 
 // The order matches the pictures in components/VisionArt.jsx.

@@ -1191,6 +1191,13 @@ button {
   cursor: not-allowed;
 }
 
+/* A faded red button still looks pressable, so it turns grey. */
+.btn-primary:disabled {
+  background: var(--sage-30);
+  color: var(--charcoal);
+  box-shadow: none;
+}
+
 /* Hover only on devices with a real pointer, so taps don't leave a "stuck" hover. */
 @media (hover: hover) {
   .btn-primary:hover:not(:disabled) {
@@ -3007,4 +3014,17 @@ a.list-row {
 
 .new-goal {
   margin-top: var(--space-4);
+}
+
+a.avatar {
+  color: inherit;
+  text-decoration: none;
+}
+
+.streak-ring-label {
+  position: absolute;
+  inset: 100% -12px auto;
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
 }

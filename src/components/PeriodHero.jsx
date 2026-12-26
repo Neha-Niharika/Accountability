@@ -6,7 +6,7 @@ function daysLabel(count) {
   return `${count} day${count === 1 ? '' : 's'}`
 }
 
-function PeriodHero({ label, title, done, due, goalCount, percent, streak }) {
+function PeriodHero({ label, heading = 'Summary', done, due, goalCount, percent, streak }) {
   const missed = due - done
 
   return (
@@ -17,8 +17,7 @@ function PeriodHero({ label, title, done, due, goalCount, percent, streak }) {
           <TargetIcon size={30} />
         </span>
         <div>
-          <p className="label">{label}</p>
-          <h2>{title}</h2>
+          <h2>{heading}</h2>
         </div>
       </div>
 

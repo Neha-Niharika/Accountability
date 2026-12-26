@@ -178,6 +178,8 @@ function Dashboard() {
 
   const completedCount = entries.filter(isDone).length
   const pendingCount = entries.length - completedCount
+  // Only Today loads today's progress; elsewhere everything would look pending.
+  const badge = view === 'today' && !loading ? pendingCount : 0
 
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
@@ -267,10 +269,10 @@ function Dashboard() {
           <h1 className="greeting-name">{name}</h1>
           <p className="muted">{todayFormatter.format(today)}</p>
         </div>
-        <div className="avatar" aria-hidden="true">
+        <Link to="/me" className="avatar" aria-label={`Open Me${badge > 0 ? `, ${badge} left today` : ''}`}>
           {initialsOf(name) || <UserIcon size={22} />}
-          {!loading && pendingCount > 0 && <span className="avatar-badge">{pendingCount}</span>}
-        </div>
+          {badge > 0 && <span className="avatar-badge">{badge}</span>}
+        </Link>
       </header>
 
       <div className="segmented" role="group" aria-label="Dashboard view">

@@ -138,7 +138,6 @@ function WeekView({ uid, goals, today }) {
           )}
           <PeriodHero
             label={weekOffset === 0 ? 'This week' : 'Week'}
-            title={rangeLabel}
             done={totalDone}
             due={totalDue}
             goalCount={entries.length}

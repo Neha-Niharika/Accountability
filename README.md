@@ -21,7 +21,7 @@ There is no custom backend: the browser talks to Firestore directly, and
 8. **Bring friends:** create a group and share its code.
 
 New users get a step-by-step tutorial once, which they can skip, and a checklist on Home.
-**Account → How it works** shows the tutorial again.
+**Me → How it works** shows the tutorial again.
 
 | Getting started | Today |
 | --- | --- |

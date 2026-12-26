@@ -22,8 +22,8 @@ function NewPlan() {
   function suggest(event) {
     event.preventDefault()
     if (!title.trim()) return
-    const { month, weekly, daily } = suggestSteps(title)
-    setDraft({ month, weekly: asRows(weekly), daily: asRows(daily) })
+    const { category, month, weekly, daily } = suggestSteps(title)
+    setDraft({ category, month, weekly: asRows(weekly), daily: asRows(daily) })
   }
 
   const picked = (rows) => rows.filter((row) => row.on && row.text.trim()).map((row) => row.text.trim())
@@ -40,7 +40,7 @@ function NewPlan() {
       for (const step of picked(draft.daily).slice(0, 3)) {
         goalIds.push(
           await createGoal(user.uid, {
-            title: step, description: '', category: 'Personal', frequency: 'daily',
+            title: step, description: '', category: draft.category, frequency: 'daily',
             startDate: toDateKey(new Date()), endDate: '', status: 'active',
           }),
         )

@@ -93,7 +93,6 @@ function MonthView({ uid, goals, today }) {
           )}
           <PeriodHero
             label={monthOffset === 0 ? 'This month' : 'Month'}
-            title={monthLabel}
             done={totalDone}
             due={totalDue}
             goalCount={entries.length}

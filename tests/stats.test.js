@@ -396,6 +396,8 @@ describe('planning helpers', () => {
 
   test('suggestions, pictures and points', () => {
     assert.equal(suggestSteps('Get an SDE job').weekly.length, 2)
+    assert.equal(suggestSteps('Learn Kannada').category, 'Learning')
+    assert.deepEqual(suggestSteps('Learn Kannada').daily, ['Learn Kannada: 15 minutes practice'])
     assert.equal(suggestTheme('Trip to Goa'), 2)
     assert.equal(suggestTheme('Something'), 7)
     assert.deepEqual(pointsFor(6), { points: 120, level: 2 })

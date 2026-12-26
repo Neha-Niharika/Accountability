@@ -45,6 +45,7 @@ function StreakCard({ current, freezes, done, total, week, hasMinimum, level, po
           <span>
             {done}/{total}
           </span>
+          <p className="streak-ring-label">{hasMinimum ? 'Daily minimum' : 'Today'}</p>
         </div>
       </div>
       <ol className="streak-week" aria-label="This week">
