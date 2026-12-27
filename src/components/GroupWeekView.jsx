@@ -78,23 +78,23 @@ function GroupWeekView({ group, goals: allGoals, members, checkins, myUid, isOwn
 
       <PeriodHero
         label={`${weekOffset === 0 ? 'This week' : 'Week'} · You`}
-        title={rangeLabel}
+        heading="You"
         done={totalDone}
         due={totalDue}
         goalCount={goals.length}
         percent={completionPercent(totalDone, totalDue)}
       />
 
-      <div className="dashboard-feed">
-        <p className="info-box week-fill-hint">
-          <InfoIcon size={20} />
-          <span>
-            {isOwner
-              ? 'Tap a day to mark it done or clear it, for anyone in the group. Use ◀ to go back to earlier weeks.'
-              : 'Tap a day on your row to mark it done or clear it. Use ◀ to go back to earlier weeks.'}
-          </span>
-        </p>
+      <p className="info-box week-fill-hint">
+        <InfoIcon size={20} />
+        <span>
+          {isOwner
+            ? 'Tap a day to mark it done or clear it, for anyone in the group. Use ◀ to go back to earlier weeks.'
+            : 'Tap a day on your row to mark it done or clear it. Use ◀ to go back to earlier weeks.'}
+        </span>
+      </p>
 
+      <div className="dashboard-feed">
         <h2 className="section-title">Goals this week</h2>
         {goals.length === 0 && <p className="muted">No group goals run this week.</p>}
         <ul className="feed-list">

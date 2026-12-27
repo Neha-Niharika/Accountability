@@ -22,9 +22,10 @@ export function frequencyLabel(goal) {
   return FREQUENCY_LABELS[goal.frequency]
 }
 
+// "Finished" is the end of a goal. "Completed" on Home is only today's part of it.
 export const STATUS_LABELS = {
   active: 'Active',
-  completed: 'Completed',
+  completed: 'Finished',
 }
 
 // One-tap suggestions in the rewards and punishments form. Anything else can be typed.
@@ -32,5 +33,6 @@ export const SAMPLE_REWARDS = ['Eat out', 'Hot chocolate', 'Shopping', 'Spa day'
 
 export const SAMPLE_PUNISHMENTS = ['Skip tea for 7 days', 'Skip Instagram for 7 days', 'Put 500 rupees in piggy bank']
 
-// The group streak counts a day when at least this share of its daily goals is done.
+// The share of the week's check-ins everyone in a group must reach, unless the
+// owner picks another.
 export const GROUP_PERCENT_NEEDED = 80

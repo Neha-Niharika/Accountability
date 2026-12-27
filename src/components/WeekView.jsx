@@ -13,12 +13,14 @@ import { frequencyLabel } from '../utils/constants'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { completionPercent } from '../utils/progress'
 import { goalStreak, isGoalInRange, nextMilestone, periodStats } from '../utils/stats'
+import CounterWeek from './CounterWeek'
 import { CategoryIcon, CheckIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon, InfoIcon } from './Icons'
 import LoadError from './LoadError'
 import PeriodHero from './PeriodHero'
 
 const dayMonthFormatter = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'narrow' })
+const shortDayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
 const longDayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
 
 // What a day cell shows for one goal.
@@ -137,21 +139,31 @@ function WeekView({ uid, goals, today }) {
           )}
           <PeriodHero
             label={weekOffset === 0 ? 'This week' : 'Week'}
-            title={rangeLabel}
             done={totalDone}
             due={totalDue}
             goalCount={entries.length}
             percent={completionPercent(totalDone, totalDue)}
           />
 
+          <p className="info-box week-fill-hint">
+            <InfoIcon size={20} />
+            <span>Tap a day to mark it done or clear it. Use ◀ to go back to earlier weeks.</span>
+          </p>
+
           <div className="dashboard-feed">
-            <p className="info-box week-fill-hint">
-              <InfoIcon size={20} />
-              <span>Tap a day to mark it done or clear it. Use ◀ to go back to earlier weeks.</span>
-            </p>
             {actionError && <p className="status status-error page-status">{actionError}</p>}
 
-            <h2 className="section-title">Goals this week</h2>
+            <div className="week-title">
+              <h2 className="section-title">Goals this week</h2>
+              <div className="week-head" aria-hidden="true">
+                {days.map((dateKey) => (
+                  <span key={dateKey}>
+                    {shortDayFormatter.format(parseDateKey(dateKey))}
+                    <strong>{Number(dateKey.slice(8))}</strong>
+                  </span>
+                ))}
+              </div>
+            </div>
             {entries.length === 0 ? (
               <p className="muted">No active goals in this week.</p>
             ) : (
@@ -171,8 +183,10 @@ function WeekView({ uid, goals, today }) {
                         </Link>
                         <span className="feed-item-meta">
                           {label && `${label} · `}
-                          {frequencyLabel(goal)} · {stats.done}/{stats.due} ·{' '}
-                          {completionPercent(stats.done, stats.due)}%
+                          {frequencyLabel(goal)} ·{' '}
+                          {goal.timesPerWeek > 1
+                            ? `${[...doneDates].filter((key) => key >= fromKey && key <= toKey).length} of ${goal.timesPerWeek} ${weekOffset === 0 ? 'this week' : 'that week'}`
+                            : `${stats.done}/${stats.due} · ${completionPercent(stats.done, stats.due)}%`}
                         </span>
                         <span className={`goal-streak${streak.current > 0 ? ' goal-streak-active' : ''}`}>
                           <FlameIcon size={14} />
@@ -225,6 +239,7 @@ function WeekView({ uid, goals, today }) {
                 })}
               </ul>
             )}
+            <CounterWeek uid={uid} days={days} todayKey={todayKey} />
           </div>
         </>
       )}

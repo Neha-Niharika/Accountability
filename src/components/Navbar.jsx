@@ -1,83 +1,31 @@
-// Floating bottom navigation: Home, Timer, Goals, a raised "+" button for a new goal,
-// Groups, and Account. Every item has a text label under its icon.
-// Sign out lives in the Account menu, so one stray tap can't sign you out.
-import { useState } from 'react'
+// Floating bottom navigation (a side bar on desktop). Every item has a text
+// label under its icon. New goals are created from Home and Goals; sign out is
+// on the Me page, so one stray tap can't sign you out.
 import { Link, useLocation } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import { signOut } from '../services/authService'
-import { ClockIcon, HomeIcon, ListIcon, LogOutIcon, PlusIcon, UserIcon, UsersIcon } from './Icons'
+import { CalendarIcon, ClockIcon, HomeIcon, ListIcon, UserIcon, UsersIcon } from './Icons'
+
+const ME_PAGES = ['/me', '/review', '/periods', '/guide']
+const ITEMS = [
+  ['/', 'Home', HomeIcon, (path) => path === '/'],
+  ['/planner', 'Planner', CalendarIcon, (path) => path === '/planner'],
+  ['/timer', 'Timer', ClockIcon, (path) => path === '/timer'],
+  ['/goals', 'Goals', ListIcon, (path) => path.startsWith('/goals') || path.startsWith('/plans')],
+  ['/groups', 'Groups', UsersIcon, (path) => path.startsWith('/groups')],
+  ['/me', 'Me', UserIcon, (path) => ME_PAGES.includes(path)],
+]
 
 function Navbar() {
-  const location = useLocation()
-  const { user } = useAuth()
-  const [error, setError] = useState('')
-
-  // Work out which item is active. /goals/new belongs to the "+" button.
-  const goalsActive = location.pathname.startsWith('/goals') && location.pathname !== '/goals/new'
-  const groupsActive = location.pathname.startsWith('/groups')
-
-  async function handleSignOut() {
-    setError('')
-    try {
-      await signOut()
-      // onAuthStateChanged sets user to null, and ProtectedRoute redirects.
-    } catch {
-      setError('Could not sign out. Please try again.')
-    }
-  }
-
-  function itemProps(active) {
-    return {
-      className: `nav-item${active ? ' nav-item-active' : ''}`,
-      'aria-current': active ? 'page' : undefined,
-    }
-  }
+  const { pathname } = useLocation()
 
   return (
-    <>
-      {error && (
-        <p className="status status-error nav-toast" role="alert">
-          {error}
-        </p>
-      )}
-      <nav className="bottom-nav" aria-label="Main">
-        <Link to="/" {...itemProps(location.pathname === '/')}>
-          <HomeIcon />
-          <span>Home</span>
+    <nav className="bottom-nav" aria-label="Main">
+      {ITEMS.map(([to, label, Icon, isActive]) => (
+        <Link key={to} to={to} className={`nav-item${isActive(pathname) ? ' nav-item-active' : ''}`} aria-current={isActive(pathname) ? 'page' : undefined}>
+          <Icon />
+          <span>{label}</span>
         </Link>
-        <Link to="/timer" {...itemProps(location.pathname === '/timer')}>
-          <ClockIcon />
-          <span>Timer</span>
-        </Link>
-        <Link to="/goals" {...itemProps(goalsActive)}>
-          <ListIcon />
-          <span>Goals</span>
-        </Link>
-        <Link to="/goals/new" className="nav-new" aria-label="New goal">
-          <span className="nav-fab">
-            <PlusIcon />
-          </span>
-          <span>New</span>
-        </Link>
-        <Link to="/groups" {...itemProps(groupsActive)}>
-          <UsersIcon />
-          <span>Groups</span>
-        </Link>
-        {/* The browser's popover closes on Escape or a tap outside. */}
-        <button type="button" className="nav-item" popoverTarget="account-menu">
-          <UserIcon />
-          <span>Account</span>
-        </button>
-      </nav>
-      <div id="account-menu" className="account-menu" popover="auto">
-        <p className="account-name">{user.displayName || 'Signed in'}</p>
-        <p className="account-email muted">{user.email}</p>
-        <button type="button" className="btn btn-secondary btn-block" onClick={handleSignOut}>
-          <LogOutIcon size={18} />
-          Sign out
-        </button>
-      </div>
-    </>
+      ))}
+    </nav>
   )
 }
 

@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import AppLayout from './components/AppLayout'
 import ErrorBoundary from './components/ErrorBoundary'
 import { AuthProvider } from './context/AuthProvider'
@@ -8,8 +8,14 @@ import Dashboard from './pages/Dashboard'
 import EditGoal from './pages/EditGoal'
 import GoalDetails from './pages/GoalDetails'
 import GroupDetails from './pages/GroupDetails'
+import Guide from './pages/Guide'
 import Groups from './pages/Groups'
+import Me from './pages/Me'
 import MyGoals from './pages/MyGoals'
+import NewPlan from './pages/NewPlan'
+import Periods from './pages/Periods'
+import PlanDetails from './pages/PlanDetails'
+import Planner from './pages/Planner'
 import NotFound from './pages/NotFound'
 import Review from './pages/Review'
 import SignIn from './pages/SignIn'
@@ -33,8 +39,15 @@ function App() {
             >
               <Route index element={<Dashboard />} />
               <Route path="timer" element={<Timer />} />
+              <Route path="guide" element={<Guide />} />
               <Route path="checkin" element={<CheckIn />} />
               <Route path="review" element={<Review />} />
+              <Route path="planner" element={<Planner />} />
+              <Route path="plans/new" element={<NewPlan />} />
+              <Route path="plans/:planId" element={<PlanDetails />} />
+              <Route path="me" element={<Me />} />
+              <Route path="vision" element={<Navigate to="/goals?view=board" replace />} />
+              <Route path="periods" element={<Periods />} />
               <Route path="goals" element={<MyGoals />} />
               <Route path="goals/new" element={<CreateGoal />} />
               {/* :goalId is a URL parameter, read with useParams(). */}

@@ -1,12 +1,19 @@
 // Rendered inside ProtectedRoute, so `user` is always set here.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import Counters from '../components/Counters'
+import DailyWin from '../components/DailyWin'
 import EmptyState from '../components/EmptyState'
+import GettingStarted from '../components/GettingStarted'
 import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
+import RewardProgress from '../components/RewardProgress'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
+import SexQuestion from '../components/SexQuestion'
+import Skeleton from '../components/Skeleton'
+import StarBurst from '../components/StarBurst'
 import StreakCard from '../components/StreakCard'
 import WeekView from '../components/WeekView'
 import { useAuth } from '../hooks/useAuth'
@@ -21,16 +28,21 @@ import { checkIn, getGroupErrorMessage, memberName, undoCheckIn } from '../servi
 import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
-import { addDays, startOfWeek, toDateKey } from '../utils/dates'
+import { addDays, daysText, startOfWeek, toDateKey } from '../utils/dates'
 import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
 import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
+import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
+import BackLink from '../components/BackLink'
+import { getPlans } from '../services/personalService'
 
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
 const GROUPS = 'Groups'
+// With this many goals or fewer, a filter takes more room than it saves.
+const NO_FILTER_UP_TO = 8
 
 // Dashboard tabs. The choice lives in the URL (?view=week) so a refresh keeps it.
 const VIEWS = { today: 'Today', week: 'Week', month: 'Month', rewards: 'Rewards' }
@@ -89,8 +101,12 @@ function Dashboard() {
   const [selectedCategory, setSelectedCategory] = useState(ALL)
   const [busyKey, setBusyKey] = useState(null)
   const [actionError, setActionError] = useState('')
+  // Goes up on each thing worth celebrating; a new key replays the stars.
+  const [celebrations, setCelebrations] = useState(0)
+  const celebrate = () => setCelebrations((count) => count + 1)
 
   const timer = useTimer()
+  const plans = useLoad(`plans|${user.uid}`, () => getPlans(user.uid), [])
   const rewards = useLoad(`rewards|${user.uid}|${view}`, () => getRewards(user.uid), [])
   const sessions = useLoad(
     `sessions|${user.uid}|${todayKey}|${timer.saved}`,
@@ -98,12 +114,22 @@ function Dashboard() {
     [],
   )
 
+  // The timer may tick a goal while this page is open. Add each such tick to the
+  // loaded dates once, so it can be unticked like any other. Ticks from before
+  // the page opened are already in what was loaded.
+  const appliedTick = useRef(timer.ticked)
+  useEffect(() => {
+    if (progressLoading || !timer.ticked || timer.ticked === appliedTick.current) return
+    appliedTick.current = timer.ticked
+    const { goalId, date } = timer.ticked
+    updateDoneDates(goalId, (dates) => new Set([...dates, date]))
+    // `updateDoneDates` is new on every render; only a new tick matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.ticked, progressLoading])
+
   // Stats are calculated from state on every render, never stored.
   function doneDatesFor(goal) {
-    const dates = doneDatesByGoal.get(goal.id) ?? new Set()
-    // The timer may have ticked a goal since the dates were loaded.
-    if (timer.ticked?.goalId !== goal.id) return dates
-    return new Set([...dates, timer.ticked.date])
+    return doneDatesByGoal.get(goal.id) ?? new Set()
   }
 
   // One list for today: your goals, then your groups' goals (filed under "Groups").
@@ -157,6 +183,9 @@ function Dashboard() {
           return next
         })
       }
+      // Stars when this tick is the one that completes the daily minimum.
+      const others = minimumEntries.filter((other) => other.key !== entry.key)
+      if (done && isMinimum(entry) && others.every(isDone)) celebrate()
     } catch (firestoreError) {
       setActionError(group ? getGroupErrorMessage(firestoreError) : getFirestoreErrorMessage(firestoreError))
     } finally {
@@ -169,8 +198,9 @@ function Dashboard() {
 
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
-  // If the selected category has no goals any more, fall back to All.
-  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : ALL
+  const showFilter = entries.length > NO_FILTER_UP_TO
+  // Without the filter, or without goals left in the chosen category, show all.
+  const activeCategory = showFilter && categories.includes(selectedCategory) ? selectedCategory : ALL
   const entriesInCategory =
     activeCategory === ALL ? entries : entries.filter((entry) => entry.goal.category === activeCategory)
   // The daily minimum comes first.
@@ -198,12 +228,17 @@ function Dashboard() {
   const focusMinutes = sessions.data.reduce((sum, session) => sum + session.minutes, 0)
 
   const loading = goalsLoading || progressLoading || groupsLoading
+  // Then "Create your first goal" is the page's one red button.
+  const noGoals = goals.length === 0 && groupItems.length === 0
+  // Only Today loads today's progress; elsewhere everything would look pending.
+  const badge = view === 'today' && !loading ? pendingCount : 0
   const name = user.displayName || 'there'
 
   function renderItem(entry) {
     return (
       <TodayGoalItem
         key={entry.key}
+        purpose={entry.group ? undefined : plans.data.find((plan) => plan.goalIds.includes(entry.goal.id))}
         goal={entry.goal}
         done={isDone(entry)}
         doneToday={entry.doneDates.has(todayKey)}
@@ -249,16 +284,17 @@ function Dashboard() {
 
   return (
     <>
+      {view !== 'today' && <BackLink to="/" label="Today" />}
       <header className="greeting-header">
         <div>
           <p className="label">{greetingFor(hour)}</p>
           <h1 className="greeting-name">{name}</h1>
           <p className="muted">{todayFormatter.format(today)}</p>
         </div>
-        <div className="avatar" aria-hidden="true">
+        <Link to="/me" className="avatar" aria-label={`Open Me${badge > 0 ? `, ${badge} left today` : ''}`}>
           {initialsOf(name) || <UserIcon size={22} />}
-          {!loading && pendingCount > 0 && <span className="avatar-badge">{pendingCount}</span>}
-        </div>
+          {badge > 0 && <span className="avatar-badge">{badge}</span>}
+        </Link>
       </header>
 
       <div className="segmented" role="group" aria-label="Dashboard view">
@@ -275,16 +311,29 @@ function Dashboard() {
         ))}
       </div>
 
+      {view === 'today' && !loading && !goalsError && !progressError && !rewards.loading && !rewards.error && (
+        <GettingStarted
+          uid={user.uid}
+          hasGoal={goals.length > 0}
+          hasMinimum={goals.some((goal) => goal.coreSince)}
+          hasTick={goals.some((goal) => doneDatesFor(goal).size > 0)}
+          hasReward={rewards.data.length > 0}
+        />
+      )}
+
+      {view === 'today' && <SexQuestion />}
+
       {view === 'today' && actionError && <p className="status status-error page-status">{actionError}</p>}
       {view === 'today' && groupsError && (
         <p className="status status-error page-status">Couldn’t load your group goals. {groupsError}</p>
       )}
 
+      <div className="today-layout">
       {goalsLoading || groupsLoading ? (
-        <p className="page-loading">Loading your goals…</p>
+        <Skeleton label="Loading your goals…" />
       ) : goalsError ? (
         <LoadError message={goalsError} />
-      ) : goals.length === 0 && groupItems.length === 0 ? (
+      ) : noGoals && view !== 'week' && view !== 'month' ? (
         <EmptyState
           title="No goals yet"
           message="Create your first goal and start tracking your progress each day."
@@ -301,7 +350,7 @@ function Dashboard() {
       ) : view === 'rewards' ? (
         <RewardsView uid={user.uid} goals={goals} today={today} />
       ) : progressLoading ? (
-        <p className="page-loading">Loading today’s progress…</p>
+        <Skeleton label="Loading today’s progress…" />
       ) : progressError ? (
         <LoadError message={progressError} />
       ) : entries.length === 0 ? (
@@ -316,6 +365,7 @@ function Dashboard() {
         />
       ) : (
         <div className="today-view">
+          <div className="today-side">
           <StreakCard
             current={streak.current}
             freezes={streak.freezes}
@@ -323,36 +373,21 @@ function Dashboard() {
             total={streakEntries.length}
             week={weekDots}
             hasMinimum={hasMinimum}
+            {...pointsFor(streak.goodDays.length)}
           />
-          {!rewards.loading && !rewards.error && (
-            <Link to="/?view=rewards" className="card nudge">
-              {!nextReward
-                ? 'Add a reward to work towards'
-                : nextReward.toGo === 0
-                  ? `You earned ${nextReward.reward.name}! Claim it`
-                  : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
-              {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
-                <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
-              )}
-            </Link>
-          )}
-          {focusMinutes > 0 && (
-            <Link to="/timer" className="card nudge">
-              Achieved today: {focusMinutes} focus minutes
-            </Link>
-          )}
-          {today.getDay() === 0 && (
-            <Link to="/review" className="card nudge">
-              Your Sunday review is ready
-            </Link>
-          )}
-          <p className="muted">
-            {completedCount} of {entries.length} done today
-          </p>
-
-          <div className="selector" role="group" aria-label="Filter by category">
-            {categories.map(renderCategoryButton)}
           </div>
+
+          <div className="today-main">
+          {showFilter && (
+            <>
+              <p className="muted">
+                {completedCount} of {entries.length} done today
+              </p>
+              <div className="selector" role="group" aria-label="Filter by category">
+                {categories.map(renderCategoryButton)}
+              </div>
+            </>
+          )}
 
           <div className="dashboard-feed">
             <section className="feed-section">
@@ -373,8 +408,49 @@ function Dashboard() {
               )}
             </section>
           </div>
+          </div>
+
+          <div className="today-extra">
+          <DailyWin
+            uid={user.uid}
+            todayKey={todayKey}
+            earned={streakEntries.length > 0 && streakEntries.every(isDone)}
+            onStart={celebrate}
+          />
+          {!rewards.loading && !rewards.error && (
+            <Link to="/?view=rewards" className="card nudge">
+              {!nextReward
+                ? 'Add a reward to work towards'
+                : nextReward.toGo === 0
+                  ? `You earned ${nextReward.reward.name}! Pick it`
+                  : `${daysText(nextReward.toGo, 'more good day')} to earn ${nextReward.reward.name}`}
+              {nextReward?.toGo > 0 && <RewardProgress {...nextReward} />}
+            </Link>
+          )}
+          {focusMinutes > 0 && (
+            <Link to="/timer" className="card nudge">
+              Achieved today: {focusMinutes} focus minutes
+            </Link>
+          )}
+          {today.getDay() === 0 && (
+            <Link to="/review" className="card nudge">
+              Your Sunday review is ready
+            </Link>
+          )}
+          </div>
         </div>
       )}
+
+      {view === 'today' && !goalsLoading && !goalsError && (
+        <Counters uid={user.uid} todayKey={todayKey} onReached={celebrate} />
+      )}
+      </div>
+      {view === 'today' && !loading && (
+        <Link to="/goals/new" className={`btn ${noGoals ? 'btn-dark' : 'btn-primary'} btn-block new-goal`}>
+          New goal
+        </Link>
+      )}
+      {celebrations > 0 && <StarBurst key={celebrations} />}
     </>
   )
 }

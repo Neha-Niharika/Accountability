@@ -2,9 +2,9 @@
 //
 // Data model: users/{uid}/goals/{goalId}
 //   { title, description, category, frequency, startDate, endDate, status, createdAt, updatedAt,
-//     timesPerWeek, coreSince, coreUntil }
-// The last three are missing on goals saved before they existed. coreSince and
-// coreUntil are the daily minimum's dates (utils/minimum.js).
+//     timesPerWeek, coreSince, coreUntil, corePast? }
+// The last four are missing on goals saved before they existed. coreSince,
+// coreUntil and corePast are the daily minimum's dates (utils/minimum.js).
 // The goal's `id` is the document ID, so it is not stored as a field.
 import {
   addDoc,

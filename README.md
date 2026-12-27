@@ -2,11 +2,71 @@
 
 Set goals, check them off each day, and keep each other on track in groups.
 
+**Try the demo:** [on a computer](https://accountability2910.vercel.app/demo.html) or
+[on a phone](https://accountability2910.vercel.app/demo-mobile.html) (made-up data, no sign-up)
+
 **Live app:** https://accountability2910.vercel.app
 
 Built with React 19 (Vite), React Router, Firebase Authentication and Cloud Firestore.
 There is no custom backend: the browser talks to Firestore directly, and
 [`firestore.rules`](firestore.rules) decides who may read and write what.
+
+## Demo
+
+The app with one made-up week in it. Click anything: nothing is saved, and reloading the page starts
+over.
+
+| On a computer | On a phone |
+| --- | --- |
+| [![Home on a computer: a 4-day streak, today's goals and a glass that fills as you drink water](docs/images/demo-home.jpg)](https://accountability2910.vercel.app/demo.html) | [![Three phone screens: Home, the evening check-in and a big goal](docs/images/demo-phone.jpg)](https://accountability2910.vercel.app/demo-mobile.html) |
+| **[Open the computer demo](https://accountability2910.vercel.app/demo.html)** | **[Open the phone demo](https://accountability2910.vercel.app/demo-mobile.html)** |
+
+The phone demo shows the app in a phone frame on your computer. On a real phone, both links open the
+phone version.
+
+Six things to try in either one:
+
+1. **Check in.** The pop-up asks what you achieved and missed today. Mark each goal as achieved, still
+   to do or missed, and pick a reason for the ones you missed.
+2. **Unlock a reward.** On **Home**, tick the 20-minute run. Then open **Goals → Run a 5K** and press
+   **Claim**.
+3. **Drink some water.** On **Home**, press **+** next to the glass and watch it fill.
+4. **Focus.** Open **Timer** and press **Resume**. The clock follows you to the other pages.
+5. **Nudge a friend.** Open **Groups → Study crew**. Its **Rewards** tab shows who still has to reach
+   80% for everyone to earn the shared reward.
+6. **Start from zero.** Open **Me → Sign out → Create an account**, with a made-up name, email and
+   password, to see what a new user sees.
+
+| Big goals as pictures | A reward at every quarter of the way |
+| --- | --- |
+| [![Board with a picture for each big goal](docs/images/demo-goals.jpg)](https://accountability2910.vercel.app/demo.html#/goals?view=board) | [![A big goal with its steps and four rewards, the first ready to claim](docs/images/demo-rewards.jpg)](https://accountability2910.vercel.app/demo.html#/plans/run5k) |
+
+| Focus timer | Groups |
+| --- | --- |
+| [![Focus timer paused at 24:43](docs/images/demo-timer.jpg)](https://accountability2910.vercel.app/demo.html#/timer) | [![A group of three with everyone's percent this week](docs/images/demo-group.jpg)](https://accountability2910.vercel.app/demo.html#/groups/studycrew) |
+
+## How to use it
+
+1. **Sign up** with your name, email and a password.
+2. **Create a goal:** tap **New goal**, name it, pick a category, and choose daily or weekly.
+3. **Pick your daily minimum:** edit up to three daily goals and tick **Part of my daily minimum**.
+   Only these keep your streak.
+4. **Tick it off** on Home each day. Missed a tick? Fill it in on the **Week** tab.
+5. **Count as you go:** tap **+** for each glass of water, and add other counters if you like.
+6. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
+7. **Check in** after 7 pm and look back with the **Sunday review**.
+8. **Bring friends:** create a group and share its code.
+
+New users get a step-by-step tutorial once, which they can skip, and a checklist on Home.
+**Me → How it works** shows the tutorial again.
+
+| Getting started | Today |
+| --- | --- |
+| ![A new user's Home with four first steps](docs/images/get-started.jpg) | ![Home with every goal done and 30 minutes off earned](docs/images/today.jpg) |
+
+| Week | How it works |
+| --- | --- |
+| ![Week tab with a row of days per goal](docs/images/week.jpg) | ![The first step of the tutorial](docs/images/guide.jpg) |
 
 ## Features
 
@@ -15,7 +75,7 @@ There is no custom backend: the browser talks to Firestore directly, and
   1 to 7 days a week
 - Pick up to three daily goals as your daily minimum: a ring fills as you do them, and only they
   keep your personal streak
-- Mark a goal active or completed; edit or delete it at any time
+- Finish a goal when you're done with it, or start it again; edit or delete it at any time
 
 **Dashboard**
 - **Today**: everything due today, your own goals and your groups' goals, with one tap to check off
@@ -29,25 +89,40 @@ There is no custom backend: the browser talks to Firestore directly, and
 - Add shared goals; the group's start and end dates apply to all of them
 - Each member checks in on their own goals and can leave a note; the owner can fill in anyone's day
 - Week and Month tabs compare every member's progress side by side
-- Group streaks count a day when you finish at least 80% of the group's daily goals
 
 **Your rewards, check-ins and focus**
-- A reward list with costs; each unlocks after a number of good days drawn from its cost, and a
-  missed day pushes it back 7 days
+- A reward list with costs; each unlocks after a number of good days drawn from its cost, a bar shows
+  how far along you are, and a missed day pushes it back 7 days
+- Counter goals (water, coding problems, pages, savings and more) shown in Week, Month and the
+  Sunday review
+- Finishing the daily minimum unlocks a 30-minute daily win
 - Streak card with a flame; every 7 good days earn a freeze that covers a missed day
 - Focus timer with breaks; 45 minutes on a goal ticks it
-- From 7 pm the app asks what you achieved and missed (while it is open)
+- Open the app after 7 pm and it asks how your day went: each goal is achieved, still to do or
+  missed. You give a reason for each miss and one thing to do differently tomorrow
 - Sunday review with next week's top three
 
 **Group rewards and punishments** (on each group page)
-- As the owner, set a group reward (earned every N streak days) and punishment (owed when the
-  streak breaks)
+- Judged every Monday to Sunday week: if every member does at least 80% of the group's check-ins
+  (the owner can change the number), all get the shared reward; if anyone falls short, all get the
+  punishment
+- One bar per member against the pass mark, so you can see who to nudge
 - One-tap samples like "Hot chocolate" or "Skip Instagram for 7 days", or type your own
-- Mark rewards claimed and punishments done; in a group everyone sees each other's streak
-- Days with nothing due neither extend nor break a streak
+- Mark past weeks' rewards claimed and punishments done
+- A goal counts from the day it was added, a member from the day they joined
+
+**Planning and your own corner**
+- Planner with to-dos by day, week and month
+- Plans that break a big goal into monthly, weekly and daily steps
+- Rewards at 25, 50, 75 and 100 percent of a plan, counted as steps done out of all the steps up
+  to its end date
+- Goals in two views: a list, and a board where each big goal is a picture
+- Daily steps say which big goal they serve; the review's top 3 lead next week's planner
+- A private period tracker
+- Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
 **Also**
-- Works on phones and desktop
+- Works on phones and desktop; on a desktop each page fits the window, without page scrolling
 - Shows a banner when you're offline, since changes can't be saved without a connection
 
 ## Tech stack
@@ -147,13 +222,22 @@ npx firebase deploy --only firestore:rules
 users/{uid}                                   name, email, createdAt
 users/{uid}/goals/{goalId}                    title, description, category, frequency,
                                               startDate, endDate, status, createdAt, updatedAt,
-                                              timesPerWeek, coreSince, coreUntil
+                                              timesPerWeek, coreSince, coreUntil, corePast?
 users/{uid}/goals/{goalId}/progress/{date}    date, completedAt          (date = 'YYYY-MM-DD')
 users/{uid}/groupMemberships/{groupId}        joinedAt                   (lists "my groups")
 users/{uid}/rewardItems/{id}                  name, cost, days, startedOn, claims, createdAt
-users/{uid}/dailyCheckins/{date}              date, note, done, missed, updatedAt
+users/{uid}/dailyCheckins/{date}              date, note, done, missed, lessons, updatedAt
+users/{uid}/counters/{id}                     name, mark, unit, step, target, period, since,
+                                              days (date -> amount added that day)
 users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, missedDays,
                                               focusMinutes, updatedAt
+users/{uid}/settings/tutorial                 seen
+users/{uid}/settings/profile                  sex
+users/{uid}/tasks/{id}                        title, date, top, done
+users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt,
+                                              endDate?, rewards?, claimed?
+users/{uid}/vision/{id}                       title, theme, planId (optional), createdAt
+users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
 users/{uid}/stakes/settings                   reward, punishment, rewardEvery, since, updatedAt  (no longer used)
 users/{uid}/stakeClaims/{kind}_{date}         kind, date, label, doneAt  (a claimed reward / done punishment)
@@ -164,7 +248,9 @@ groups/{groupId}/members/{uid}                name, role, code, joinedAt
 groups/{groupId}/goals/{goalId}               title, description, frequency, createdAt, updatedAt
 groups/{groupId}/checkins/{goalId}_{date}_{uid}
                                               goalId, uid, name, date, note, completedAt
-groups/{groupId}/stakes/settings              reward, punishment, rewardEvery, since, updatedAt
+groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
+                                              from, fromName, to, kind, line, date
+groups/{groupId}/stakes/settings              reward, punishment, need, since, earlier?, updatedAt
 groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
                                               uid, kind, date, label, doneAt
 groupCodes/{CODE}                             groupId                    (lets a code find its group)
@@ -185,6 +271,8 @@ src/
   firebase/    Firebase initialization
   routes/      protected route handling
   utils/       dates, stats, validation and other plain helpers
+public/        the icon and the demo: demo.html is a built copy of the app with made-up data (not
+               edited by hand), and demo-mobile.html shows it in a phone frame
 scripts/       one-off admin scripts (Firebase Admin SDK)
 tests/         unit tests and Firestore security rules tests
 ```

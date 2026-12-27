@@ -20,6 +20,7 @@ const START = {
   sound: true,
   auto: false,
   pending: [], // finished sessions not saved yet
+  hidden: false, // the clock at the top of the other pages was closed
 }
 
 function read(key) {
@@ -146,7 +147,7 @@ export function TimerProvider({ children }) {
     startPause() {
       setMessage('')
       setNow(Date.now())
-      change(timer.endAt ? { endAt: null, left } : { endAt: Date.now() + timer.left * 1000 })
+      change(timer.endAt ? { endAt: null, left } : { endAt: Date.now() + timer.left * 1000, hidden: false })
     },
     reset,
     skip: () => reset(timer.mode === 'focus' ? 'short' : 'focus'),

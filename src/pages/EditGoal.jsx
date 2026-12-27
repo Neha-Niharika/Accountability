@@ -19,6 +19,7 @@ function toFormValues(goal) {
     inMinimum: isInMinimum(goal),
     coreSince: goal.coreSince ?? null,
     coreUntil: goal.coreUntil ?? null,
+    corePast: goal.corePast ?? [],
     startDate: goal.startDate,
     endDate: goal.endDate ?? '',
     status: goal.status,

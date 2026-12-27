@@ -2,7 +2,9 @@
 // your notes and next week's top three. It works any day of the week.
 import { useState } from 'react'
 import LoadError from '../components/LoadError'
+import RewardProgress from '../components/RewardProgress'
 import { useAuth } from '../hooks/useAuth'
+import { useCounters } from '../hooks/useCounters'
 import { useGoals } from '../hooks/useGoals'
 import { useLoad } from '../hooks/useLoad'
 import { useProgressRange } from '../hooks/useProgressRange'
@@ -11,13 +13,17 @@ import { getFirestoreErrorMessage } from '../services/goalService'
 import { getCheckins, getReview, saveReview } from '../services/reviewService'
 import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
+import { amountText, isMetOn, isMissedOn, listCounters, PERIOD_LABELS, periodTotal } from '../utils/counters'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
-import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
+import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
+import { daysText } from '../utils/dates'
+import BackLink from '../components/BackLink'
 
 const FIRST_KEY = '0000-01-01'
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
+const longWeekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long' })
 
 function Review() {
   const { user } = useAuth()
@@ -47,13 +53,14 @@ function Review() {
     },
     { saved: null, checkins: [], sessions: [], rewards: [] },
   )
+  const counters = useCounters(user.uid)
   const [typed, setTyped] = useState(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [actionError, setActionError] = useState('')
 
-  if (goalsLoading || progress.loading || week.loading) return <p className="page-loading">Loading your week…</p>
-  const loadError = goalsError || progress.error || week.error
+  if (goalsLoading || progress.loading || week.loading || counters.loading) return <p className="page-loading">Loading your week…</p>
+  const loadError = goalsError || progress.error || week.error || counters.error
   if (loadError) return <LoadError message={loadError} />
 
   const { saved, checkins, sessions, rewards } = week.data
@@ -74,7 +81,25 @@ function Review() {
       ),
     }))
     .filter((item) => item.days.length > 0)
+  const counted = listCounters(counters.saved, todayKey)
+  const weekKeys = dateKeysBetween(fromKey, todayKey)
+  const countedLines = counted.map((counter) =>
+    counter.period === 'day'
+      ? `${counter.name}: ${daysText(weekKeys.filter((key) => isMetOn(counter, key)).length)}`
+      : `${counter.name}: ${amountText(counter, periodTotal(counter, todayKey))} ${PERIOD_LABELS[counter.period]}`,
+  )
+  const allSlipped = [
+    ...slipped.map(({ goal, days }) => ({ key: goal.id, title: goal.title, days })),
+    ...counted
+      .map((counter) => ({
+        key: `counter:${counter.id}`,
+        title: counter.name,
+        days: pastDays.filter((date) => isMissedOn(counter, date, todayKey)),
+      }))
+      .filter((item) => item.days.length > 0),
+  ]
   const next = nearestReward(rewards, streak.goodDays, streak.missedDays)
+  const daysWithMisses = checkins.filter((checkin) => checkin.lessons?.length)
 
   async function handleSave(event) {
     event.preventDefault()
@@ -95,7 +120,7 @@ function Review() {
   async function handleShare() {
     const lines = [
       `My week: daily minimum on ${goodDays} of 7 days, ${focusMinutes} focus minutes.`,
-      ...slipped.map((item) => `Slipped: ${item.goal.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
+      ...allSlipped.map((item) => `Slipped: ${item.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
     ]
     setMessage('')
     setActionError('')
@@ -112,23 +137,31 @@ function Review() {
   }
 
   return (
-    <>
+    <div className="narrow">
+      <BackLink to="/me" label="Me" />
       <div className="page-header">
         <h1>Sunday review</h1>
       </div>
 
+      <div className="columns review-columns">
+      <div className="column">
       <h2 className="section-title">Done</h2>
       <div className="card">
-        <p className="today-summary-count">{goodDays} good days this week</p>
+        <p className="today-summary-count">{daysText(goodDays, 'good day')} this week</p>
         <p className="muted">{focusMinutes} focus minutes</p>
+        {countedLines.map((line) => (
+          <p key={line} className="muted">
+            {line}
+          </p>
+        ))}
       </div>
 
       <h2 className="section-title">Slipped</h2>
       <div className="card">
-        {slipped.length === 0 && <p>Nothing so far. Well done.</p>}
-        {slipped.map(({ goal, days }) => (
-          <p key={goal.id}>
-            <strong>{goal.title}</strong>{' '}
+        {allSlipped.length === 0 && <p>Nothing so far. Well done.</p>}
+        {allSlipped.map(({ key, title, days }) => (
+          <p key={key}>
+            <strong>{title}</strong>{' '}
             <span className="muted">{days.map((date) => weekdayFormatter.format(parseDateKey(date))).join(', ')}</span>
           </p>
         ))}
@@ -140,18 +173,45 @@ function Review() {
             </p>
           ))}
       </div>
+      </div>
 
+      {daysWithMisses.length > 0 && (
+        <div className="column">
+          <h2 className="section-title">Why, and next time</h2>
+          <div className="card">
+            {daysWithMisses.map(({ date, lessons }) => (
+              <div key={date} className="lesson-day">
+                <strong>{longWeekdayFormatter.format(parseDateKey(date))}</strong>
+                {lessons.map((lesson, index) => (
+                  <p key={index}>
+                    {lesson.title}: <span className="muted">{lesson.reason}</span>
+                  </p>
+                ))}
+                {/* Older check-ins have one for each miss, newer ones the same for all. */}
+                <p className="muted">Next time: {[...new Set(lessons.map((lesson) => lesson.next))].join('; ')}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div className="column">
       <h2 className="section-title">Rewards</h2>
       <div className="card">
         <p className="today-summary-count">
-          {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${next.toGo} good days`}
+          {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${daysText(next.toGo, 'good day')}`}
         </p>
-        <p className="muted">
-          {missed > 0 ? `${missed} missed day${missed === 1 ? '' : 's'} pushed rewards back ${missed * PUSH_DAYS} days.` : 'No missed days that a freeze didn’t cover.'}
-        </p>
+        {next?.toGo > 0 && <RewardProgress {...next} />}
+        {next?.toGo > 0 && next.pushed > 0 && (
+          <p className="muted">
+            Missed days have pushed {next.reward.name} back {next.pushed} days.
+          </p>
+        )}
+        {missed === 0 && <p className="muted">No missed days that a freeze didn’t cover this week.</p>}
       </div>
 
       <h2 className="section-title">Next week’s top 3</h2>
+      <p className="muted">They show in your planner next week.</p>
       <form onSubmit={handleSave}>
         {priorities.map((priority, index) => (
           <div key={index} className="form-field">
@@ -177,7 +237,9 @@ function Review() {
           Share done and slipped
         </button>
       </form>
-    </>
+      </div>
+      </div>
+    </div>
   )
 }
 

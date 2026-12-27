@@ -1,4 +1,11 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
+import { planProgress } from '../src/utils/goalRewards.js'
+import { earlierNeeds, needFor, pastWeeks, weekResult } from '../src/utils/groupDeal.js'
+import { estimatePeriod, joinBigGoals, periodError, pointsFor, suggestSteps, suggestTheme } from '../src/utils/planning.js'
+import { isNeededToday } from '../src/utils/progress.js'
+import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
+import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
+import { isLessonComplete } from '../src/utils/lessons.js'
 import assert from 'node:assert/strict'
 import { describe, test } from 'node:test'
 import { addDays, dateKeysBetween, endOfMonth, startOfWeek, toDateKey } from '../src/utils/dates.js'
@@ -268,7 +275,12 @@ describe('daily minimum', () => {
     assert.deepEqual(save({ inMinimum: false, coreSince: '2026-10-01' }), { coreSince: '2026-10-01', coreUntil: '2026-10-09' })
     // Put back the same day: nothing is lost. Put back later: it starts again.
     assert.deepEqual(save({ inMinimum: true, coreSince: '2026-10-01', coreUntil: '2026-10-09' }), { coreSince: '2026-10-01', coreUntil: null })
-    assert.deepEqual(save({ inMinimum: true, coreSince: '2026-10-01', coreUntil: '2026-10-05' }), { coreSince: '2026-10-10', coreUntil: null })
+    const again = save({ inMinimum: true, coreSince: '2026-10-01', coreUntil: '2026-10-05' })
+    assert.deepEqual(again, { coreSince: '2026-10-10', coreUntil: null, corePast: ['2026-10-01/2026-10-05'] })
+    // The earlier spell still counts after the break, and survives leaving again.
+    assert.equal(isCoreOn(again, '2026-10-03'), true)
+    assert.equal(isCoreOn(again, '2026-10-07'), false)
+    assert.deepEqual(save({ ...again, inMinimum: false }).corePast, ['2026-10-01/2026-10-05'])
     assert.deepEqual(minimumDates({ frequency: 'weekly', inMinimum: true }, '2026-10-10', '2026-10-09'), { coreSince: null, coreUntil: null })
   })
 })
@@ -325,5 +337,178 @@ describe('focus timer', () => {
     assert.equal(nextMode('focus', 4), 'long')
     assert.equal(nextMode('long', 4), 'focus')
     assert.equal(formatClock(secondsFor(0, 'focus')), '25:00')
+  })
+})
+
+describe('counter goals', () => {
+  const water = { period: 'day', target: 3000, since: '2026-12-23', days: { '2026-12-23': 3000, '2026-12-26': 750 } }
+
+  test('each day has its own count, and weeks and months add theirs up', () => {
+    assert.equal(periodTotal(water, '2026-12-26'), 750)
+    assert.equal(periodTotal(water, '2026-12-27'), 0)
+    const days = { '2026-11-30': 1, '2026-12-21': 2, '2026-12-27': 3, '2026-12-28': 4 }
+    assert.equal(periodTotal({ period: 'week', days }, '2026-12-26'), 5)
+    assert.equal(periodTotal({ period: 'month', days }, '2026-12-26'), 9)
+  })
+
+  test('only past days since it was added can be missed', () => {
+    assert.equal(isMetOn(water, '2026-12-23'), true)
+    assert.equal(isMissedOn(water, '2026-12-22', '2026-12-26'), false)
+    assert.equal(isMissedOn(water, '2026-12-24', '2026-12-26'), true)
+    assert.equal(isMissedOn(water, '2026-12-26', '2026-12-26'), false)
+    assert.equal(isMissedOn({ ...water, period: 'week' }, '2026-12-24', '2026-12-26'), false)
+  })
+
+  test('water is listed before its first glass', () => {
+    assert.deepEqual(listCounters([], '2026-12-26').map((counter) => counter.id), ['water'])
+  })
+
+  test('amounts read naturally', () => {
+    assert.equal(amountText({ unit: 'ml', target: 3000 }, 1250), '1.25 of 3 L')
+    assert.equal(amountText({ unit: '₹', target: 10000 }, 500), '₹500 of ₹10000')
+    assert.equal(amountText({ unit: 'pages', target: 20 }, 5), '5 of 20 pages')
+  })
+
+  test('a missed task needs a reason and a next step', () => {
+    assert.equal(isLessonComplete({ reason: 'Forgot', next: 'Set an alarm' }), true)
+    assert.equal(isLessonComplete({ reason: 'Forgot', next: '  ' }), false)
+    assert.equal(isLessonComplete(undefined), false)
+  })
+})
+
+describe('tutorial', () => {
+  const steps = [{ since: 1 }, { since: 2 }]
+
+  test('new accounts see everything, others only what is new', () => {
+    assert.equal(stepsAfter(0, steps).length, 2)
+    assert.deepEqual(stepsAfter(1, steps), [{ since: 2 }])
+    assert.equal(stepsAfter(LATEST_VERSION).length, 0)
+  })
+})
+
+describe('planning helpers', () => {
+  test('the next period follows the average of recent cycles', () => {
+    assert.equal(estimatePeriod([]), null)
+    assert.equal(estimatePeriod([{ start: '2026-12-01' }]).next, '2026-12-29')
+    const three = [{ start: '2026-10-01' }, { start: '2026-10-31' }, { start: '2026-11-28' }]
+    assert.equal(estimatePeriod(three).next, '2026-12-27')
+  })
+
+  test('bad period entries are refused', () => {
+    const saved = [{ start: '2026-12-01', end: '2026-12-05' }]
+    assert.equal(periodError('2026-11-01', '2026-11-04', saved, '2026-12-26'), '')
+    assert.match(periodError('2026-12-04', '2026-12-06', saved, '2026-12-26'), /overlap/)
+    assert.match(periodError('2026-12-27', '2026-12-27', saved, '2026-12-26'), /past 12 months/)
+    assert.match(periodError('2026-11-01', '2026-11-20', saved, '2026-12-26'), /14 days/)
+  })
+
+  test('suggestions, pictures and points', () => {
+    assert.equal(suggestSteps('Get an SDE job').weekly.length, 2)
+    assert.equal(suggestSteps('Learn Kannada').category, 'Learning')
+    assert.deepEqual(suggestSteps('Learn Kannada').daily, ['Learn Kannada: 15 minutes practice'])
+    assert.equal(suggestTheme('Trip to Goa'), 2)
+    assert.equal(suggestTheme('Something'), 7)
+    assert.deepEqual(pointsFor(6), { points: 120, level: 2 })
+  })
+})
+
+describe('big goals', () => {
+  test('pictures join their plan by link or old title; the rest stay loose', () => {
+    const plans = [
+      { id: 'p1', title: 'Job', weekly: ['a', 'b'], done: { '2026-12-21': [0] }, goalIds: ['g', 'gone'] },
+      { id: 'p2', title: 'Kannada', weekly: [], done: {}, goalIds: [] },
+    ]
+    const cards = [
+      { id: 'c1', title: 'Office', theme: 3, planId: 'p1' },
+      { id: 'c2', title: 'Kannada', theme: 2 },
+      { id: 'c3', title: 'Flat', theme: 1 },
+    ]
+    const { bigGoals, loose } = joinBigGoals(plans, cards, ['g'], new Set(['g']), '2026-12-21')
+    assert.deepEqual(bigGoals.map((big) => [big.theme, big.done, big.total]), [[3, 2, 3], [2, 0, 0]])
+    assert.deepEqual(loose.map((card) => card.id), ['c3'])
+  })
+})
+
+describe('rewards on a big goal', () => {
+  const plan = { endDate: '2027-01-10', weekly: ['apply'], done: { '2026-12-28': [0] } }
+  const goal = { id: 'g', startDate: '2026-12-28' }
+
+  test('steps done out of every step until the end date, rounded down', () => {
+    // 2 weekly steps and 14 days; 1 step and 7 days done.
+    const dates = new Map([['g', new Set(dateKeysBetween('2026-12-28', '2027-01-03'))]])
+    assert.equal(planProgress(plan, [goal], dates, '2026-12-28'), 50)
+    assert.equal(planProgress(plan, [goal], new Map(), '2026-12-28'), 6)
+  })
+
+  test('nothing to count without an end date', () => {
+    assert.equal(planProgress({ ...plan, endDate: '' }, [goal], new Map(), '2026-12-28'), null)
+  })
+})
+
+describe('the group’s shared deal', () => {
+  const stamp = (key) => ({ toDate: () => new Date(`${key}T12:00:00`) })
+  const goals = [{ id: 'run', frequency: 'daily', startDate: '2026-12-01', endDate: null, createdAt: stamp('2026-12-01') }]
+  const members = [
+    { id: 'a', name: 'Asha', joinedAt: stamp('2026-12-01') },
+    { id: 'r', name: 'Ravi', joinedAt: stamp('2027-01-01') },
+  ]
+  const checkins = (uid, from, to) => dateKeysBetween(from, to).map((date) => ({ goalId: 'run', uid, date }))
+
+  test('all win only when everyone reaches the mark, joiners from their first day', () => {
+    // Ravi joined on Friday, so 3 days are theirs to do.
+    const done = [...checkins('a', '2026-12-28', '2027-01-02'), ...checkins('r', '2027-01-01', '2027-01-03')]
+    const result = weekResult(goals, members, done, '2026-12-28', 80, '2027-01-04')
+    assert.deepEqual(result.rows.map((row) => row.percent), [85, 100])
+    assert.equal(result.won, true)
+    assert.deepEqual(weekResult(goals, members, done, '2026-12-28', 90, '2027-01-04').short.map((row) => row.name), ['Asha'])
+  })
+
+  test('a weekly goal counts once, and only from the day the group started', () => {
+    const weekly = [{ ...goals[0], frequency: 'weekly', startDate: '2026-12-30' }]
+    const daily = [{ ...goals[0], startDate: '2026-12-30' }]
+    const done = checkins('a', '2026-12-30', '2026-12-31')
+    assert.equal(weekResult(weekly, members.slice(0, 1), done, '2026-12-28', 80, '2027-01-04').rows[0].percent, 100)
+    assert.equal(weekResult(daily, members.slice(0, 1), done, '2026-12-28', 80, '2027-01-04').rows[0].percent, 40)
+  })
+
+  test('only finished weeks from the start of the weekly rule are judged', () => {
+    const stakes = { reward: 'Pizza', punishment: 'Squats', need: 80, since: '2026-10-01' }
+    assert.deepEqual(pastWeeks(goals, members, [], stakes, '2026-12-30'), [])
+    const weeks = pastWeeks(goals, members, [], stakes, '2027-01-12')
+    assert.deepEqual(weeks.map((week) => [week.date, week.kind]), [['2027-01-10', 'punishment'], ['2027-01-03', 'punishment']])
+  })
+})
+
+describe('a new pass mark', () => {
+  test('finished weeks keep the mark they were judged by', () => {
+    const before = { need: 80 }
+    const earlier = earlierNeeds(before, 60, '2027-01-11')
+    assert.deepEqual(earlier, { '2027-01-11': 80 })
+    assert.deepEqual(earlierNeeds({ need: 60, earlier }, 50, '2027-01-11'), earlier)
+    const stakes = { need: 60, earlier }
+    assert.equal(needFor(stakes, '2027-01-04'), 80)
+    assert.equal(needFor(stakes, '2027-01-11'), 60)
+    assert.deepEqual(earlierNeeds(null, 70, '2027-01-11'), {})
+  })
+
+  test('a broken stored mark is ignored', () => {
+    for (const mark of [{ toString: 1 }, 'ninety', 0, 101]) {
+      assert.equal(needFor({ need: 60, earlier: { '2027-01-11': mark } }, '2027-01-04'), 60)
+    }
+  })
+})
+
+describe('weekly goals in the evening check-in', () => {
+  const weekly = { startDate: '2026-12-01', frequency: 'weekly' }
+  const needed = (goal, done, today) => isNeededToday(goal, new Set(done), today, '2026-12-21')
+
+  test('asked only when the week can’t be met without today', () => {
+    assert.equal(needed(weekly, [], '2026-12-21'), false)
+    assert.equal(needed(weekly, [], '2026-12-27'), true)
+    assert.equal(needed(weekly, ['2026-12-22'], '2026-12-27'), false)
+    const thrice = { ...weekly, timesPerWeek: 3 }
+    assert.equal(needed(thrice, [], '2026-12-25'), true)
+    // Already out of reach: not asked again.
+    assert.equal(needed(thrice, [], '2026-12-26'), false)
   })
 })

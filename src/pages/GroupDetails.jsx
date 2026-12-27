@@ -7,6 +7,7 @@ import GroupDatesForm from '../components/GroupDatesForm'
 import GroupGoalForm from '../components/GroupGoalForm'
 import GroupGoalItem from '../components/GroupGoalItem'
 import GroupMonthView from '../components/GroupMonthView'
+import GroupSocial from '../components/GroupSocial'
 import GroupStakes from '../components/GroupStakes'
 import GroupWeekView from '../components/GroupWeekView'
 import TodaySummary from '../components/TodaySummary'
@@ -74,6 +75,7 @@ function GroupDetails() {
   const [busyGoalId, setBusyGoalId] = useState(null)
   // The week board cell being saved: '{goalId}_{date}_{uid}'.
   const [busyCellId, setBusyCellId] = useState(null)
+  const [roomy] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const [groupBusy, setGroupBusy] = useState(false)
   const [busyClaimId, setBusyClaimId] = useState(null)
 
@@ -356,19 +358,22 @@ function GroupDetails() {
         </ul>
       </header>
 
-      <div className="segmented" role="group" aria-label="Group view">
-        {Object.entries(VIEWS).map(([value, label]) => (
-          <button
-            key={value}
-            type="button"
-            className="segmented-option"
-            aria-pressed={view === value}
-            onClick={() => setView(value)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* With no goals every tab would show the same empty page. */}
+      {goals.length > 0 && (
+        <div className="segmented" role="group" aria-label="Group view">
+          {Object.entries(VIEWS).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className="segmented-option"
+              aria-pressed={view === value}
+              onClick={() => setView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {message && <p className="status status-success page-status">{message}</p>}
       {actionError && <p className="status status-error page-status">{actionError}</p>}
@@ -400,7 +405,7 @@ function GroupDetails() {
       ) : view === 'month' ? (
         <GroupMonthView goals={goals} members={members} checkins={checkins} myUid={user.uid} today={today} />
       ) : view === 'rewards' ? (
-        <div className="rewards-view">
+        <div className="rewards-view group-rewards column">
           <GroupStakes
             goals={goals}
             members={members}
@@ -413,13 +418,13 @@ function GroupDetails() {
             onToggle={handleToggleClaim}
           >
             {isOwner && (
-              <details className="stakes-edit" open={!data.stakes}>
+              <details className="stakes-edit" open={roomy || !data.stakes}>
                 <summary>{data.stakes ? 'Change reward or punishment' : 'Set a reward or punishment'}</summary>
                 <StakesForm
                   stakes={data.stakes}
                   onSubmit={handleSaveStakes}
                   heading="For everyone in the group"
-                  help="One reward and one punishment for every member. Leave both empty to remove them."
+                  help="Judged every week. Leave reward and punishment both empty to remove them."
                   idPrefix="group-stakes-"
                 />
               </details>
@@ -427,7 +432,17 @@ function GroupDetails() {
           </GroupStakes>
         </div>
       ) : (
-        <div className="today-view">
+        <div className="group-today">
+          <GroupSocial
+            groupId={groupId}
+            goals={goals}
+            members={members}
+            checkins={checkins}
+            myUid={user.uid}
+            todayKey={todayKey}
+            weekStartKey={weekStartKey}
+          />
+          <div className="column">
           <TodaySummary
             done={completedGoals.length}
             total={todaysGoals.length}
@@ -468,6 +483,7 @@ function GroupDetails() {
               </section>
             </div>
           )}
+          </div>
 
           {manageGroup}
         </div>

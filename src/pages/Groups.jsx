@@ -65,12 +65,12 @@ function Groups() {
           {/* Show the join form first when arriving from an invite link. */}
           {inviteCode ? (
             <>
-              <JoinGroupForm initialCode={inviteCode} />
+              <JoinGroupForm initialCode={inviteCode} main />
               <CreateGroupForm />
             </>
           ) : (
             <>
-              <CreateGroupForm />
+              <CreateGroupForm main />
               <JoinGroupForm />
             </>
           )}

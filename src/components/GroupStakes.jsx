@@ -1,67 +1,121 @@
-// Group reward and punishment: your 80% streak and what it has earned or owes,
-// plus every member's streak and open items. A streak day is a day with at
-// least 80% of the group's daily goals done. Uses the check-ins the group page
-// already loaded (everything since the group's start). `children` is the
-// owner's edit form.
+// The group's shared deal: this week's progress for every member (one bar
+// each, with the pass mark), what the week is heading for, and past weeks to
+// mark claimed or done. Uses the check-ins the group page already loaded.
+// `children` is the owner's edit form.
 import { claimId } from '../services/stakesService'
 import { GROUP_PERCENT_NEEDED } from '../utils/constants'
-import { stakeEvents, streakStats } from '../utils/stats'
-import StakesPanel from './StakesPanel'
+import { addDays, formatDateKey, parseDateKey, toDateKey } from '../utils/dates'
+import { isJudged, pastWeeks, WEEKLY_DEAL_FROM, weekResult, weekStartOf } from '../utils/groupDeal'
+import { CheckIcon } from './Icons'
 
-// Map of goal id → Set of dates, for one member.
-function doneDatesFor(checkins, uid) {
-  const doneDatesByGoal = new Map()
-  for (const checkin of checkins) {
-    if (checkin.uid !== uid) continue
-    if (!doneDatesByGoal.has(checkin.goalId)) doneDatesByGoal.set(checkin.goalId, new Set())
-    doneDatesByGoal.get(checkin.goalId).add(checkin.date)
+function namesOf(rows, myUid) {
+  return rows.map((row) => (row.id === myUid ? 'You' : row.name)).join(', ')
+}
+
+// What the week so far is heading for.
+function verdictText(stakes, result, myUid) {
+  const { won, short } = result
+  if (won) {
+    return stakes.reward
+      ? `🎉 Everyone reached ${stakes.need}%. All of you get “${stakes.reward}”.`
+      : `🎉 Everyone reached ${stakes.need}%. No punishment this week.`
   }
-  return doneDatesByGoal
+  const who = `⚠ Still to reach ${stakes.need}%: ${namesOf(short, myUid)}.`
+  return stakes.punishment
+    ? `${who} If the week ends like this, everyone does “${stakes.punishment}”.`
+    : `${who} If the week ends like this, nobody gets “${stakes.reward}”.`
 }
 
 function GroupStakes({ goals, members, checkins, stakes, claims, myUid, todayKey, busyId, onToggle, children }) {
-  const options = { percentNeeded: GROUP_PERCENT_NEEDED, rewardEvery: stakes?.rewardEvery ?? 0 }
-  const claimIds = new Set(claims.map((claim) => claim.id))
-
-  const rows = members.map((member) => {
-    const streak = streakStats(goals, doneDatesFor(checkins, member.id), todayKey, options)
-    const open = stakeEvents(stakes, streak.events).filter(
-      (event) => !claimIds.has(claimId(event.kind, event.date, member.id)),
-    )
-    const toClaim = open.filter((event) => event.kind === 'reward').length
-    return { member, streak, toClaim, owed: open.length - toClaim }
-  })
-  const mine = rows.find((row) => row.member.id === myUid)
+  const need = stakes?.need ?? GROUP_PERCENT_NEEDED
+  const monday = weekStartOf(todayKey)
+  const sunday = toDateKey(addDays(parseDateKey(monday), 6))
+  const result = weekResult(goals, members, checkins, monday, need, todayKey)
+  const claimsById = new Map(claims.map((claim) => [claim.id, claim]))
+  const past = pastWeeks(goals, members, checkins, stakes && { ...stakes, need }, todayKey)
 
   return (
-    <StakesPanel
-      title="Group rewards and punishments"
-      stakes={stakes}
-      current={mine?.streak.current ?? 0}
-      best={mine?.streak.best ?? 0}
-      events={mine?.streak.events ?? []}
-      claims={claims}
-      claimIdFor={(kind, date) => claimId(kind, date, myUid)}
-      busyId={busyId}
-      onToggle={onToggle}
-    >
+    <section className="card stakes-panel" aria-label="Group reward and punishment">
+      <h2>Everyone or no one</h2>
       <p className="muted">
-        A streak day is a day you finish at least {GROUP_PERCENT_NEEDED}% of the group’s daily goals.
-        {!stakes && ' Only the group owner can set a reward and punishment.'}
+        Each week, if every member does at least {need}% of the group’s check-ins, all of you get the reward. If anyone
+        falls short, all of you get the punishment.
       </p>
-      <ul className="stakes-members" aria-label="Everyone’s streaks">
-        {rows.map(({ member, streak, toClaim, owed }) => (
-          <li key={member.id}>
-            <strong>{member.id === myUid ? 'You' : member.name}</strong>
-            <span className="muted">
-              {streak.current} day streak
-              {stakes && ` · ${toClaim} to claim · ${owed} owed`}
-            </span>
-          </li>
-        ))}
-      </ul>
+
+      {!stakes && <p className="muted">No reward or punishment set yet. The group owner can set them.</p>}
+
+      {stakes && result.rows.length > 0 && (
+        <>
+          <p className={`deal-verdict ${result.won ? 'deal-win' : 'deal-risk'}`}>
+            {verdictText({ ...stakes, need }, result, myUid)}
+          </p>
+          {!isJudged(stakes, sunday) && (
+            <p className="muted">
+              Practice week. The deal counts from the week starting {formatDateKey(WEEKLY_DEAL_FROM)}.
+            </p>
+          )}
+        </>
+      )}
+
+      <h3>This week · ends {formatDateKey(sunday)}</h3>
+      {result.rows.length === 0 ? (
+        <p className="muted">No group goals run this week.</p>
+      ) : (
+        <ul className="stakes-members">
+          {result.rows.map((row) => (
+            <li key={row.id} className="deal-member">
+              <span className="deal-member-name">
+                <strong>{row.id === myUid ? 'You' : row.name}</strong>
+                <span>{row.percent}%</span>
+              </span>
+              <span className="deal-bar" role="progressbar" aria-label={`${row.name}: ${row.percent}% of ${need}% needed`} aria-valuenow={row.percent} aria-valuemin={0} aria-valuemax={100}>
+                <span className={row.met ? 'deal-fill deal-fill-met' : 'deal-fill'} style={{ width: `${row.percent}%` }} />
+                <span className="deal-mark" style={{ left: `${need}%` }} />
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {past.length > 0 && (
+        <>
+          <h3>Past weeks</h3>
+          <ul className="stakes-events">
+            {past.map((week) => {
+              const id = claimId(week.kind, week.date, myUid)
+              const claim = claimsById.get(id)
+              const isReward = week.kind === 'reward'
+              const label = claim?.label ?? stakes[week.kind]
+              return (
+                <li key={id} className={`stakes-event${claim ? ' stakes-event-done' : ''}`}>
+                  <span className="stakes-event-text">
+                    <span className="stakes-event-title">
+                      {isReward ? 'Earned' : 'Owe'}: {label}
+                    </span>
+                    <span className="muted">
+                      Week ending {formatDateKey(week.date)}
+                      {!isReward && ` · below ${week.need}%: ${namesOf(week.short, myUid)}`}
+                    </span>
+                  </span>
+                  <button
+                    type="button"
+                    className={`btn btn-small ${claim ? 'btn-secondary' : 'btn-primary'}`}
+                    disabled={busyId === id}
+                    aria-pressed={Boolean(claim)}
+                    onClick={() => onToggle(week, label, !claim)}
+                  >
+                    {claim ? <CheckIcon size={14} /> : null}
+                    {claim ? (isReward ? 'Claimed' : 'Done') : isReward ? 'Mark claimed' : 'Mark done'}
+                  </button>
+                </li>
+              )
+            })}
+          </ul>
+        </>
+      )}
+
       {children}
-    </StakesPanel>
+    </section>
   )
 }
 

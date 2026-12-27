@@ -37,6 +37,19 @@ export function isDoneForPeriod(goal, doneDates, todayKey, weekStartKey) {
   return doneDates.has(todayKey)
 }
 
+// Is today the last chance to still meet a weekly goal this week? False while
+// there is room on later days, and once it can't be met anyway.
+export function isNeededToday(goal, doneDates, todayKey, weekStartKey) {
+  const weekEndKey = toDateKey(addDays(parseDateKey(weekStartKey), 6))
+  const from = goal.startDate > weekStartKey ? goal.startDate : weekStartKey
+  const to = goal.endDate && goal.endDate < weekEndKey ? goal.endDate : weekEndKey
+  if (todayKey < from || todayKey > to) return false
+  const running = dateKeysBetween(from, to).length
+  const needed = Math.max(1, Math.min(goal.timesPerWeek ?? 1, running))
+  const before = [...doneDates].filter((date) => date >= weekStartKey && date < todayKey).length
+  return needed - before === dateKeysBetween(todayKey, to).length
+}
+
 export function completionPercent(done, total) {
   return total === 0 ? 0 : Math.round((done / total) * 100)
 }

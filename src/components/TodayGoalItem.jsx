@@ -7,7 +7,8 @@ import { CategoryIcon, CheckIcon } from './Icons'
 // `done`: nothing more to do today. `daysThisWeek` is shown for goals done
 // several days a week.
 // Group goals pass `to` (their group page) and `label` (the group's name).
-function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to = `/goals/${goal.id}`, label = goal.category }) {
+// `purpose` is the big goal a daily step serves.
+function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to = `/goals/${goal.id}`, label = goal.category, purpose }) {
   // A weekly goal done on an earlier day is undone from its details page.
   const doneEarlierThisWeek = done && !doneToday
 
@@ -30,6 +31,11 @@ function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to
           {goal.timesPerWeek > 1 && ` · ${daysThisWeek} of ${goal.timesPerWeek} this week`}
           {doneEarlierThisWeek && ' · Done this week'}
         </span>
+        {purpose && (
+          <Link to={`/plans/${purpose.id}`} className="purpose-tag">
+            for {purpose.title}
+          </Link>
+        )}
       </div>
 
       <button

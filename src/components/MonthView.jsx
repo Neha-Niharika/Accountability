@@ -9,6 +9,7 @@ import { dateKeysBetween, endOfMonth, parseDateKey, toDateKey } from '../utils/d
 import { completionPercent } from '../utils/progress'
 import { FREEZES_FROM } from '../utils/rewards'
 import { dayCompletion, periodStats, shadeLevel, streakStats } from '../utils/stats'
+import CounterMonth from './CounterMonth'
 import { CategoryIcon, ChevronLeftIcon, ChevronRightIcon, FlameIcon } from './Icons'
 import LoadError from './LoadError'
 import PeriodHero from './PeriodHero'
@@ -92,7 +93,6 @@ function MonthView({ uid, goals, today }) {
           )}
           <PeriodHero
             label={monthOffset === 0 ? 'This month' : 'Month'}
-            title={monthLabel}
             done={totalDone}
             due={totalDue}
             goalCount={entries.length}
@@ -150,6 +150,7 @@ function MonthView({ uid, goals, today }) {
               </div>
             </section>
 
+            <div className="column">
             <h2 className="section-title">Goals this month</h2>
             {entries.length === 0 ? (
               <p className="muted">No active goals in this month.</p>
@@ -188,6 +189,8 @@ function MonthView({ uid, goals, today }) {
                 })}
               </ul>
             )}
+            <CounterMonth uid={uid} days={dateKeysBetween(fromKey, toKey).filter((key) => key <= todayKey)} todayKey={todayKey} />
+            </div>
           </div>
         </>
       )}

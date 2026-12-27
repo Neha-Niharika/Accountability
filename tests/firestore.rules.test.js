@@ -167,6 +167,8 @@ describe('goals', () => {
     await assertFails(addDoc(goals, validGoal({ timesPerWeek: '3' })))
     await assertFails(addDoc(goals, validGoal({ coreSince: 'today' })))
     await assertFails(addDoc(goals, validGoal({ coreUntil: 5 })))
+    await assertSucceeds(addDoc(goals, validGoal({ corePast: ['2026-01-01/2026-03-31'] })))
+    await assertFails(addDoc(goals, validGoal({ corePast: 'January' })))
   })
 
   test('a goal saved without the new fields can be given them', async () => {
@@ -302,6 +304,24 @@ describe('groups', () => {
   function checkin(uid, date = '2026-10-28', note = '') {
     return { goalId: 'run', uid, name: uid, date, note, completedAt: serverTimestamp() }
   }
+
+  test('members nudge each other once a day, as themselves only', async () => {
+    await seedGroup()
+    await bobJoins()
+    const cheer = { from: 'bob', fromName: 'Bob', to: 'alice', kind: 'nudge', line: 0, date: '2026-10-28' }
+    const at = (uid, id) => doc(db(uid), `groups/grp/cheers/${id}`)
+    const id = '2026-10-28_bob_alice_nudge'
+
+    await assertFails(setDoc(at('bob', id), { ...cheer, fromName: 'Alice' }))
+    await assertSucceeds(setDoc(at('bob', id), cheer))
+    await assertFails(setDoc(at('bob', id), { ...cheer, line: 1 }))
+    await assertFails(setDoc(at('alice', '2026-10-29_bob_alice_nudge'), { ...cheer, date: '2026-10-29' }))
+    await assertFails(setDoc(at('bob', '2026-10-28_bob_carol_nudge'), { ...cheer, to: 'carol' }))
+    await assertSucceeds(getDocs(query(collection(db('alice'), 'groups/grp/cheers'), where('date', '==', '2026-10-28'))))
+    await assertSucceeds(getDocs(query(collection(db('bob'), 'groups/grp/cheers'), where('from', '==', 'bob'))))
+    await assertFails(getDoc(at('carol', id)))
+    await assertSucceeds(deleteDoc(at('alice', id)))
+  })
 
   test('owner creates a group, its code and their membership in one batch', async () => {
     const firestore = db('alice')
@@ -496,7 +516,7 @@ describe('groups', () => {
     await setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), {
       reward: 'Eat out',
       punishment: '',
-      rewardEvery: 7,
+      need: 80,
       since: '2026-10-28',
       updatedAt: serverTimestamp(),
     })
@@ -529,7 +549,7 @@ describe('groups', () => {
     return {
       reward: 'Hot chocolate',
       punishment: 'Skip tea for 7 days',
-      rewardEvery: 7,
+      need: 80,
       since: '2026-10-28',
       updatedAt: serverTimestamp(),
       ...overrides,
@@ -543,8 +563,11 @@ describe('groups', () => {
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/other'), stakes()))
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ reward: 'x'.repeat(61) })))
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ reward: '', punishment: '' })))
-    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ rewardEvery: 0 })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 0 })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 101 })))
     await assertSucceeds(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes()))
+    await assertSucceeds(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ earlier: { '2026-11-02': 90 } })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ earlier: 'ninety' })))
     await assertSucceeds(getDoc(doc(db('bob'), 'groups/grp/stakes/settings')))
     await assertFails(getDoc(doc(db('carol'), 'groups/grp/stakes/settings')))
   })
@@ -639,6 +662,66 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertFails(updateDoc(item, { days: 1 }))
     await assertFails(updateDoc(item, { cost: 1, claims: 1 }))
     await assertSucceeds(updateDoc(item, { days: 9, startedOn: '2026-10-12', claims: 1 }))
+  })
+
+  test('a check-in may carry what was learnt from misses', async () => {
+    const item = doc(db('alice'), 'users/alice/dailyCheckins/2026-10-05')
+    await assertSucceeds(setDoc(item, checkin({ lessons: [{ title: 'Study', reason: 'Too tired', next: 'Start earlier' }] })))
+    await assertFails(setDoc(item, checkin({ lessons: 'none' })))
+  })
+
+  test('counter goals are yours, with known fields', async () => {
+    const counter = (extra = {}) => ({
+      name: 'Water', mark: '💧', unit: 'ml', step: 250, target: 3000, period: 'day', since: '2026-10-05',
+      days: { '2026-10-05': 250 },
+      ...extra,
+    })
+    const item = doc(db('alice'), 'users/alice/counters/water')
+    await assertSucceeds(setDoc(item, counter()))
+    // One more day is merged into the rest, as the app does it.
+    await assertSucceeds(setDoc(item, counter({ days: { '2026-10-06': 500 } }), { merge: true }))
+    await assertFails(setDoc(item, counter({ days: 250 })))
+    await assertFails(setDoc(item, counter({ since: 'yesterday' })))
+    await assertFails(setDoc(item, counter({ period: 'year' })))
+    await assertFails(setDoc(item, counter({ extra: true })))
+    await assertFails(getDoc(doc(db('bob'), 'users/alice/counters/water')))
+    await assertFails(setDoc(doc(db('bob'), 'users/alice/counters/water'), counter()))
+  })
+
+  test('only you record which tutorial you have seen', async () => {
+    const item = doc(db('alice'), 'users/alice/settings/tutorial')
+    await assertSucceeds(setDoc(item, { seen: 1 }))
+    await assertSucceeds(setDoc(item, { seen: 2 }))
+    await assertFails(setDoc(item, { seen: -1 }))
+    await assertFails(setDoc(item, { seen: 1, extra: true }))
+    await assertFails(setDoc(doc(db('alice'), 'users/alice/settings/other'), { seen: 1 }))
+    await assertFails(getDoc(doc(db('bob'), 'users/alice/settings/tutorial')))
+  })
+
+  test('planner, plans, vision and periods are private and checked', async () => {
+    const mine = (path) => doc(db('alice'), `users/alice/${path}`)
+    await assertSucceeds(setDoc(mine('tasks/t1'), { title: 'Call', date: '2026-10-05', top: false, done: false }))
+    await assertSucceeds(setDoc(mine('plans/p1'), { title: 'Job', month: '', weekly: ['a'], done: {}, goalIds: [], createdAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { done: { '2026-10-05': [0] } }))
+    await assertFails(updateDoc(mine('plans/p1'), { title: 'Other' }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { endDate: '2027-02-28', rewards: ['Coffee', '', '', 'Trip'] }))
+    await assertSucceeds(updateDoc(mine('plans/p1'), { claimed: [25] }))
+    await assertFails(updateDoc(mine('plans/p1'), { claimed: [30] }))
+    await assertFails(updateDoc(mine('plans/p1'), { endDate: 'soon' }))
+    await assertFails(updateDoc(mine('plans/p1'), { rewards: ['', '', '', 'x'.repeat(61)] }))
+    await assertFails(updateDoc(mine('plans/p1'), { rewards: ['a', 'b', 'c', 'd', 'e'] }))
+    await assertSucceeds(setDoc(mine('vision/v1'), { title: 'Flat', theme: 1, createdAt: serverTimestamp() }))
+    await assertSucceeds(updateDoc(mine('vision/v1'), { planId: 'p1' }))
+    await assertFails(updateDoc(mine('vision/v1'), { title: 'Other' }))
+    await assertSucceeds(setDoc(mine('vision/v2'), { title: 'Job', theme: 0, planId: 'p1', createdAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db('bob'), 'users/alice/vision/v1'), { planId: 'x' }))
+    await assertSucceeds(setDoc(mine('periods/2026-10-05'), { start: '2026-10-05', end: '2026-10-09' }))
+    await assertFails(setDoc(mine('periods/2026-10-06'), { start: '2026-10-06', end: '2026-10-01' }))
+    await assertSucceeds(setDoc(mine('settings/profile'), { sex: 'female' }))
+    await assertFails(setDoc(mine('settings/profile'), { sex: 'x' }))
+    for (const path of ['tasks/t1', 'plans/p1', 'vision/v1', 'periods/2026-10-05', 'settings/profile']) {
+      await assertFails(getDoc(doc(db('bob'), `users/alice/${path}`)))
+    }
   })
 
   test('a focus session cannot be edited', async () => {
