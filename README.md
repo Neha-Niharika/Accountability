@@ -2,16 +2,53 @@
 
 Set goals, check them off each day, and keep each other on track in groups.
 
+**Try the demo:** [on a computer](https://accountability2910.vercel.app/demo.html) or
+[on a phone](https://accountability2910.vercel.app/demo-mobile.html) (made-up data, no sign-up)
+
 **Live app:** https://accountability2910.vercel.app
 
 Built with React 19 (Vite), React Router, Firebase Authentication and Cloud Firestore.
 There is no custom backend: the browser talks to Firestore directly, and
 [`firestore.rules`](firestore.rules) decides who may read and write what.
 
+## Demo
+
+The app with one made-up week in it. Click anything: nothing is saved, and reloading the page starts
+over.
+
+| On a computer | On a phone |
+| --- | --- |
+| [![Home on a computer: a 4-day streak, today's goals and a glass that fills as you drink water](docs/images/demo-home.jpg)](https://accountability2910.vercel.app/demo.html) | [![Three phone screens: Home, the evening check-in and a big goal](docs/images/demo-phone.jpg)](https://accountability2910.vercel.app/demo-mobile.html) |
+| **[Open the computer demo](https://accountability2910.vercel.app/demo.html)** | **[Open the phone demo](https://accountability2910.vercel.app/demo-mobile.html)** |
+
+The phone demo shows the app in a phone frame on your computer. On a real phone, both links open the
+phone version.
+
+Six things to try in either one:
+
+1. **Check in.** The pop-up asks what you achieved and missed today. Mark each goal as achieved, still
+   to do or missed, and pick a reason for the ones you missed.
+2. **Unlock a reward.** On **Home**, tick the 20-minute run. Then open **Goals → Run a 5K** and press
+   **Claim**.
+3. **Drink some water.** On **Home**, press **+** next to the glass and watch it fill.
+4. **Focus.** Open **Timer** and press **Resume**. The clock follows you to the other pages.
+5. **Nudge a friend.** Open **Groups → Study crew**. Its **Rewards** tab shows who still has to reach
+   80% for everyone to earn the shared reward.
+6. **Start from zero.** Open **Me → Sign out → Create an account**, with a made-up name, email and
+   password, to see what a new user sees.
+
+| Big goals as pictures | A reward at every quarter of the way |
+| --- | --- |
+| [![Board with a picture for each big goal](docs/images/demo-goals.jpg)](https://accountability2910.vercel.app/demo.html#/goals?view=board) | [![A big goal with its steps and four rewards, the first ready to claim](docs/images/demo-rewards.jpg)](https://accountability2910.vercel.app/demo.html#/plans/run5k) |
+
+| Focus timer | Groups |
+| --- | --- |
+| [![Focus timer paused at 24:43](docs/images/demo-timer.jpg)](https://accountability2910.vercel.app/demo.html#/timer) | [![A group of three with everyone's percent this week](docs/images/demo-group.jpg)](https://accountability2910.vercel.app/demo.html#/groups/studycrew) |
+
 ## How to use it
 
 1. **Sign up** with your name, email and a password.
-2. **Create a goal:** tap **New**, name it, pick a category, and choose daily or weekly.
+2. **Create a goal:** tap **New goal**, name it, pick a category, and choose daily or weekly.
 3. **Pick your daily minimum:** edit up to three daily goals and tick **Part of my daily minimum**.
    Only these keep your streak.
 4. **Tick it off** on Home each day. Missed a tick? Fill it in on the **Week** tab.
@@ -25,11 +62,11 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 
 | Getting started | Today |
 | --- | --- |
-| ![Home with the Get started checklist](docs/images/get-started.jpg) | ![Completed goals and the water counter](docs/images/today.jpg) |
+| ![A new user's Home with four first steps](docs/images/get-started.jpg) | ![Home with every goal done and 30 minutes off earned](docs/images/today.jpg) |
 
 | Week | How it works |
 | --- | --- |
-| ![Week tab with a row of days per goal](docs/images/week.jpg) | ![The How it works page](docs/images/guide.jpg) |
+| ![Week tab with a row of days per goal](docs/images/week.jpg) | ![The first step of the tutorial](docs/images/guide.jpg) |
 
 ## Features
 
@@ -38,7 +75,7 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
   1 to 7 days a week
 - Pick up to three daily goals as your daily minimum: a ring fills as you do them, and only they
   keep your personal streak
-- Mark a goal active or completed; edit or delete it at any time
+- Finish a goal when you're done with it, or start it again; edit or delete it at any time
 
 **Dashboard**
 - **Today**: everything due today, your own goals and your groups' goals, with one tap to check off
@@ -54,14 +91,15 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Week and Month tabs compare every member's progress side by side
 
 **Your rewards, check-ins and focus**
-- A reward list with costs; each unlocks after a number of good days drawn from its cost, and a
-  missed day pushes it back 7 days
+- A reward list with costs; each unlocks after a number of good days drawn from its cost, a bar shows
+  how far along you are, and a missed day pushes it back 7 days
 - Counter goals (water, coding problems, pages, savings and more) shown in Week, Month and the
   Sunday review
 - Finishing the daily minimum unlocks a 30-minute daily win
 - Streak card with a flame; every 7 good days earn a freeze that covers a missed day
 - Focus timer with breaks; 45 minutes on a goal ticks it
-- From 7 pm the app asks what you achieved and missed, and why (while it is open)
+- Open the app after 7 pm and it asks how your day went: each goal is achieved, still to do or
+  missed. You give a reason for each miss and one thing to do differently tomorrow
 - Sunday review with next week's top three
 
 **Group rewards and punishments** (on each group page)
@@ -84,7 +122,7 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
 **Also**
-- Works on phones and desktop
+- Works on phones and desktop; on a desktop each page fits the window, without page scrolling
 - Shows a banner when you're offline, since changes can't be saved without a connection
 
 ## Tech stack
@@ -233,6 +271,8 @@ src/
   firebase/    Firebase initialization
   routes/      protected route handling
   utils/       dates, stats, validation and other plain helpers
+public/        the icon and the demo: demo.html is a built copy of the app with made-up data (not
+               edited by hand), and demo-mobile.html shows it in a phone frame
 scripts/       one-off admin scripts (Firebase Admin SDK)
 tests/         unit tests and Firestore security rules tests
 ```

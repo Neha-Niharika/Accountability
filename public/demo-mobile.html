@@ -1,0 +1,95 @@
+<!doctype html>
+<!-- The phone demo linked from the README: demo.html in a phone-sized frame. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#eeebe3" />
+    <title>Accountability demo on a phone</title>
+    <meta name="description" content="The goal tracker as it looks on a phone, with one made-up week. No sign-up, and nothing is saved." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // On a real phone the demo needs no frame. The part after # says which page to open.
+      if (innerWidth < 700) location.replace('demo.html' + location.hash)
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        grid-template-columns: minmax(0, 320px) auto;
+        align-items: center;
+        justify-content: center;
+        gap: 72px;
+        height: 100vh;
+        margin: 0;
+        padding: 0 24px;
+        overflow: hidden;
+        background: #eeebe3;
+        color: #171e19;
+        font: 400 16px/1.5 Nunito, sans-serif;
+      }
+
+      h1 {
+        text-wrap: balance;
+        margin: 0 0 12px;
+        font-size: 30px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      p {
+        margin: 0 0 24px;
+        color: #56655f;
+      }
+
+      a {
+        display: inline-block;
+        padding: 10px 20px;
+        border: 1px solid rgba(183, 198, 194, 0.6);
+        border-radius: 999px;
+        background: #fff;
+        color: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      a:hover {
+        border-color: #171e19;
+      }
+
+      /* 390 by 844 inside its border, like many phones, or as tall as the window allows. */
+      iframe {
+        width: 410px;
+        height: min(864px, 100vh - 40px);
+        border: 10px solid #171e19;
+        border-radius: 46px;
+        background: #eeebe3;
+        box-shadow: 0 24px 48px -20px rgba(23, 30, 25, 0.35);
+      }
+
+      @media (max-width: 860px) {
+        body {
+          gap: 32px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Accountability on a phone</h1>
+      <p>Click and scroll inside the phone. It holds one made-up week, and nothing you do is saved.</p>
+      <a href="demo.html">Open the computer view</a>
+    </main>
+    <iframe title="The app on a phone"></iframe>
+    <script>
+      document.querySelector('iframe').src = 'demo.html' + location.hash
+    </script>
+  </body>
+</html>
