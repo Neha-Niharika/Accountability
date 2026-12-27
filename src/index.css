@@ -725,6 +725,11 @@ button {
   box-shadow: var(--shadow);
 }
 
+/* The timer pill is fixed at the top: start the reminder below it. */
+body:has(.timer-chip) .reminder {
+  margin-top: 56px;
+}
+
 .reminder p {
   flex: 1 1 100%;
   margin: 0;
@@ -2196,6 +2201,8 @@ button {
 }
 
 .member-heatmap-wrap {
+  /* Keeps the hidden screen-reader text inside the scroll box, or it widens the page. */
+  position: relative;
   margin-top: var(--space-4);
   overflow-x: auto;
 }

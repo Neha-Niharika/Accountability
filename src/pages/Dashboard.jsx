@@ -1,5 +1,5 @@
 // Rendered inside ProtectedRoute, so `user` is always set here.
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Counters from '../components/Counters'
 import DailyWin from '../components/DailyWin'
@@ -111,12 +111,22 @@ function Dashboard() {
     [],
   )
 
+  // The timer may tick a goal while this page is open. Add each such tick to the
+  // loaded dates once, so it can be unticked like any other. Ticks from before
+  // the page opened are already in what was loaded.
+  const appliedTick = useRef(timer.ticked)
+  useEffect(() => {
+    if (progressLoading || !timer.ticked || timer.ticked === appliedTick.current) return
+    appliedTick.current = timer.ticked
+    const { goalId, date } = timer.ticked
+    updateDoneDates(goalId, (dates) => new Set([...dates, date]))
+    // `updateDoneDates` is new on every render; only a new tick matters.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [timer.ticked, progressLoading])
+
   // Stats are calculated from state on every render, never stored.
   function doneDatesFor(goal) {
-    const dates = doneDatesByGoal.get(goal.id) ?? new Set()
-    // The timer may have ticked a goal since the dates were loaded.
-    if (timer.ticked?.goalId !== goal.id) return dates
-    return new Set([...dates, timer.ticked.date])
+    return doneDatesByGoal.get(goal.id) ?? new Set()
   }
 
   // One list for today: your goals, then your groups' goals (filed under "Groups").

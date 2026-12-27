@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
-import { createGoal, getFirestoreErrorMessage } from '../services/goalService'
+import { createGoal, deleteGoal, getFirestoreErrorMessage } from '../services/goalService'
 import { addPlan, addVisionCard, linkVisionCard } from '../services/personalService'
 import { toDateKey } from '../utils/dates'
 import { MAX_WEEK_STEPS, suggestSteps, suggestTheme } from '../utils/planning'
@@ -35,10 +35,11 @@ function NewPlan() {
   }
 
   async function handleAdd() {
+    if (!title.trim()) return setError('Name your goal first.')
     setSaving(true)
     setError('')
+    const goalIds = []
     try {
-      const goalIds = []
       for (const step of picked(draft.daily).slice(0, 3)) {
         goalIds.push(
           await createGoal(user.uid, {
@@ -58,6 +59,8 @@ function NewPlan() {
       await link.catch(() => {})
       navigate(`/plans/${plan.id}`)
     } catch (firestoreError) {
+      // Without their plan the daily goals would be doubled by the next try.
+      await Promise.all(goalIds.map((id) => deleteGoal(user.uid, id).catch(() => {})))
       setError(getFirestoreErrorMessage(firestoreError))
       setSaving(false)
     }

@@ -65,14 +65,22 @@ function PlanDetails() {
     }
   }
 
+  // The box changes at once, so a second tick builds on the first even while
+  // the first is still being saved. A failed save puts that one box back.
   async function toggle(index) {
-    const next = doneThisWeek.includes(index) ? doneThisWeek.filter((i) => i !== index) : [...doneThisWeek, index]
-    const done = { ...plan.done, [weekKey]: next }
+    const on = !doneThisWeek.includes(index)
+    const withStep = (done, ticked) => {
+      const others = (done[weekKey] ?? []).filter((i) => i !== index)
+      return { ...done, [weekKey]: ticked ? [...others, index] : others }
+    }
+    const set = (ticked) =>
+      setData((previous) => ({ ...previous, plan: { ...previous.plan, done: withStep(previous.plan.done, ticked) } }))
     setActionError('')
+    set(on)
     try {
-      await savePlanDone(user.uid, plan.id, done)
-      setData((previous) => ({ ...previous, plan: { ...previous.plan, done } }))
+      await savePlanDone(user.uid, plan.id, withStep(plan.done, on))
     } catch (firestoreError) {
+      set(!on)
       setActionError(getFirestoreErrorMessage(firestoreError))
     }
   }

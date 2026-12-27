@@ -167,6 +167,8 @@ describe('goals', () => {
     await assertFails(addDoc(goals, validGoal({ timesPerWeek: '3' })))
     await assertFails(addDoc(goals, validGoal({ coreSince: 'today' })))
     await assertFails(addDoc(goals, validGoal({ coreUntil: 5 })))
+    await assertSucceeds(addDoc(goals, validGoal({ corePast: ['2026-01-01/2026-03-31'] })))
+    await assertFails(addDoc(goals, validGoal({ corePast: 'January' })))
   })
 
   test('a goal saved without the new fields can be given them', async () => {
@@ -310,6 +312,7 @@ describe('groups', () => {
     const at = (uid, id) => doc(db(uid), `groups/grp/cheers/${id}`)
     const id = '2026-10-28_bob_alice_nudge'
 
+    await assertFails(setDoc(at('bob', id), { ...cheer, fromName: 'Alice' }))
     await assertSucceeds(setDoc(at('bob', id), cheer))
     await assertFails(setDoc(at('bob', id), { ...cheer, line: 1 }))
     await assertFails(setDoc(at('alice', '2026-10-29_bob_alice_nudge'), { ...cheer, date: '2026-10-29' }))
@@ -563,6 +566,8 @@ describe('groups', () => {
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 0 })))
     await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ need: 101 })))
     await assertSucceeds(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes()))
+    await assertSucceeds(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ earlier: { '2026-11-02': 90 } })))
+    await assertFails(setDoc(doc(db('alice'), 'groups/grp/stakes/settings'), stakes({ earlier: 'ninety' })))
     await assertSucceeds(getDoc(doc(db('bob'), 'groups/grp/stakes/settings')))
     await assertFails(getDoc(doc(db('carol'), 'groups/grp/stakes/settings')))
   })

@@ -16,7 +16,7 @@ import { getCheckin, saveCheckin } from '../services/reviewService'
 import { amountText, isMetOn, listCounters, countOn } from '../utils/counters'
 import { startOfWeek, toDateKey } from '../utils/dates'
 import { isLessonComplete, MISSED_REASONS } from '../utils/lessons'
-import { isDoneForPeriod, isGoalDueOn } from '../utils/progress'
+import { isGoalDueOn, isNeededToday } from '../utils/progress'
 import { MAX_NOTE_LENGTH } from '../utils/validation'
 import BackLink from '../components/BackLink'
 
@@ -49,9 +49,13 @@ function CheckIn() {
   if (loadError) return <LoadError message={loadError} />
 
   const datesFor = (goal) => progress.doneDatesByGoal.get(goal.id) ?? new Set()
-  // A weekly goal already met on another day has nothing to ask about.
+  // A weekly goal is asked about only if you ticked it today, or if it can't be
+  // met this week without today.
   const asked = due.filter(
-    (goal) => datesFor(goal).has(todayKey) || !isDoneForPeriod(goal, datesFor(goal), todayKey, weekStartKey),
+    (goal) =>
+      goal.frequency !== 'weekly' ||
+      datesFor(goal).has(todayKey) ||
+      isNeededToday(goal, datesFor(goal), todayKey, weekStartKey),
   )
   const note = typedNote ?? saved.data?.note ?? ''
   // What you saved earlier today is matched by title; anything typed now wins.

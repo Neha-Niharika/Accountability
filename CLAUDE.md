@@ -42,7 +42,7 @@ alphabet (`utils/groupCode.js`).
   An unfinished today never breaks one.
 - The group deal is judged per Monday–Sunday week (`utils/groupDeal.js`): every member must reach
   `need` percent or all get the punishment. Results are computed, not stored; only settings and
-  claims are. Weeks before `stakes.since` or `WEEKLY_DEAL_FROM` do not count.
+  claims are. A changed pass mark applies from that week (`stakes.earlier`). Weeks before `stakes.since` or `WEEKLY_DEAL_FROM` do not count.
 - A plan's rewards at 25/50/75/100% count steps done out of all steps up to its `endDate`
   (`utils/goalRewards.js`).
 - Personal rewards are a list (`rewardItems`): good days since `startedOn` against a random target

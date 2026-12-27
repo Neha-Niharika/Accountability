@@ -184,7 +184,7 @@ npx firebase deploy --only firestore:rules
 users/{uid}                                   name, email, createdAt
 users/{uid}/goals/{goalId}                    title, description, category, frequency,
                                               startDate, endDate, status, createdAt, updatedAt,
-                                              timesPerWeek, coreSince, coreUntil
+                                              timesPerWeek, coreSince, coreUntil, corePast?
 users/{uid}/goals/{goalId}/progress/{date}    date, completedAt          (date = 'YYYY-MM-DD')
 users/{uid}/groupMemberships/{groupId}        joinedAt                   (lists "my groups")
 users/{uid}/rewardItems/{id}                  name, cost, days, startedOn, claims, createdAt
@@ -212,7 +212,7 @@ groups/{groupId}/checkins/{goalId}_{date}_{uid}
                                               goalId, uid, name, date, note, completedAt
 groups/{groupId}/cheers/{date}_{from}_{to}_{kind}
                                               from, fromName, to, kind, line, date
-groups/{groupId}/stakes/settings              reward, punishment, need, since, updatedAt
+groups/{groupId}/stakes/settings              reward, punishment, need, since, earlier?, updatedAt
 groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
                                               uid, kind, date, label, doneAt
 groupCodes/{CODE}                             groupId                    (lets a code find its group)

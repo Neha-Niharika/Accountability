@@ -94,7 +94,7 @@ function GroupStakes({ goals, members, checkins, stakes, claims, myUid, todayKey
                     </span>
                     <span className="muted">
                       Week ending {formatDateKey(week.date)}
-                      {!isReward && ` · below ${need}%: ${namesOf(week.short, myUid)}`}
+                      {!isReward && ` · below ${week.need}%: ${namesOf(week.short, myUid)}`}
                     </span>
                   </span>
                   <button

@@ -11,7 +11,8 @@ const tutorialDoc = (uid) => doc(db, 'users', uid, 'settings', 'tutorial')
 const localKey = (uid) => `tutorial-seen:${uid}`
 
 // `latest` is the newest version there is: if this browser has seen it, there is
-// no need to ask. A slow answer is given up on, so Home never jumps away late.
+// no need to ask. A slow or failed answer counts as seen, so Home never jumps
+// away late or replays the tutorial; it is asked again on the next visit.
 export async function getSeenTutorial(uid, latest) {
   const local = Number(localStorage.getItem(localKey(uid))) || 0
   if (local >= latest) return local
@@ -20,7 +21,7 @@ export async function getSeenTutorial(uid, latest) {
     const snapshot = await Promise.race([getDoc(tutorialDoc(uid)), giveUp])
     return Math.max(local, snapshot.data()?.seen ?? 0)
   } catch {
-    return local
+    return latest
   }
 }
 

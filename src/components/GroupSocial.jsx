@@ -34,7 +34,7 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
     <section>
       {received.map((cheer) => (
         <p key={cheer.id} className="status status-info">
-          <strong>{cheer.fromName} {cheer.kind === 'nudge' ? 'nudged you' : 'cheered you'}:</strong> “{CHEER_LINES[cheer.kind][cheer.line]}”
+          <strong>{members.find((member) => member.id === cheer.from)?.name ?? cheer.fromName} {cheer.kind === 'nudge' ? 'nudged you' : 'cheered you'}:</strong> “{CHEER_LINES[cheer.kind][cheer.line]}”
         </p>
       ))}
       {(error || actionError) && <p className="status status-error">{error || actionError}</p>}

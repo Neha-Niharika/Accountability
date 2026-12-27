@@ -14,7 +14,7 @@ import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
 import { amountText, isMetOn, isMissedOn, listCounters, PERIOD_LABELS, periodTotal } from '../utils/counters'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
-import { FREEZES_FROM, nearestReward, PUSH_DAYS } from '../utils/rewards'
+import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
 import { daysText } from '../utils/dates'
@@ -192,9 +192,12 @@ function Review() {
         <p className="today-summary-count">
           {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${daysText(next.toGo, 'good day')}`}
         </p>
-        <p className="muted">
-          {missed > 0 ? `${missed} missed day${missed === 1 ? '' : 's'} pushed rewards back ${missed * PUSH_DAYS} days.` : 'No missed days that a freeze didn’t cover.'}
-        </p>
+        {next?.toGo > 0 && next.pushed > 0 && (
+          <p className="muted">
+            Missed days have pushed {next.reward.name} back {next.pushed} days.
+          </p>
+        )}
+        {missed === 0 && <p className="muted">No missed days that a freeze didn’t cover this week.</p>}
       </div>
 
       <h2 className="section-title">Next week’s top 3</h2>

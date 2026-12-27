@@ -62,13 +62,15 @@ service cloud.firestore {
 
     // Category list must match src/utils/constants.js.
     function isValidGoal(goal) {
-      // timesPerWeek, coreSince and coreUntil are optional, so goals saved
+      // timesPerWeek and the daily minimum's dates are optional, so goals saved
       // before they existed can still be edited.
       let required = ['title', 'description', 'category', 'frequency',
         'startDate', 'endDate', 'status', 'createdAt', 'updatedAt'];
       return goal.keys().hasAll(required)
         && goal.keys().hasOnly(required.concat(
-          ['timesPerWeek', 'coreSince', 'coreUntil']))
+          ['timesPerWeek', 'coreSince', 'coreUntil', 'corePast']))
+        && goal.get('corePast', []) is list
+        && goal.get('corePast', []).size() <= 50
         && goal.get('timesPerWeek', 1) is int
         && goal.get('timesPerWeek', 1) >= 1
         && goal.get('timesPerWeek', 1) <= 7
@@ -229,8 +231,12 @@ service cloud.firestore {
     // A group's shared deal: `need` is the percent of a week every member must
     // reach. At least one of reward and punishment must be filled in.
     function isValidGroupDeal(data) {
-      return hasExactly(data, ['reward', 'punishment', 'need', 'since',
-          'updatedAt'])
+      // `earlier` keeps the pass marks finished weeks were judged by.
+      let required = ['reward', 'punishment', 'need', 'since', 'updatedAt'];
+      return data.keys().hasAll(required)
+        && data.keys().hasOnly(required.concat(['earlier']))
+        && data.get('earlier', {}) is map
+        && data.get('earlier', {}).size() <= 300
         && isText(data.reward, 0, 60)
         && isText(data.punishment, 0, 60)
         && data.reward.size() + data.punishment.size() > 0
@@ -629,7 +635,9 @@ service cloud.firestore {
           && request.resource.data.from == request.auth.uid
           && request.resource.data.to != request.auth.uid
           && exists(memberPath(groupId, request.resource.data.to))
-          && isValidName(request.resource.data.fromName)
+          // The sender's own name in this group, never someone else's.
+          && request.resource.data.fromName
+            == get(memberPath(groupId, request.auth.uid)).data.name
           && request.resource.data.kind in ['nudge', 'cheer']
           && isCount(request.resource.data.line, 2)
           && isDateKey(request.resource.data.date)

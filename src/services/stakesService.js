@@ -3,7 +3,8 @@
 // Data model, the same for you and for a group:
 //   users/{uid}/stakes/settings              { reward, punishment, rewardEvery, since, updatedAt }
 //   users/{uid}/stakeClaims/{kind}_{date}    { kind, date, label, doneAt }
-//   groups/{groupId}/stakes/settings         { reward, punishment, need, since, updatedAt }
+//   groups/{groupId}/stakes/settings         { reward, punishment, need, since, earlier?, updatedAt }
+//                                            earlier: { <monday>: pass mark before that week }
 //                                            only the owner sets it
 //   groups/{groupId}/stakeClaims/{uid}_{kind}_{date}
 //                                            { uid, kind, date, label, doneAt }
@@ -14,6 +15,7 @@
 // streak rules and is no longer written.
 import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'
 import { db } from '../firebase/config'
+import { earlierNeeds, weekStartOf } from '../utils/groupDeal'
 import { ensureOnline } from '../utils/network'
 
 // `owner` is { uid } for your own stakes, or { groupId } for a group's.
@@ -57,7 +59,13 @@ export async function saveStakes(owner, values, previous, todayKey) {
     await deleteDoc(settingsDoc(owner))
     return null
   }
-  const stakes = { reward, punishment, need: Number(values.need), since: previous?.since ?? todayKey }
+  const need = Number(values.need)
+  // Finished weeks keep the mark they were judged by.
+  const earlier = earlierNeeds(previous, need, weekStartOf(todayKey))
+  const stakes = {
+    reward, punishment, need, since: previous?.since ?? todayKey,
+    ...(Object.keys(earlier).length > 0 && { earlier }),
+  }
   await setDoc(settingsDoc(owner), { ...stakes, updatedAt: serverTimestamp() })
   return stakes
 }

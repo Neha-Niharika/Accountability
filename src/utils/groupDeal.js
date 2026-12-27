@@ -48,16 +48,38 @@ export function isJudged(stakes, sundayKey) {
   return Boolean(stakes) && sundayKey >= stakes.since && sundayKey >= WEEKLY_DEAL_FROM
 }
 
-// Finished weeks, newest first, as { date: <its Sunday>, kind, short }. A week
+// The pass mark in force in the week starting `mondayKey`. `stakes.earlier`
+// maps the Monday of each change to the mark used before it.
+export function needFor(stakes, mondayKey) {
+  const later = Object.keys(stakes.earlier ?? {})
+    .filter((changed) => changed > mondayKey)
+    .sort()[0]
+  const mark = later && stakes.earlier[later]
+  // The rules don't check these values, so a broken one must not break the page.
+  return Number.isInteger(mark) && mark >= 1 && mark <= 100 ? mark : stakes.need
+}
+
+// The `earlier` map to save when the mark changes from `previous.need` to
+// `need` during the week starting `mondayKey`.
+export function earlierNeeds(previous, need, mondayKey) {
+  const earlier = { ...previous?.earlier }
+  const before = previous ? (previous.need ?? need) : need
+  // A second change in the same week keeps the mark from before the first.
+  if (before !== need && !(mondayKey in earlier)) earlier[mondayKey] = before
+  return earlier
+}
+
+// Finished weeks, newest first, as { date: <its Sunday>, kind, need, short }. A week
 // that earns something the deal leaves empty is skipped.
 export function pastWeeks(goals, members, checkins, stakes, todayKey) {
   const results = []
   for (let monday = addKey(weekStartOf(todayKey), -7); results.length < MAX_PAST_WEEKS; monday = addKey(monday, -7)) {
     const sunday = addKey(monday, 6)
     if (!isJudged(stakes, sunday)) break
-    const result = weekResult(goals, members, checkins, monday, stakes.need, todayKey)
+    const need = needFor(stakes, monday)
+    const result = weekResult(goals, members, checkins, monday, need, todayKey)
     const kind = result.won ? 'reward' : 'punishment'
-    if (result.rows.length > 0 && stakes[kind]) results.push({ date: sunday, kind, short: result.short })
+    if (result.rows.length > 0 && stakes[kind]) results.push({ date: sunday, kind, need, short: result.short })
   }
   return results
 }
