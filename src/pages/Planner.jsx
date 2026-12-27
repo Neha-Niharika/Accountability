@@ -1,6 +1,7 @@
 // Your to-dos by day, week or month. Star up to three top priorities a day.
 // To-dos never count towards your streak.
 import { useState } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import { useAuth } from '../hooks/useAuth'
 import { useLoad } from '../hooks/useLoad'
@@ -13,6 +14,14 @@ import { MAX_TOP_TASKS } from '../utils/planning'
 
 const VIEWS = { day: 'Day', week: 'Week', month: 'Month' }
 const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
+const shortLabel = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
+const monthLabel = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
+
+function rangeLabel(view, date, from, to) {
+  if (view === 'day') return dayLabel.format(date)
+  if (view === 'month') return monthLabel.format(date)
+  return `${shortLabel.format(parseDateKey(from))} – ${shortLabel.format(parseDateKey(to))}`
+}
 
 function rangeFor(view, date) {
   if (view === 'day') return [date, date]
@@ -78,7 +87,7 @@ function Planner() {
     return (
       <li key={task.id} className="task-row">
         <button type="button" className={`task-star${task.top ? ' task-star-on' : ''}`} aria-pressed={task.top} aria-label={`Top priority: ${task.title}`} disabled={topFull} onClick={() => change(task, { top: !task.top })}>
-          ★
+          {task.top ? '★' : '☆'}
         </button>
         <label className={task.done ? 'task-done' : ''}>
           <input type="checkbox" checked={task.done} onChange={() => change(task, { done: !task.done })} />
@@ -106,15 +115,17 @@ function Planner() {
           </button>
         ))}
       </div>
+      <div className={`columns planner-${view}`}>
+      <div className="column planner-side">
       <div className="period-nav">
-        <button type="button" className="btn btn-small btn-secondary" onClick={() => setOffset(offset - 1)} aria-label="Earlier">
-          ‹
+        <button type="button" className="period-nav-button" onClick={() => setOffset(offset - 1)} aria-label="Earlier">
+          <ChevronLeftIcon />
         </button>
         <p className="period-nav-range">
-          {view === 'day' ? dayLabel.format(date) : `${dayLabel.format(parseDateKey(from))} – ${dayLabel.format(parseDateKey(to))}`}
+          {rangeLabel(view, date, from, to)}
         </p>
-        <button type="button" className="btn btn-small btn-secondary" onClick={() => setOffset(offset + 1)} aria-label="Later">
-          ›
+        <button type="button" className="period-nav-button" onClick={() => setOffset(offset + 1)} aria-label="Later">
+          <ChevronRightIcon />
         </button>
       </div>
 
@@ -130,6 +141,9 @@ function Planner() {
           </ol>
         </div>
       )}
+      </div>
+
+      <div className="column planner-days">
       {view === 'day' && (
         <form className="add-row" onSubmit={handleAdd}>
           <input aria-label="New to-do" placeholder="Add a to-do" maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} />
@@ -138,7 +152,6 @@ function Planner() {
           </button>
         </form>
       )}
-
       {loading ? (
         <p className="page-loading">Loading your to-dos…</p>
       ) : error ? (
@@ -156,6 +169,8 @@ function Planner() {
           )
         })
       )}
+      </div>
+      </div>
     </div>
   )
 }

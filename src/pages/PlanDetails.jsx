@@ -103,7 +103,7 @@ function PlanDetails() {
   }
 
   return (
-    <div className="narrow">
+    <div className="narrow plan-page">
       <BackLink to="/goals" label="All goals" />
       <div className="plan-hero">
         <VisionArt theme={data.theme} whole />
@@ -113,9 +113,12 @@ function PlanDetails() {
       </div>
       {actionError && <p className="status status-error">{actionError}</p>}
 
+      <div className="plan-month">
       <h2 className="section-title">This month</h2>
       <p className="card">{plan.month}</p>
+      </div>
 
+      <div className="column plan-steps">
       <h2 className="section-title">
         This week ({doneThisWeek.length} of {plan.weekly.length})
       </h2>
@@ -139,7 +142,9 @@ function PlanDetails() {
           </label>
         )
       })}
+      </div>
 
+      <div className="column plan-rewards">
       <GoalRewards
         key={plan.id}
         plan={plan}
@@ -153,6 +158,7 @@ function PlanDetails() {
       <button type="button" className="btn btn-danger btn-block" onClick={handleDelete}>
         Delete plan
       </button>
+      </div>
     </div>
   )
 }

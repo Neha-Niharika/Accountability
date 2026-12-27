@@ -75,6 +75,7 @@ function GroupDetails() {
   const [busyGoalId, setBusyGoalId] = useState(null)
   // The week board cell being saved: '{goalId}_{date}_{uid}'.
   const [busyCellId, setBusyCellId] = useState(null)
+  const [roomy] = useState(() => window.matchMedia('(min-width: 1024px)').matches)
   const [groupBusy, setGroupBusy] = useState(false)
   const [busyClaimId, setBusyClaimId] = useState(null)
 
@@ -404,7 +405,7 @@ function GroupDetails() {
       ) : view === 'month' ? (
         <GroupMonthView goals={goals} members={members} checkins={checkins} myUid={user.uid} today={today} />
       ) : view === 'rewards' ? (
-        <div className="rewards-view">
+        <div className="rewards-view group-rewards column">
           <GroupStakes
             goals={goals}
             members={members}
@@ -417,7 +418,7 @@ function GroupDetails() {
             onToggle={handleToggleClaim}
           >
             {isOwner && (
-              <details className="stakes-edit" open={!data.stakes}>
+              <details className="stakes-edit" open={roomy || !data.stakes}>
                 <summary>{data.stakes ? 'Change reward or punishment' : 'Set a reward or punishment'}</summary>
                 <StakesForm
                   stakes={data.stakes}
@@ -431,7 +432,7 @@ function GroupDetails() {
           </GroupStakes>
         </div>
       ) : (
-        <div className="today-view">
+        <div className="group-today">
           <GroupSocial
             groupId={groupId}
             goals={goals}
@@ -441,6 +442,7 @@ function GroupDetails() {
             todayKey={todayKey}
             weekStartKey={weekStartKey}
           />
+          <div className="column">
           <TodaySummary
             done={completedGoals.length}
             total={todaysGoals.length}
@@ -481,6 +483,7 @@ function GroupDetails() {
               </section>
             </div>
           )}
+          </div>
 
           {manageGroup}
         </div>

@@ -8,6 +8,7 @@ import GettingStarted from '../components/GettingStarted'
 import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
+import RewardProgress from '../components/RewardProgress'
 import RewardsView from '../components/RewardsView'
 import TodayGoalItem from '../components/TodayGoalItem'
 import SexQuestion from '../components/SexQuestion'
@@ -27,7 +28,7 @@ import { checkIn, getGroupErrorMessage, memberName, undoCheckIn } from '../servi
 import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
-import { addDays, startOfWeek, toDateKey } from '../utils/dates'
+import { addDays, daysText, startOfWeek, toDateKey } from '../utils/dates'
 import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
 import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
@@ -40,6 +41,8 @@ import { getPlans } from '../services/personalService'
 const ALL = 'All'
 // Group goals are listed under this name in the category selector.
 const GROUPS = 'Groups'
+// With this many goals or fewer, a filter takes more room than it saves.
+const NO_FILTER_UP_TO = 8
 
 // Dashboard tabs. The choice lives in the URL (?view=week) so a refresh keeps it.
 const VIEWS = { today: 'Today', week: 'Week', month: 'Month', rewards: 'Rewards' }
@@ -195,8 +198,9 @@ function Dashboard() {
 
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
-  // If the selected category has no goals any more, fall back to All.
-  const activeCategory = categories.includes(selectedCategory) ? selectedCategory : ALL
+  const showFilter = entries.length > NO_FILTER_UP_TO
+  // Without the filter, or without goals left in the chosen category, show all.
+  const activeCategory = showFilter && categories.includes(selectedCategory) ? selectedCategory : ALL
   const entriesInCategory =
     activeCategory === ALL ? entries : entries.filter((entry) => entry.goal.category === activeCategory)
   // The daily minimum comes first.
@@ -224,6 +228,8 @@ function Dashboard() {
   const focusMinutes = sessions.data.reduce((sum, session) => sum + session.minutes, 0)
 
   const loading = goalsLoading || progressLoading || groupsLoading
+  // Then "Create your first goal" is the page's one red button.
+  const noGoals = goals.length === 0 && groupItems.length === 0
   // Only Today loads today's progress; elsewhere everything would look pending.
   const badge = view === 'today' && !loading ? pendingCount : 0
   const name = user.displayName || 'there'
@@ -327,7 +333,7 @@ function Dashboard() {
         <Skeleton label="Loading your goals…" />
       ) : goalsError ? (
         <LoadError message={goalsError} />
-      ) : goals.length === 0 && groupItems.length === 0 && view !== 'week' && view !== 'month' ? (
+      ) : noGoals && view !== 'week' && view !== 'month' ? (
         <EmptyState
           title="No goals yet"
           message="Create your first goal and start tracking your progress each day."
@@ -372,13 +378,16 @@ function Dashboard() {
           </div>
 
           <div className="today-main">
-          <p className="muted">
-            {completedCount} of {entries.length} done today
-          </p>
-
-          <div className="selector" role="group" aria-label="Filter by category">
-            {categories.map(renderCategoryButton)}
-          </div>
+          {showFilter && (
+            <>
+              <p className="muted">
+                {completedCount} of {entries.length} done today
+              </p>
+              <div className="selector" role="group" aria-label="Filter by category">
+                {categories.map(renderCategoryButton)}
+              </div>
+            </>
+          )}
 
           <div className="dashboard-feed">
             <section className="feed-section">
@@ -414,10 +423,8 @@ function Dashboard() {
                 ? 'Add a reward to work towards'
                 : nextReward.toGo === 0
                   ? `You earned ${nextReward.reward.name}! Pick it`
-                  : `${nextReward.toGo} more streak day${nextReward.toGo === 1 ? '' : 's'} to earn ${nextReward.reward.name}`}
-              {nextReward?.pushed > 0 && nextReward.toGo > 0 && (
-                <span className="muted">Pushed back {nextReward.pushed} days by missed days.</span>
-              )}
+                  : `${daysText(nextReward.toGo, 'more good day')} to earn ${nextReward.reward.name}`}
+              {nextReward?.toGo > 0 && <RewardProgress {...nextReward} />}
             </Link>
           )}
           {focusMinutes > 0 && (
@@ -439,7 +446,7 @@ function Dashboard() {
       )}
       </div>
       {view === 'today' && !loading && (
-        <Link to="/goals/new" className="btn btn-primary btn-block new-goal">
+        <Link to="/goals/new" className={`btn ${noGoals ? 'btn-dark' : 'btn-primary'} btn-block new-goal`}>
           New goal
         </Link>
       )}

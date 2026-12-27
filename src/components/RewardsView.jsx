@@ -12,6 +12,7 @@ import { streakStats } from '../utils/stats'
 import { MAX_REWARD_NAME_LENGTH, validateReward } from '../utils/validation'
 import FormField from './FormField'
 import LoadError from './LoadError'
+import RewardProgress from './RewardProgress'
 import StarBurst from './StarBurst'
 import { daysText } from '../utils/dates'
 
@@ -111,9 +112,13 @@ function RewardsView({ uid, goals, today }) {
   if (progress.error || error) return <LoadError message={progress.error || error} />
 
   const streak = streakStats(activeGoals, progress.doneDatesByGoal, todayKey, { freezesFrom: FREEZES_FROM })
+  const list = rewards.map((reward) => ({ reward, ...rewardProgress(reward, streak.goodDays, streak.missedDays) }))
+  // Picking an earned reward is then the main thing to do here, not adding one.
+  const anyEarned = list.some(({ toGo }) => toGo === 0)
 
   return (
-    <div className="rewards-view">
+    <div className="rewards-view columns">
+      <div className="column">
       <Link to="/review" className="btn btn-secondary btn-block">
         Sunday review
       </Link>
@@ -135,39 +140,39 @@ function RewardsView({ uid, goals, today }) {
         <p className="muted">No rewards yet. Add one below.</p>
       ) : (
         <ul className="feed-list reward-list">
-          {rewards.map((reward) => {
-            const { toGo, pushed } = rewardProgress(reward, streak.goodDays, streak.missedDays)
-            return (
-              <li key={reward.id} className="feed-item">
-                <span className="reward-picture" aria-hidden="true">
-                  {pictureFor(reward.name)}
+          {list.map(({ reward, done, target, toGo, pushed }) => (
+            <li key={reward.id} className="feed-item">
+              <span className="reward-picture" aria-hidden="true">
+                {pictureFor(reward.name)}
+              </span>
+              <div className="feed-item-text">
+                <span className="feed-item-title">{reward.name}</span>
+                <span className="feed-item-meta">
+                  ₹{reward.cost}
+                  {toGo > 0 ? ` · ${daysText(toGo, 'more good day')}` : ' · earned'}
+                  {pushed > 0 && toGo > 0 && ` · pushed back ${pushed}`}
                 </span>
-                <div className="feed-item-text">
-                  <span className="feed-item-title">{reward.name}</span>
-                  <span className="feed-item-meta">
-                    ₹{reward.cost}
-                    {toGo > 0 ? ` · ${toGo} more good day${toGo === 1 ? '' : 's'}` : ' · earned'}
-                    {pushed > 0 && toGo > 0 && ` · pushed back ${pushed}`}
-                  </span>
-                  <button type="button" className="reward-remove" onClick={() => handleDelete(reward)} disabled={busy}>
-                    Remove
-                  </button>
-                </div>
-                <button
-                  type="button"
-                  className={`btn btn-small btn-pill ${toGo === 0 ? 'btn-primary' : 'btn-secondary'}`}
-                  onClick={() => handleClaim(reward)}
-                  disabled={busy || toGo > 0}
-                  aria-label={`Pick ${reward.name}`}
-                >
-                  Pick
+                {toGo > 0 && <RewardProgress reward={reward} done={done} target={target} />}
+                <button type="button" className="reward-remove" onClick={() => handleDelete(reward)} disabled={busy}>
+                  Remove
                 </button>
-              </li>
-            )
-          })}
+              </div>
+              <button
+                type="button"
+                className={`btn btn-small btn-pill ${toGo === 0 ? 'btn-primary' : 'btn-secondary'}`}
+                onClick={() => handleClaim(reward)}
+                disabled={busy || toGo > 0}
+                aria-label={`Pick ${reward.name}`}
+              >
+                Pick
+              </button>
+            </li>
+          ))}
         </ul>
       )}
+      </div>
 
+      <div className="column">
       <form className="card" onSubmit={handleAdd} noValidate>
         <h2>What would you love to earn?</h2>
         <p className="muted">Shopping, a trip, eating out, coffee, hot chocolate…</p>
@@ -190,10 +195,11 @@ function RewardsView({ uid, goals, today }) {
           error={errors.cost}
         />
         <p className="muted">The day is picked at random from the cost: {BANDS.map(bandText).join('; ')}.</p>
-        <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
+        <button type="submit" className={`btn ${anyEarned ? 'btn-dark' : 'btn-primary'} btn-block`} disabled={busy}>
           {busy ? 'Saving…' : 'Add reward'}
         </button>
       </form>
+      </div>
     </div>
   )
 }

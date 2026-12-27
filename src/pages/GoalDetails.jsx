@@ -36,7 +36,7 @@ function GoalDetails() {
       await setGoalStatus(user.uid, goal.id, nextStatus)
       // Update our copy so the page reflects the change without reloading.
       setGoal({ ...goal, status: nextStatus, updatedAt: new Date() })
-      setMessage(nextStatus === 'completed' ? 'Goal marked as completed.' : 'Goal is active again.')
+      setMessage(nextStatus === 'completed' ? 'Goal finished. Well done!' : 'Goal is active again.')
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
     } finally {
@@ -126,8 +126,8 @@ function GoalDetails() {
             <Link to={`/goals/${goal.id}/edit`} className="btn btn-secondary">
               Edit
             </Link>
-            <button type="button" className="btn btn-primary" onClick={handleToggleStatus} disabled={busy}>
-              {goal.status === 'active' ? 'Mark as completed' : 'Mark as active'}
+            <button type="button" className="btn btn-secondary" onClick={handleToggleStatus} disabled={busy}>
+              {goal.status === 'active' ? 'Finish this goal' : 'Start it again'}
             </button>
           </div>
         </div>

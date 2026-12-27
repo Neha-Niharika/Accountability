@@ -18,9 +18,12 @@ function AppLayout() {
           You’re offline. Changes can’t be saved until your connection is back.
         </p>
       )}
-      <CheckinReminder />
       <TutorialGate />
-      <TimerChip />
+      {/* On a desktop these two float in the empty middle of the header. */}
+      <div className="top-notes">
+        <CheckinReminder />
+        <TimerChip />
+      </div>
       {/* A new key on each page change replays the CSS fade-in transition. */}
       <main className="container page-transition" key={location.pathname}>
         {/* React Router renders the matching child route here. */}

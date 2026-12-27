@@ -97,7 +97,7 @@ function GoalProgress({ goal }) {
       ) : (
         <p className="muted">
           {goal.status === 'completed'
-            ? 'This goal is completed. Mark it as active to log more progress.'
+            ? 'This goal is finished. Start it again to log more progress.'
             : `This goal starts on ${formatDateKey(goal.startDate)}.`}
         </p>
       )}

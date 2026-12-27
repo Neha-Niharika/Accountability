@@ -7,7 +7,8 @@ import { validateJoinCode } from '../utils/validation'
 import FormField from './FormField'
 
 // `initialCode` comes from an invite link like /groups?join=K7MP2Q.
-function JoinGroupForm({ initialCode = '' }) {
+// `main`: this is the form you came for, so its button is the red one.
+function JoinGroupForm({ initialCode = '', main }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [code, setCode] = useState(initialCode)
@@ -53,7 +54,7 @@ function JoinGroupForm({ initialCode = '' }) {
         maxLength={GROUP_CODE_LENGTH}
         className="code-input"
       />
-      <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+      <button type="submit" className={`btn ${main ? 'btn-primary' : 'btn-dark'} btn-block`} disabled={submitting}>
         {submitting ? 'Joining…' : 'Join group'}
       </button>
     </form>

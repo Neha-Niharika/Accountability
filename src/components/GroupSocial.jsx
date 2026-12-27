@@ -31,7 +31,9 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
   }
 
   return (
-    <section>
+    <>
+      {received.length + friends.length > 0 && (
+      <section className="group-friends">
       {received.map((cheer) => (
         <p key={cheer.id} className="status status-info">
           <strong>{members.find((member) => member.id === cheer.from)?.name ?? cheer.fromName} {cheer.kind === 'nudge' ? 'nudged you' : 'cheered you'}:</strong> “{CHEER_LINES[cheer.kind][cheer.line]}”
@@ -60,7 +62,10 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
           })}
         </>
       )}
+      </section>
+      )}
 
+      <section className="group-ranking">
       <h2 className="section-title">This week</h2>
       <ol className="card leaderboard">
         {ranking.map((member, index) => (
@@ -72,7 +77,8 @@ function GroupSocial({ groupId, goals, members, checkins, myUid, todayKey, weekS
           </li>
         ))}
       </ol>
-    </section>
+      </section>
+    </>
   )
 }
 

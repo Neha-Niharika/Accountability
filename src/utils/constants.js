@@ -22,9 +22,10 @@ export function frequencyLabel(goal) {
   return FREQUENCY_LABELS[goal.frequency]
 }
 
+// "Finished" is the end of a goal. "Completed" on Home is only today's part of it.
 export const STATUS_LABELS = {
   active: 'Active',
-  completed: 'Completed',
+  completed: 'Finished',
 }
 
 // One-tap suggestions in the rewards and punishments form. Anything else can be typed.

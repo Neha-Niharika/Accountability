@@ -7,7 +7,8 @@ import { MAX_GROUP_NAME_LENGTH, validateGroupDates, validateGroupName } from '..
 import FormField from './FormField'
 import GroupDatesFields from './GroupDatesFields'
 
-function CreateGroupForm() {
+// `main`: this is the form you came for, so its button is the red one.
+function CreateGroupForm({ main }) {
   const { user } = useAuth()
   const navigate = useNavigate()
   const [values, setValues] = useState(() => ({ name: '', startDate: toDateKey(new Date()), endDate: '' }))
@@ -56,7 +57,7 @@ function CreateGroupForm() {
         maxLength={MAX_GROUP_NAME_LENGTH}
       />
       <GroupDatesFields values={values} errors={errors} onChange={handleChange} idPrefix="group-" />
-      <button type="submit" className="btn btn-primary btn-block" disabled={submitting}>
+      <button type="submit" className={`btn ${main ? 'btn-primary' : 'btn-dark'} btn-block`} disabled={submitting}>
         {submitting ? 'Creating…' : 'Create group'}
       </button>
     </form>

@@ -1,6 +1,7 @@
 // Private period log with an estimate of the next one. It never counts towards
 // streaks, points or groups.
 import { useState } from 'react'
+import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import { useAuth } from '../hooks/useAuth'
 import { useLoad } from '../hooks/useLoad'
@@ -64,6 +65,8 @@ function Periods() {
         <h1>Period tracker</h1>
       </div>
 
+      <div className="columns period-columns">
+      <div className="column">
       <div className="card">
         {!estimate ? (
           <p>Add a period to get an estimate.</p>
@@ -83,12 +86,12 @@ function Periods() {
       </div>
 
       <div className="period-nav">
-        <button type="button" className="btn btn-small btn-secondary" onClick={() => setOffset(offset - 1)} aria-label="Previous month">
-          ‹
+        <button type="button" className="period-nav-button" onClick={() => setOffset(offset - 1)} aria-label="Previous month">
+          <ChevronLeftIcon />
         </button>
         <p className="period-nav-range">{monthFormatter.format(first)}</p>
-        <button type="button" className="btn btn-small btn-secondary" onClick={() => setOffset(offset + 1)} aria-label="Next month">
-          ›
+        <button type="button" className="period-nav-button" onClick={() => setOffset(offset + 1)} aria-label="Next month">
+          <ChevronRightIcon />
         </button>
       </div>
       <ol className="month-days">
@@ -108,6 +111,9 @@ function Periods() {
       </ol>
       <p className="muted">Filled: logged. Dashed: expected.</p>
 
+      </div>
+
+      <div className="column">
       <form className="card" onSubmit={handleAdd} noValidate>
         <h2>Add a period</h2>
         <p className="muted">Today or any time in the past 12 months.</p>
@@ -129,6 +135,9 @@ function Periods() {
         </button>
       </form>
 
+      </div>
+
+      <div className="column">
       <h2 className="section-title">History ({periods.length})</h2>
       {[...periods]
         .sort((a, b) => b.start.localeCompare(a.start))
@@ -143,6 +152,8 @@ function Periods() {
           </div>
         ))}
       <p className="muted">Only you can see this.</p>
+      </div>
+      </div>
     </div>
   )
 }

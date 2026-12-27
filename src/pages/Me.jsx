@@ -1,6 +1,7 @@
 // Your own corner: review, period tracker, profile and sign out.
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import Select from '../components/Select'
 import { useAuth } from '../hooks/useAuth'
 import { useProfile } from '../hooks/useProfile'
 import { signOut } from '../services/authService'
@@ -30,7 +31,7 @@ function Me() {
   )
 
   return (
-    <div className="narrow">
+    <div className="narrow me-page">
       <div className="page-header">
         <h1>{user.displayName || 'Me'}</h1>
       </div>
@@ -43,7 +44,7 @@ function Me() {
 
       <div className="card form-field">
         <label htmlFor="sex">Sex (only you see it; it shows the period tracker)</label>
-        <select id="sex" value={sex ?? ''} onChange={(event) => handle(() => choose(event.target.value))}>
+        <Select id="sex" value={sex ?? ''} onChange={(event) => handle(() => choose(event.target.value))}>
           <option value="" disabled>
             Not answered
           </option>
@@ -52,7 +53,7 @@ function Me() {
               {label}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <button type="button" className="btn btn-secondary btn-block" onClick={() => handle(signOut, 'Could not sign out. Please try again.')}>

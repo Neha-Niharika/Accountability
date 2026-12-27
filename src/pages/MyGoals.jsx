@@ -33,12 +33,14 @@ function MyGoals() {
 
   // Derived from state on each render; no need to store it separately.
   const visibleGoals = filter === 'all' ? goals : goals.filter((goal) => goal.status === filter)
+  // Then "Create your first goal" is the page's one red button.
+  const noGoals = !board && !loading && !error && goals.length === 0
 
   return (
     <>
       <div className="page-header">
         <h1>Goals</h1>
-        <Link to="/goals/new" className="btn btn-primary">
+        <Link to="/goals/new" className={`btn ${noGoals ? 'btn-dark' : 'btn-primary'}`}>
           + New goal
         </Link>
       </div>
@@ -55,7 +57,10 @@ function MyGoals() {
       </div>
 
       {big.error && <p className="status status-error">{big.error}</p>}
-      {!board && !big.loading && <PlanList bigGoals={big.bigGoals} />}
+      <div className={board ? 'column' : 'columns goals-columns'}>
+      {!board && <div className="column">{!big.loading && <PlanList bigGoals={big.bigGoals} />}</div>}
+
+      <div className="column">
       {!board && <h2 className="section-title">Daily and weekly goals</h2>}
 
       {board ? (
@@ -105,6 +110,8 @@ function MyGoals() {
           )}
         </>
       )}
+      </div>
+      </div>
     </>
   )
 }

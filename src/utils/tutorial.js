@@ -16,6 +16,11 @@ export const STEPS = [
     text: 'On Home, tap the circle beside a goal when you’ve done it. Forgot yesterday? Open the Week tab and tap that day.',
   },
   {
+    since: 3,
+    title: 'Check in each evening',
+    text: 'Open the app after 7 pm and it asks how your day went. Mark each goal as achieved, still to do or missed. For each miss pick a reason, then write one thing you’ll do differently tomorrow.',
+  },
+  {
     since: 1,
     title: 'Keep your streak',
     text: 'Tick “Part of my daily minimum” on up to three daily goals, and only those keep your streak. Every 7 good days earns a freeze for a day you miss.',

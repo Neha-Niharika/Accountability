@@ -1,4 +1,5 @@
 // Focus timer: flip-style clock, breaks, and today's finished sessions.
+import Select from '../components/Select'
 import { useAuth } from '../hooks/useAuth'
 import { useGoals } from '../hooks/useGoals'
 import { useLoad } from '../hooks/useLoad'
@@ -68,10 +69,10 @@ function Timer() {
         ))}
       </div>
 
-      {/* Two columns on a desktop, one on a phone. */}
-      <div className="split">
-      <div>
-      <section className="hero-dark">
+      {/* Three columns on a desktop, one on a phone. */}
+      <div className="columns timer-columns">
+      <div className="column">
+      <section className="card clock-card">
         <div className="clock" role="timer" aria-label={`${clock} left`}>
           {[...clock].map((digit, index) =>
             digit === ':' ? (
@@ -112,18 +113,18 @@ function Timer() {
 
       </div>
 
-      <div>
+      <div className="column">
       <div className="card timer-settings">
         <div className="form-field">
           <label htmlFor="timer-goal">Working on</label>
-          <select id="timer-goal" value={timer.goalId ?? ''} onChange={chooseGoal}>
+          <Select id="timer-goal" value={timer.goalId ?? ''} onChange={chooseGoal}>
             <option value="">Nothing in particular</option>
             {choices.map((goal) => (
               <option key={goal.id} value={goal.id}>
                 {goal.title}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
         <p className="muted">
           {MINUTES_TO_TICK} minutes on a goal in a day ticks it for you.
@@ -150,7 +151,9 @@ function Timer() {
           <span>Start the next one by itself</span>
         </label>
       </div>
+      </div>
 
+      <div className="column">
       <h2 className="section-title">Today</h2>
       {loading ? (
         <p className="muted">Loading your sessions…</p>

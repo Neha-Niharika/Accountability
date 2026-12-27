@@ -2,6 +2,7 @@
 // your notes and next week's top three. It works any day of the week.
 import { useState } from 'react'
 import LoadError from '../components/LoadError'
+import RewardProgress from '../components/RewardProgress'
 import { useAuth } from '../hooks/useAuth'
 import { useCounters } from '../hooks/useCounters'
 import { useGoals } from '../hooks/useGoals'
@@ -22,6 +23,7 @@ import BackLink from '../components/BackLink'
 
 const FIRST_KEY = '0000-01-01'
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
+const longWeekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long' })
 
 function Review() {
   const { user } = useAuth()
@@ -97,6 +99,7 @@ function Review() {
       .filter((item) => item.days.length > 0),
   ]
   const next = nearestReward(rewards, streak.goodDays, streak.missedDays)
+  const daysWithMisses = checkins.filter((checkin) => checkin.lessons?.length)
 
   async function handleSave(event) {
     event.preventDefault()
@@ -140,6 +143,8 @@ function Review() {
         <h1>Sunday review</h1>
       </div>
 
+      <div className="columns review-columns">
+      <div className="column">
       <h2 className="section-title">Done</h2>
       <div className="card">
         <p className="today-summary-count">{daysText(goodDays, 'good day')} this week</p>
@@ -168,30 +173,35 @@ function Review() {
             </p>
           ))}
       </div>
+      </div>
 
-      {checkins.some((checkin) => checkin.lessons?.length) && (
-        <>
+      {daysWithMisses.length > 0 && (
+        <div className="column">
           <h2 className="section-title">Why, and next time</h2>
           <div className="card">
-            {checkins.flatMap((checkin) =>
-              (checkin.lessons ?? []).map((lesson, index) => (
-                <p key={`${checkin.date}-${index}`}>
-                  <strong>{lesson.title}</strong>{' '}
-                  <span className="muted">
-                    {weekdayFormatter.format(parseDateKey(checkin.date))}: {lesson.reason}. Next time: {lesson.next}
-                  </span>
-                </p>
-              )),
-            )}
+            {daysWithMisses.map(({ date, lessons }) => (
+              <div key={date} className="lesson-day">
+                <strong>{longWeekdayFormatter.format(parseDateKey(date))}</strong>
+                {lessons.map((lesson, index) => (
+                  <p key={index}>
+                    {lesson.title}: <span className="muted">{lesson.reason}</span>
+                  </p>
+                ))}
+                {/* Older check-ins have one for each miss, newer ones the same for all. */}
+                <p className="muted">Next time: {[...new Set(lessons.map((lesson) => lesson.next))].join('; ')}</p>
+              </div>
+            ))}
           </div>
-        </>
+        </div>
       )}
 
+      <div className="column">
       <h2 className="section-title">Rewards</h2>
       <div className="card">
         <p className="today-summary-count">
           {!next ? 'No reward set yet' : next.toGo === 0 ? `${next.reward.name} is yours` : `${next.reward.name} in ${daysText(next.toGo, 'good day')}`}
         </p>
+        {next?.toGo > 0 && <RewardProgress {...next} />}
         {next?.toGo > 0 && next.pushed > 0 && (
           <p className="muted">
             Missed days have pushed {next.reward.name} back {next.pushed} days.
@@ -227,6 +237,8 @@ function Review() {
           Share done and slipped
         </button>
       </form>
+      </div>
+      </div>
     </div>
   )
 }

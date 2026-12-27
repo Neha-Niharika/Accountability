@@ -75,11 +75,13 @@ function NewPlan() {
     ))
 
   return (
-    <div className="narrow">
+    <div className="narrow new-plan">
       <BackLink to="/goals" label="My goals" />
       <div className="page-header">
         <h1>New goal with a plan</h1>
       </div>
+      <div className="columns">
+      <div className="column">
       <form className="card" onSubmit={suggest}>
         <div className="form-field">
           <label htmlFor="plan-title">Your goal</label>
@@ -89,7 +91,9 @@ function NewPlan() {
           Suggest my steps
         </button>
       </form>
+      </div>
 
+      <div className="column">
       {draft && (
         <div className="card">
           <div className="form-field">
@@ -106,6 +110,8 @@ function NewPlan() {
           </button>
         </div>
       )}
+      </div>
+      </div>
     </div>
   )
 }

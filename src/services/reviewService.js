@@ -2,7 +2,7 @@
 //
 // Data model:
 //   users/{uid}/dailyCheckins/{date}       { date, note, done, missed, lessons, updatedAt }
-//     lessons: [{ title, reason, next }] for what was missed
+//     lessons: [{ title, reason, next }] for what was missed; `next` is the same for the whole day
 //   users/{uid}/weeklyReviews/{monday}     { weekStart, priorities, goodDays, missedDays,
 //                                            focusMinutes, updatedAt }
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, where } from 'firebase/firestore'

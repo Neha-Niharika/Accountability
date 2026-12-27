@@ -150,6 +150,7 @@ function MonthView({ uid, goals, today }) {
               </div>
             </section>
 
+            <div className="column">
             <h2 className="section-title">Goals this month</h2>
             {entries.length === 0 ? (
               <p className="muted">No active goals in this month.</p>
@@ -189,6 +190,7 @@ function MonthView({ uid, goals, today }) {
               </ul>
             )}
             <CounterMonth uid={uid} days={dateKeysBetween(fromKey, toKey).filter((key) => key <= todayKey)} todayKey={todayKey} />
+            </div>
           </div>
         </>
       )}

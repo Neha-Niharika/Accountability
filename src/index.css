@@ -1,7 +1,10 @@
 /* ==========================================================================
    Design tokens: change these to restyle the whole app.
    Palette: Charcoal, Gray-Green (sage), Vibrant Red, Off-White, White.
-   Red is used ONLY for actions and critical alerts.
+   Red is only for a page's one main button, for deleting and for warnings.
+   Good news is green.
+   Text: 12px labels, 14 details, 16 reading, 18 and 20 titles, 30 page title.
+   Bold is only for titles, numbers and buttons.
    ========================================================================== */
 :root {
   --charcoal: #171e19;
@@ -67,12 +70,12 @@ h2,
 h3 {
   margin: 0 0 var(--space-2);
   line-height: 1.15;
-  font-weight: 900;
+  font-weight: 800;
   color: var(--charcoal);
 }
 
 h1 {
-  font-size: 32px;
+  font-size: 30px;
 }
 
 h2 {
@@ -80,7 +83,7 @@ h2 {
 }
 
 h3 {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 p {
@@ -89,7 +92,16 @@ p {
 
 a {
   color: var(--charcoal);
+  font-weight: 600;
+}
+
+strong {
   font-weight: 700;
+}
+
+/* A card that is one big link: only its <strong> title is bold. */
+a.card {
+  font-weight: 400;
 }
 
 button {
@@ -105,13 +117,9 @@ button {
   color: var(--sage-text);
 }
 
-/* Small uppercase label: 10px, bold, wide letter spacing. */
 .label {
   margin: 0;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--sage-text);
 }
 
@@ -131,7 +139,7 @@ button {
   width: 100%;
   max-width: 640px;
   margin: 0 auto;
-  padding: max(56px, calc(env(safe-area-inset-top) + 24px)) 20px
+  padding: max(20px, calc(env(safe-area-inset-top) + 12px)) 20px
     calc(var(--nav-height) + 72px + env(safe-area-inset-bottom));
 }
 
@@ -176,7 +184,6 @@ button {
   text-align: center;
   padding: var(--space-6);
   color: var(--sage-text);
-  font-weight: 700;
 }
 
 .back-link {
@@ -185,7 +192,7 @@ button {
   gap: 2px;
   min-height: 44px;
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -307,7 +314,7 @@ button {
 .bento-value {
   margin: 0;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 800;
   line-height: 1.2;
 }
 
@@ -337,7 +344,6 @@ button {
   gap: 10px;
   background: var(--sage-20);
   font-size: 14px;
-  font-weight: 600;
 }
 
 .info-box svg {
@@ -356,20 +362,18 @@ button {
 }
 
 .greeting-name {
-  margin: var(--space-1) 0;
+  margin: 0;
   font-size: 30px;
   overflow-wrap: anywhere;
 }
 
-/* Spec: the greeting label is 12px, slightly larger than other labels. */
 .greeting-header .label {
-  font-size: 12px;
+  font-size: 14px;
 }
 
 .greeting-header .muted {
   margin: 0;
   font-size: 14px;
-  font-weight: 600;
 }
 
 .avatar {
@@ -383,7 +387,7 @@ button {
   border: 2px solid var(--white);
   background: var(--sage);
   box-shadow: var(--shadow);
-  font-weight: 900;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -393,15 +397,15 @@ button {
   bottom: -4px;
   display: grid;
   place-items: center;
-  min-width: 18px;
-  height: 18px;
+  min-width: 22px;
+  height: 22px;
   padding: 0 4px;
   border-radius: var(--radius-pill);
   border: 2px solid var(--cream);
-  background: var(--red);
+  background: var(--charcoal);
   color: var(--white);
-  font-size: 9px;
-  font-weight: 900;
+  font-size: 12px;
+  font-weight: 700;
 }
 
 /* Horizontal snap-scrolling selector. Bleeds to the screen edges on mobile. */
@@ -431,7 +435,7 @@ button {
   height: 56px;
   padding: 0 var(--space-4);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   border-radius: var(--radius-small);
   border: 1px solid var(--sage-30);
   background: var(--white);
@@ -459,10 +463,10 @@ button {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  background: var(--red);
-  color: var(--white);
+  background: var(--white);
+  color: var(--charcoal);
   font-size: 16px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .selector-text {
@@ -474,7 +478,7 @@ button {
 
 .selector-name {
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -482,10 +486,7 @@ button {
 }
 
 .selector-status {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 12px;
   color: var(--sage);
 }
 
@@ -498,7 +499,7 @@ button {
 
 .today-summary-count {
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .today-summary .progress-bar {
@@ -508,10 +509,9 @@ button {
 .today-summary-message {
   margin: var(--space-2) 0 0;
   color: var(--sage-text);
-  font-weight: 600;
 }
 
-/* Dark card for the streak and the timer. */
+/* Dark card for the streak. */
 .hero-dark {
   margin-bottom: var(--space-4);
   padding: var(--space-5);
@@ -532,7 +532,7 @@ button {
 }
 
 .streak-card-small {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sage);
 }
 
@@ -540,8 +540,8 @@ button {
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  font-size: 32px;
-  font-weight: 900;
+  font-size: 30px;
+  font-weight: 800;
 }
 
 .flame {
@@ -595,7 +595,7 @@ button {
   inset: 0;
   display: grid;
   place-items: center;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .streak-card-closed .streak-ring {
@@ -629,6 +629,11 @@ button {
   border-top-color: #8fd1ae;
 }
 
+/* Only on phones, where the streak card opens. */
+.streak-card-toggle {
+  display: none;
+}
+
 /* One-line cards under the streak: next reward, focus time, review. */
 .nudge {
   display: block;
@@ -638,8 +643,32 @@ button {
   text-decoration: none;
 }
 
+a.nudge {
+  font-weight: 600;
+}
+
 .nudge .muted {
   display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* A reward's bar, with "5 of 16 good days" beside it. */
+.reward-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: var(--space-1);
+  font-weight: 400;
+}
+
+.reward-progress progress {
+  flex: 1;
+  min-width: 0;
+}
+
+.reward-progress .muted {
+  flex: none;
   font-size: 14px;
 }
 
@@ -656,7 +685,7 @@ button {
   width: 58px;
   height: 88px;
   border-radius: 12px;
-  background: linear-gradient(#2b362f 0 49.5%, #0c100e 49.5% 50.5%, #222c26 50.5%);
+  background: linear-gradient(#f6f4ee 0 49.5%, #d9d5c9 49.5% 50.5%, var(--cream) 50.5%);
   font-size: 52px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
@@ -672,7 +701,7 @@ button {
 .clock-colon {
   font-size: 40px;
   font-weight: 800;
-  color: #8fd1ae;
+  color: var(--heat-3);
 }
 
 .clock-dots {
@@ -686,11 +715,15 @@ button {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
+  background: var(--sage-60);
 }
 
 .clock-dots .clock-dot-on {
-  background: #8fd1ae;
+  background: var(--heat-3);
+}
+
+.clock-card {
+  margin-bottom: var(--space-4);
 }
 
 .timer-actions {
@@ -700,7 +733,9 @@ button {
 }
 
 .timer-actions .btn {
-  flex: 1;
+  flex: 1 1 auto;
+  padding: 10px 12px;
+  white-space: nowrap;
 }
 
 .timer-retry {
@@ -714,45 +749,125 @@ button {
 /* Evening check-in reminder, and its form. */
 .reminder {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
   max-width: 600px;
-  margin: var(--space-3) auto 0;
-  padding: var(--space-4);
+  margin: max(8px, env(safe-area-inset-top)) auto 0;
+  padding: 6px 6px 6px var(--space-4);
   border-radius: var(--radius-small);
   background: var(--white);
   box-shadow: var(--shadow);
+  width: calc(100% - 24px);
 }
 
-/* The timer pill is fixed at the top: start the reminder below it. */
+/* The timer pill is fixed at the top: start the reminder, or the page, below it. */
 body:has(.timer-chip) .reminder {
-  margin-top: 56px;
+  margin-top: calc(max(8px, env(safe-area-inset-top)) + 48px);
+}
+
+.top-notes:has(.timer-chip) + .container {
+  padding-top: calc(max(8px, env(safe-area-inset-top)) + 56px);
 }
 
 .reminder p {
-  flex: 1 1 100%;
+  flex: 1;
   margin: 0;
-  font-weight: 800;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* The reminder already leaves room at the top of the page. */
+.top-notes:has(.reminder) + .container {
+  padding-top: var(--space-4);
+}
+
+/* The cross on the reminder and the timer pill. */
+.close-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--sage-text);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .close-button:hover {
+    background: var(--sage-20);
+    color: var(--charcoal);
+  }
+}
+
+.checkin-goal {
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-item);
 }
 
 .checkin-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  margin: 0 0 var(--space-3);
-  padding: var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
   border: none;
-  font-weight: 800;
 }
 
-.checkin-row > span {
+/* A line of its own on a phone, with the three answers under it. */
+.checkin-title {
+  flex: 1 0 100%;
+  font-weight: 700;
+}
+
+.checkin-title .muted {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.checkin-row .btn {
   flex: 1;
+  min-height: 40px;
+  padding: 6px;
+  white-space: nowrap;
 }
 
-.btn-chosen {
-  background: var(--charcoal);
-  color: var(--white);
+.checkin-goal .checkin-why {
+  margin: 10px 0 0;
+}
+
+.checkin-end {
+  margin-top: var(--space-4);
+}
+
+.checkin-later {
+  font-size: 14px;
+}
+
+.checkin-end .status {
+  margin-bottom: var(--space-4);
+}
+
+/* One day in the Sunday review: what was missed, why, and the plan for the next. */
+.lesson-day + .lesson-day {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--sage-30);
+}
+
+.review-columns .card > p {
+  margin: 0 0 var(--space-2);
+}
+
+.card .lesson-day p {
+  margin: 2px 0 0;
 }
 
 .reward-list {
@@ -833,7 +948,6 @@ body:has(.timer-chip) .reminder {
   align-items: flex-start;
   gap: var(--space-3);
   margin-bottom: var(--space-4);
-  font-weight: 700;
 }
 
 .check-field input {
@@ -847,7 +961,6 @@ body:has(.timer-chip) .reminder {
 .check-field-help {
   display: block;
   font-size: 14px;
-  font-weight: 600;
 }
 
 /* A button that looks like a text link. */
@@ -859,7 +972,7 @@ body:has(.timer-chip) .reminder {
   background: none;
   color: var(--charcoal);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
@@ -925,9 +1038,25 @@ body:has(.timer-chip) .reminder {
   min-width: 0;
 }
 
+/* The big goal a step belongs to stands beside its details when there is room. */
+.feed-item-text:has(> .purpose-tag) {
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 2px var(--space-2);
+}
+
+.feed-item-text > .purpose-tag {
+  align-self: center;
+  margin: 0;
+}
+
+.feed-item-text:has(> .purpose-tag) > .feed-item-title {
+  flex: 1 0 100%;
+}
+
 .feed-item-title {
-  font-size: 18px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.25;
   color: var(--charcoal);
   text-decoration: none;
@@ -935,31 +1064,29 @@ body:has(.timer-chip) .reminder {
 }
 
 .feed-item-meta {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
   color: var(--sage-text);
 }
 
-/* A goal's streak on the Week tab. Red while a streak is running. */
+/* A goal's streak on the Week tab. Green while a streak is running. */
 .goal-streak {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-top: var(--space-1, 4px);
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--sage-text);
 }
 
 .goal-streak-active {
-  color: var(--red);
+  color: var(--heat-3);
 }
 
 .goal-streak svg {
   flex: none;
 }
 
-/* Round check button. Turns red on hover, because it is an action. */
 .check-button {
   flex-shrink: 0;
   display: grid;
@@ -1018,7 +1145,7 @@ body:has(.timer-chip) .reminder {
 .goal-description {
   position: relative;
   margin-bottom: var(--space-4);
-  font-size: 15px;
+  font-size: 16px;
 }
 
 /* Status badge */
@@ -1026,10 +1153,8 @@ body:has(.timer-chip) .reminder {
   flex-shrink: 0;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .badge-active {
@@ -1061,7 +1186,7 @@ body:has(.timer-chip) .reminder {
   background: var(--white);
   color: var(--charcoal);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -1085,17 +1210,14 @@ body:has(.timer-chip) .reminder {
 
 .details-list dt {
   align-self: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
   color: var(--sage-text);
 }
 
 .details-list dd {
   margin: 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .progress-card {
@@ -1135,7 +1257,11 @@ body:has(.timer-chip) .reminder {
   gap: var(--space-2);
   min-height: 52px;
   border-bottom: 1px solid var(--sage-30);
-  font-weight: 700;
+  padding: 6px 0;
+}
+
+.history-list li > .muted {
+  flex: none;
 }
 
 .history-list li:last-child {
@@ -1143,7 +1269,8 @@ body:has(.timer-chip) .reminder {
 }
 
 /* ==========================================================================
-   Buttons: primary actions in red, secondary in white with sage borders.
+   Buttons: red for the page's one main action, dark for another strong one,
+   white for the rest.
    ========================================================================== */
 .btn {
   display: inline-flex;
@@ -1155,8 +1282,8 @@ body:has(.timer-chip) .reminder {
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
   font-family: inherit;
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1.2;
   text-decoration: none;
   cursor: pointer;
@@ -1169,10 +1296,16 @@ body:has(.timer-chip) .reminder {
   box-shadow: var(--shadow-red);
 }
 
+.btn-dark {
+  background: var(--charcoal);
+  color: var(--white);
+}
+
 .btn-secondary {
   background: var(--white);
   border-color: var(--sage-60);
   color: var(--charcoal);
+  font-weight: 600;
 }
 
 .btn-danger {
@@ -1184,7 +1317,7 @@ body:has(.timer-chip) .reminder {
 .btn-small {
   min-height: 36px;
   padding: 6px 14px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .btn-block {
@@ -1197,7 +1330,8 @@ body:has(.timer-chip) .reminder {
 }
 
 /* A faded red button still looks pressable, so it turns grey. */
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-dark:disabled {
   background: var(--sage-30);
   color: var(--charcoal);
   box-shadow: none;
@@ -1209,6 +1343,10 @@ body:has(.timer-chip) .reminder {
     background: var(--red-hover);
   }
 
+  .btn-dark:hover:not(:disabled) {
+    background: #2f3a33;
+  }
+
   .btn-secondary:hover:not(:disabled) {
     border-color: var(--charcoal);
   }
@@ -1218,13 +1356,12 @@ body:has(.timer-chip) .reminder {
   }
 
   .check-button:hover:not(:disabled) {
-    border-color: var(--red);
-    background: var(--red);
+    border-color: var(--charcoal);
   }
 
   .feed-item-title:hover,
   .back-link:hover {
-    color: var(--red);
+    text-decoration: underline;
   }
 
   .filter-tab:hover,
@@ -1247,15 +1384,13 @@ body:has(.timer-chip) .reminder {
 .form-field label {
   display: block;
   margin-bottom: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--sage-text);
 }
 
 .form-field input,
-.form-field select,
+.form-field .select-button,
 .form-field textarea {
   width: 100%;
   min-height: 48px;
@@ -1267,7 +1402,6 @@ body:has(.timer-chip) .reminder {
   /* 16px stops iPhones from zooming in when an input is focused. */
   font-family: inherit;
   font-size: 16px;
-  font-weight: 600;
 }
 
 .form-field textarea {
@@ -1275,11 +1409,90 @@ body:has(.timer-chip) .reminder {
 }
 
 .form-field input:focus,
-.form-field select:focus,
+.form-field .select-button:focus,
+.form-field .select-button[aria-expanded='true'],
 .form-field textarea:focus {
   outline: none;
   border-color: var(--charcoal);
   box-shadow: 0 0 0 3px var(--sage-30);
+}
+
+/* The dropdown (components/Select.jsx): a button and the list it opens. */
+.form-field .select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-button svg {
+  flex: none;
+  transition: transform 0.15s ease;
+}
+
+.select-button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.select-list {
+  position: fixed;
+  z-index: 40;
+  margin: 0;
+  padding: 6px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  border: 1px solid var(--sage-30);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  box-shadow: 0 18px 40px -12px rgba(23, 30, 25, 0.28);
+  scrollbar-width: thin;
+  animation: select-open 0.12s ease-out;
+}
+
+@keyframes select-open {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .select-list {
+    animation: none;
+  }
+}
+
+.select-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 10px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.select-list .select-active {
+  background: var(--sage-20);
+}
+
+.select-list [aria-selected='true'] {
+  font-weight: 700;
+}
+
+.select-list svg {
+  flex: none;
 }
 
 .form-field [aria-invalid='true'] {
@@ -1288,8 +1501,8 @@ body:has(.timer-chip) .reminder {
 
 .field-error {
   margin: 6px 0 0;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--red);
 }
 
@@ -1306,13 +1519,13 @@ body:has(.timer-chip) .reminder {
 }
 
 .form-actions .btn {
-  flex: 1;
+  flex: 1 1 auto;
+  white-space: nowrap;
 }
 
 .char-count {
   margin: calc(-1 * var(--space-3)) 0 var(--space-4);
   font-size: 12px;
-  font-weight: 600;
   text-align: right;
 }
 
@@ -1324,7 +1537,7 @@ body:has(.timer-chip) .reminder {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-small);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .status-success {
@@ -1359,7 +1572,7 @@ body:has(.timer-chip) .reminder {
   background: var(--red);
   color: var(--white);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   text-align: center;
 }
 
@@ -1396,12 +1609,10 @@ body:has(.timer-chip) .reminder {
   margin: var(--space-5) 0 0;
   text-align: center;
   color: var(--sage-text);
-  font-weight: 600;
 }
 
 .auth-switch a {
-  color: var(--red);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 /* ==========================================================================
@@ -1436,8 +1647,8 @@ body:has(.timer-chip) .reminder {
   max-width: 64px;
   height: 52px;
   font-family: inherit;
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1.2;
   text-decoration: none;
 }
@@ -1522,7 +1733,7 @@ body:has(.timer-chip) .reminder {
 /* Very small phones */
 @media (max-width: 360px) {
   h1 {
-    font-size: 28px;
+    font-size: 26px;
   }
 
   .greeting-name {
@@ -1559,8 +1770,7 @@ body:has(.timer-chip) .reminder {
    Responsive layouts
    Phones (default): one column, floating bottom nav.
    ≥768px tablets: goal cards in two columns.
-   ≥1024px desktops: two-column dashboard and goal details, wider page.
-   ≥1440px large screens: a little more room.
+   ≥1024px desktops: see "Desktop" at the end of this file.
    ========================================================================== */
 @media (min-width: 768px) {
   .goal-list {
@@ -1574,90 +1784,8 @@ body:has(.timer-chip) .reminder {
   }
 }
 
-@media (min-width: 1024px) {
-  .container {
-    max-width: 1120px;
-    padding-left: 40px;
-    padding-right: 40px;
-  }
-
-  h1 {
-    font-size: 36px;
-  }
-
-  .greeting-name {
-    font-size: 36px;
-  }
-
-  /* Dashboard: progress card on the left (stays in view while scrolling),
-     category selector and goal lists on the right. */
-  .dashboard-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas:
-      'hero selector'
-      'hero feed';
-    grid-template-rows: auto 1fr;
-    column-gap: var(--space-6);
-    align-items: start;
-  }
-
-  .dashboard-grid > .selector {
-    grid-area: selector;
-    margin-bottom: 0;
-  }
-
-  .dashboard-grid > .hero-card {
-    grid-area: hero;
-    position: sticky;
-    top: var(--space-6);
-  }
-
-  .dashboard-grid .bento-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-
-  .dashboard-feed {
-    grid-area: feed;
-  }
-
-  .dashboard-feed .feed-section:first-child .section-title {
-    margin-top: var(--space-5);
-  }
-
-  /* Goal details: info on the left, progress on the right. */
-  .details-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .details-grid .progress-card {
-    margin-top: 0;
-    position: sticky;
-    top: var(--space-6);
-  }
-
-  /* Forms read best at a comfortable width, not stretched across the screen. */
-  .goal-form {
-    max-width: 760px;
-  }
-}
-
-@media (min-width: 1440px) {
-  .container {
-    max-width: 1240px;
-  }
-}
-
-/* Short landscape phones: keep the sticky cards from covering the screen. */
+/* Short landscape phones. */
 @media (max-height: 500px) and (orientation: landscape) {
-  .dashboard-grid > .hero-card,
-  .details-grid .progress-card {
-    position: static;
-  }
-
   .container {
     padding-top: var(--space-5);
   }
@@ -1684,7 +1812,7 @@ body:has(.timer-chip) .reminder {
   background: transparent;
   color: var(--sage-text);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
   transition: background 0.25s ease-in-out, color 0.25s ease-in-out;
 }
@@ -1710,7 +1838,7 @@ body:has(.timer-chip) .reminder {
 .period-nav-range {
   margin: 0;
   font-size: 18px;
-  font-weight: 900;
+  font-weight: 700;
 }
 
 .period-nav-button {
@@ -1753,7 +1881,7 @@ body:has(.timer-chip) .reminder {
   width: 100%;
   border-radius: 12px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .day-cell-done {
@@ -1773,7 +1901,8 @@ body:has(.timer-chip) .reminder {
 
 .day-cell-off {
   background: var(--sage-20);
-  color: var(--sage);
+  color: var(--sage-text);
+  font-weight: 400;
 }
 
 .progress-bar-small {
@@ -1797,9 +1926,7 @@ body:has(.timer-chip) .reminder {
 
 .heatmap-weekday {
   text-align: center;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 12px;
   color: var(--sage-text);
 }
 
@@ -1809,14 +1936,14 @@ body:has(.timer-chip) .reminder {
   aspect-ratio: 1;
   border-radius: 10px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 /* Shades go from sage to charcoal; red is kept for actions. */
 .heatmap-level-empty {
   background: transparent;
   border: 1px solid var(--sage-30);
-  color: var(--sage);
+  color: var(--sage-text);
 }
 
 .heatmap-level-0 {
@@ -1864,8 +1991,7 @@ body:has(.timer-chip) .reminder {
   justify-content: flex-end;
   gap: 6px;
   margin-top: var(--space-4);
-  font-size: 11px;
-  font-weight: 700;
+  font-size: 12px;
   color: var(--sage-text);
 }
 
@@ -1874,32 +2000,12 @@ body:has(.timer-chip) .reminder {
   border-radius: 4px;
 }
 
-@media (min-width: 1024px) {
-  .dashboard-grid > .period-nav {
-    grid-area: selector;
-    margin-bottom: 0;
-  }
-
-  .dashboard-grid > .page-loading,
-  .dashboard-grid > .load-error {
-    grid-column: 1 / -1;
-  }
-
-  .heatmap-card + .section-title {
-    margin-top: var(--space-6);
-  }
-}
-
 @media (max-width: 360px) {
   .week-row,
   .heatmap {
     gap: 4px;
   }
 
-  .day-cell,
-  .heatmap-day {
-    font-size: 11px;
-  }
 }
 
 /* ==========================================================================
@@ -1935,8 +2041,8 @@ body:has(.timer-chip) .reminder {
 
 /* Code input and the code display use wide letter spacing for readability. */
 .form-field input.code-input {
-  font-size: 22px;
-  font-weight: 900;
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: 0.3em;
   text-transform: uppercase;
 }
@@ -1952,7 +2058,7 @@ body:has(.timer-chip) .reminder {
 .code-chip {
   margin: var(--space-1) 0 var(--space-3);
   font-size: 30px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: 0.3em;
   overflow-wrap: anywhere;
 }
@@ -1966,8 +2072,8 @@ body:has(.timer-chip) .reminder {
 .share-status {
   margin: var(--space-2) 0 0;
   min-height: 1.5em;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .member-row {
@@ -1980,7 +2086,6 @@ body:has(.timer-chip) .reminder {
 
 .member-row .muted {
   font-size: 14px;
-  font-weight: 700;
 }
 
 .avatar-stack {
@@ -2004,8 +2109,8 @@ body:has(.timer-chip) .reminder {
   border: 2px solid var(--white);
   background: var(--sage);
   color: var(--charcoal);
-  font-size: 13px;
-  font-weight: 900;
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .member-avatar-more {
@@ -2028,13 +2133,13 @@ body:has(.timer-chip) .reminder {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-weight: 900;
+  font-weight: 700;
   cursor: pointer;
 }
 
 .manage-group summary .muted {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .manage-group .share-code {
@@ -2080,7 +2185,7 @@ body:has(.timer-chip) .reminder {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .stakes-icon-streak {
@@ -2092,7 +2197,7 @@ body:has(.timer-chip) .reminder {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 15px;
+  font-size: 16px;
 }
 
 .stakes-icon {
@@ -2133,12 +2238,12 @@ body:has(.timer-chip) .reminder {
   flex-direction: column;
   gap: 2px;
   min-width: 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .stakes-event-title {
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -2154,7 +2259,7 @@ body:has(.timer-chip) .reminder {
 }
 
 .stakes-edit summary {
-  font-weight: 800;
+  font-weight: 700;
   cursor: pointer;
 }
 
@@ -2182,8 +2287,8 @@ body:has(.timer-chip) .reminder {
   border-radius: var(--radius-pill);
   background: var(--white);
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--charcoal);
   cursor: pointer;
 }
@@ -2197,7 +2302,7 @@ body:has(.timer-chip) .reminder {
 /* Group month: members × days heatmap. Scrolls sideways; names stay pinned. */
 .member-heatmap-hint {
   margin: var(--space-1) 0 0;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .member-heatmap-wrap {
@@ -2213,8 +2318,8 @@ body:has(.timer-chip) .reminder {
 }
 
 .member-heatmap th {
-  font-size: 10px;
-  font-weight: 800;
+  font-size: 12px;
+  font-weight: 600;
   color: var(--sage-text);
   text-align: center;
   line-height: 1.2;
@@ -2226,7 +2331,7 @@ body:has(.timer-chip) .reminder {
 
 .member-heatmap-weekday {
   display: block;
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .member-heatmap th.member-heatmap-today {
@@ -2250,14 +2355,14 @@ body:has(.timer-chip) .reminder {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--charcoal);
 }
 
 /* Charcoal, not red: red is kept for actions. */
 .member-heatmap-percent {
   font-size: 12px;
-  font-weight: 900;
+  font-weight: 700;
   color: var(--charcoal);
 }
 
@@ -2270,7 +2375,7 @@ body:has(.timer-chip) .reminder {
 
 .member-heatmap-note {
   margin-top: var(--space-3);
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* Group goal row: a dashboard feed item that expands to show everyone. */
@@ -2342,7 +2447,7 @@ body:has(.timer-chip) .reminder {
   align-items: center;
   gap: 6px;
   margin-left: auto;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .group-goal-panel .info-box {
@@ -2380,12 +2485,12 @@ body:has(.timer-chip) .reminder {
 }
 
 .member-status-name {
-  font-weight: 800;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
 .member-status-note {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--sage-text);
   overflow-wrap: anywhere;
 }
@@ -2400,7 +2505,7 @@ body:has(.timer-chip) .reminder {
   background: var(--sage-20);
   color: var(--sage-text);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .member-status-badge-done {
@@ -2421,9 +2526,8 @@ body:has(.timer-chip) .reminder {
 }
 
 .week-board th {
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
+  font-size: 12px;
+  font-weight: 400;
   color: var(--sage-text);
   text-align: center;
 }
@@ -2439,9 +2543,8 @@ body:has(.timer-chip) .reminder {
 }
 
 .week-board-date {
-  font-size: 13px;
-  font-weight: 900;
-  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 700;
   color: var(--charcoal);
 }
 
@@ -2464,7 +2567,7 @@ body:has(.timer-chip) .reminder {
   min-width: 28px;
   padding: 0;
   border: 1.5px dashed var(--sage);
-  font: inherit;
+  font-family: inherit;
   cursor: pointer;
 }
 
@@ -2485,7 +2588,7 @@ body:has(.timer-chip) .reminder {
 
 @media (hover: hover) {
   .day-cell-button:hover:not(:disabled) {
-    border-color: var(--red);
+    border-color: var(--charcoal);
   }
 }
 
@@ -2499,9 +2602,8 @@ body:has(.timer-chip) .reminder {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0;
+  font-size: 14px;
+  font-weight: 600;
   color: var(--charcoal);
   text-align: left;
 }
@@ -2509,27 +2611,6 @@ body:has(.timer-chip) .reminder {
 @media (min-width: 768px) {
   .group-forms {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 1024px) {
-  .groups-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .group-forms {
-    grid-template-columns: 1fr;
-    position: sticky;
-    top: var(--space-6);
-  }
-
-  /* No category selector here, so the feed starts level with the progress card. */
-  .group-dashboard .dashboard-feed .feed-section:first-child .section-title,
-  .group-dashboard .dashboard-feed > .section-title:first-child {
-    margin-top: 0;
   }
 }
 
@@ -2594,7 +2675,7 @@ body:has(.timer-chip) .reminder {
   padding: var(--space-4);
   text-align: left;
   font: inherit;
-  font-weight: 800;
+  font-weight: 600;
   cursor: pointer;
 }
 
@@ -2608,6 +2689,11 @@ body:has(.timer-chip) .reminder {
   padding: var(--space-4);
   background: #f4f0fb;
   border-color: #ddd2f0;
+  border-radius: var(--radius-item);
+}
+
+.daily-win p {
+  margin: var(--space-1) 0 0;
 }
 
 .daily-win .btn {
@@ -2615,17 +2701,9 @@ body:has(.timer-chip) .reminder {
 }
 
 .daily-win-clock {
-  font-size: 40px;
+  font-size: 30px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.checkin-why {
-  margin: 0 0 var(--space-4) var(--space-4);
-}
-
-.checkin-why select {
-  width: 100%;
 }
 
 .reward-list .feed-item {
@@ -2671,6 +2749,7 @@ body:has(.timer-chip) .reminder {
   display: flex;
   flex-direction: column;
   text-decoration: none;
+  font-weight: 400;
 }
 
 .getting-started .step-done strong {
@@ -2693,7 +2772,7 @@ body:has(.timer-chip) .reminder {
   background: var(--charcoal);
   color: var(--white);
   font-size: 14px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .tutorial-header {
@@ -2744,8 +2823,8 @@ body:has(.timer-chip) .reminder {
   border-radius: 50%;
   background: var(--white);
   color: var(--charcoal);
-  font-size: 24px;
-  font-weight: 800;
+  font-size: 20px;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
@@ -2759,88 +2838,6 @@ body:has(.timer-chip) .reminder {
 .counter-step:disabled {
   opacity: 0.35;
   cursor: not-allowed;
-}
-
-/* ==========================================================================
-   Desktop layout: a side bar for navigation, and two columns where a single
-   one would stretch across the screen. Phones and tablets are unchanged.
-   ========================================================================== */
-@media (min-width: 1024px) {
-  body:has(.bottom-nav) .container {
-    padding-left: 152px;
-    padding-bottom: var(--space-6);
-  }
-
-  .bottom-nav {
-    left: 24px;
-    top: 50%;
-    bottom: auto;
-    transform: translateY(-50%);
-    width: 96px;
-    height: auto;
-    grid-template-columns: 1fr;
-    row-gap: var(--space-3);
-    padding: var(--space-4) var(--space-2);
-    border-radius: 32px;
-  }
-
-  .nav-toast {
-    bottom: 24px;
-  }
-
-  /* Timer: clock and buttons on the left, settings and today on the right. */
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
-    gap: var(--space-6);
-    align-items: start;
-  }
-
-  .split > :last-child > :first-child {
-    margin-top: 0;
-  }
-
-  /* Today: streak and next steps on the left, the goals on the right. */
-  .today-layout:has(.today-view) {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-rows: auto 1fr auto;
-    column-gap: var(--space-6);
-    align-items: start;
-  }
-
-  .today-layout .today-view {
-    display: contents;
-  }
-
-  .today-side {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .today-extra {
-    grid-column: 1;
-    grid-row: 2 / span 2;
-  }
-
-  .today-main {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
-
-  .today-layout:has(.today-view) .counters {
-    grid-column: 2;
-  }
-
-  /* One thing to read or fill in at a time: keep it narrow and centred. */
-  .tutorial-header,
-  .tutorial,
-  .tutorial-actions,
-  .narrow {
-    max-width: 640px;
-    margin-left: auto;
-    margin-right: auto;
-  }
 }
 
 /* ==========================================================================
@@ -2915,6 +2912,10 @@ a.list-row {
   gap: var(--space-2);
 }
 
+.task-row .reward-remove {
+  align-self: center;
+}
+
 .task-done span {
   text-decoration: line-through;
 }
@@ -2924,13 +2925,13 @@ a.list-row {
   height: 36px;
   border: none;
   background: none;
-  color: var(--sage-30);
-  font-size: 22px;
+  color: #7d8f88;
+  font-size: 20px;
   cursor: pointer;
 }
 
 .task-star-on {
-  color: #e3a21a;
+  color: #c27a00;
 }
 
 .leaderboard progress {
@@ -2958,6 +2959,7 @@ a.list-row {
 .vision-card svg {
   width: 100%;
   height: 100%;
+  display: block;
 }
 
 .vision-card span {
@@ -2966,7 +2968,7 @@ a.list-row {
   padding: var(--space-3);
   background: rgba(0, 0, 0, 0.45);
   color: #fff;
-  font-weight: 800;
+  font-weight: 700;
   text-align: left;
 }
 
@@ -3037,24 +3039,29 @@ a.avatar {
   position: absolute;
   inset: 100% -12px auto;
   margin: 0;
-  font-size: 11px;
+  font-size: 12px;
   text-align: center;
 }
 
 /* Space between blocks that follow each other, so none of them touch. */
 .narrow > .card + .card,
-.narrow > .card + .period-nav,
-.narrow > .add-row + .card,
-.rewards-view > .card,
+.narrow .column > .card + .card,
+.narrow .column > .card + .period-nav,
+.narrow .add-row + .card,
+.rewards-view .card,
 .rewards-view .feed-list.reward-list {
   margin-top: var(--space-4);
+}
+
+.narrow .checkin-goals > .card + .card {
+  margin-top: 10px;
 }
 
 .rewards-view .feed-list.reward-list {
   margin-bottom: var(--space-5);
 }
 
-.narrow > .card + .period-nav {
+.narrow .column > .card + .period-nav {
   margin-top: var(--space-5);
 }
 
@@ -3096,7 +3103,7 @@ a.avatar {
 .period-hero-note {
   margin: var(--space-2) 0 0;
   color: var(--charcoal);
-  font-size: 13px;
+  font-size: 14px;
   opacity: 0.75;
 }
 
@@ -3107,17 +3114,28 @@ a.avatar {
   z-index: 30;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 40px;
-  padding: 0 var(--space-4);
+  height: 40px;
   transform: translateX(-50%);
+  border: 1px solid var(--sage-30);
   border-radius: 999px;
-  background: var(--charcoal);
-  box-shadow: var(--shadow);
-  color: var(--white);
+  background: var(--white);
+  box-shadow: 0 10px 24px -10px rgba(23, 30, 25, 0.3);
   font-size: 14px;
-  text-decoration: none;
   white-space: nowrap;
+}
+
+.timer-chip a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding-left: var(--space-4);
+  text-decoration: none;
+  font-weight: 400;
+}
+
+.timer-chip strong {
+  font-variant-numeric: tabular-nums;
 }
 
 .skeleton {
@@ -3161,8 +3179,9 @@ a.avatar {
 
 .vision-card small {
   display: block;
-  font-weight: 600;
+  font-weight: 400;
   opacity: 0.85;
+  font-size: 14px;
 }
 
 .board-actions {
@@ -3171,6 +3190,11 @@ a.avatar {
   justify-content: space-between;
   gap: var(--space-2);
   margin-top: var(--space-2);
+}
+
+.board-actions .btn {
+  padding: 6px 10px;
+  white-space: nowrap;
 }
 
 .board-form {
@@ -3211,6 +3235,10 @@ a.avatar {
   min-width: 0;
 }
 
+.plan-row-text .muted {
+  font-size: 14px;
+}
+
 .plan-hero {
   height: 180px;
   margin-bottom: var(--space-4);
@@ -3231,7 +3259,7 @@ label.card.check-field {
   background: var(--sage-30);
   color: var(--charcoal);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -3313,6 +3341,29 @@ label.card.check-field {
   white-space: nowrap;
 }
 
+@media (max-width: 559px) {
+  .hero-heading h1 {
+    font-size: 20px;
+  }
+
+  .mile-row {
+    gap: var(--space-2);
+  }
+
+  .mile-row strong {
+    width: 44px;
+  }
+
+  .mile-row input {
+    padding: 0 10px;
+  }
+
+  .mile-row .btn {
+    min-width: 76px;
+    padding: 6px 10px;
+  }
+}
+
 /* The group's weekly deal: the verdict and one bar per member. */
 .stakes-panel h3 {
   margin: var(--space-2) 0 0;
@@ -3322,8 +3373,8 @@ label.card.check-field {
 .stakes-panel > .deal-verdict {
   padding: var(--space-3);
   border-radius: var(--radius-small);
-  font-size: 15px;
-  font-weight: 800;
+  font-size: 16px;
+  font-weight: 700;
   overflow-wrap: anywhere;
 }
 
@@ -3345,7 +3396,6 @@ label.card.check-field {
   display: flex;
   justify-content: space-between;
   gap: var(--space-3);
-  font-weight: 800;
 }
 
 .deal-bar {
@@ -3372,4 +3422,1748 @@ label.card.check-field {
   width: 2px;
   height: 18px;
   background: var(--charcoal);
+}
+
+.step-row {
+  align-items: center;
+}
+
+/* The browser's own checkbox, progress bar and fold-out arrow, in the app's look. */
+input[type='checkbox'] {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  appearance: none;
+  border: 2px solid var(--sage);
+  border-radius: 7px;
+  background: var(--white) center / 14px no-repeat;
+  cursor: pointer;
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--charcoal);
+  background-color: var(--charcoal);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12.5l5 5L20 6.5'/%3E%3C/svg%3E");
+}
+
+input[type='checkbox']:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+progress {
+  height: 8px;
+  overflow: hidden;
+  appearance: none;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--sage-30);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--sage-30);
+}
+
+progress::-webkit-progress-value {
+  border-radius: var(--radius-pill);
+  background: var(--heat-3);
+}
+
+progress::-moz-progress-bar {
+  border-radius: var(--radius-pill);
+  background: var(--heat-3);
+}
+
+details > summary {
+  position: relative;
+  display: block;
+  padding-right: 32px;
+  list-style: none;
+}
+
+details > summary::-webkit-details-marker {
+  display: none;
+}
+
+details > summary::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--charcoal);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
+details[open] > summary::after {
+  top: 9px;
+  transform: rotate(-135deg);
+}
+
+/* Phones and tablets */
+@media (max-width: 1023px) {
+  /* Columns are stacked, so they need space between them. */
+  .narrow .column + .column > .card:first-child {
+    margin-top: var(--space-4);
+  }
+
+  .today-extra {
+    margin-top: var(--space-5);
+  }
+
+  /* What comes before your goals is kept low, so they are on the first screen. */
+  .greeting-header,
+  .segmented {
+    margin-bottom: var(--space-4);
+  }
+
+  .today-main .feed-section:first-child > .section-title {
+    margin-top: var(--space-4);
+  }
+
+  .icon-box {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* The cross does the same. */
+  .reminder-later {
+    display: none;
+  }
+
+  /* The streak in one slim line. A tap opens the rest of it. */
+  .streak-card {
+    position: relative;
+    padding: var(--space-3) 44px var(--space-3) var(--space-4);
+  }
+
+  .streak-card:not(.streak-card-open) .streak-card-more,
+  .streak-ring-label {
+    display: none;
+  }
+
+  .streak-card-count {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+
+  .streak-card .flame svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .streak-card-top .streak-ring {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .streak-ring svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .streak-ring span {
+    font-size: 12px;
+  }
+
+  .streak-week {
+    margin: 10px 0 0;
+  }
+
+  .streak-card:not(.streak-card-open) .streak-week li {
+    height: 4px;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .streak-card-toggle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 0 14px;
+    border: none;
+    border-radius: inherit;
+    background: none;
+    color: var(--sage);
+    cursor: pointer;
+  }
+
+  .streak-card-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+}
+
+/* Only shown on a desktop, where the days are the columns of a table. */
+.week-head {
+  display: none;
+}
+
+/* ==========================================================================
+   Desktop: the app fills the window and the page itself never scrolls. A page's
+   sections stand side by side in columns; a column with more than fits scrolls
+   on its own. Phones and tablets are unchanged.
+   ========================================================================== */
+@media (min-width: 1024px) {
+  :root {
+    --radius-card: 28px;
+    --radius-item: 20px;
+    /* Short, so the edge of a column doesn't cut it off. */
+    --shadow: 0 8px 18px -10px rgba(23, 30, 25, 0.18);
+  }
+
+  .container {
+    /* How much of the header the evening question and the timer take. */
+    --notes: 0px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    max-width: 1800px;
+    padding: var(--space-5) var(--space-6) var(--space-5) 152px;
+  }
+
+  .top-notes:has(.timer-chip) + .container {
+    --notes: 200px;
+    padding-top: var(--space-5);
+  }
+
+  .top-notes:has(.reminder) + .container {
+    --notes: 460px;
+    padding-top: var(--space-5);
+  }
+
+  .card,
+  .hero-card {
+    padding: 20px;
+  }
+
+  /* ---- Menu ---- */
+  .bottom-nav {
+    left: 24px;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 96px;
+    height: auto;
+    grid-template-columns: 1fr;
+    row-gap: var(--space-3);
+    padding: var(--space-4) var(--space-2);
+    border-radius: 32px;
+  }
+
+  .nav-toast {
+    bottom: 24px;
+  }
+
+  /* ---- Top of the page: title, tabs, and "Back" in the margin ---- */
+  h1,
+  .greeting-name {
+    font-size: 30px;
+  }
+
+  .page-header {
+    min-height: 52px;
+    margin-bottom: var(--space-4);
+  }
+
+  .greeting-header {
+    margin-bottom: var(--space-4);
+  }
+
+  /* A long title is shortened, so it never runs under the question or the timer.
+     190px is what the buttons on the right need. */
+  .page-header h1,
+  .greeting-header > div:first-child {
+    max-width: calc(min(100vw, 1800px) - 390px - var(--notes));
+  }
+
+  .page-header h1,
+  .greeting-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Tabs and buttons are as wide as their words, not as the window. */
+  .segmented {
+    width: fit-content;
+    margin-bottom: var(--space-4);
+  }
+
+  .segmented-option {
+    flex: none;
+    min-width: 116px;
+    min-height: 36px;
+    padding: 0 20px;
+  }
+
+  .card .segmented {
+    width: auto;
+  }
+
+  .card .segmented-option {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+  }
+
+  .btn {
+    min-height: 44px;
+    padding: 10px 20px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .btn-small {
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+
+  .btn-block {
+    width: fit-content;
+    min-width: 160px;
+  }
+
+  .auth-card .btn-block,
+  .daily-win .btn-block,
+  .board-form .btn-block {
+    width: 100%;
+  }
+
+  p:has(> .back-link) {
+    margin: 0;
+  }
+
+  .back-link {
+    position: absolute;
+    top: 30px;
+    left: 100px;
+    min-height: 40px;
+    /* Hides the words but keeps them for screen readers. */
+    font-size: 0;
+  }
+
+  .back-link svg {
+    box-sizing: border-box;
+    width: 40px;
+    height: 40px;
+    padding: 9px;
+    border: 1px solid var(--sage-30);
+    border-radius: 50%;
+    background: var(--white);
+  }
+
+  /* A goal's own page starts with its cards, so "My goals" is the title here. */
+  .container:has(> .details-grid) p:has(> .back-link) {
+    min-height: 52px;
+    margin-bottom: var(--space-4);
+  }
+
+  .container:has(> .details-grid) .back-link {
+    gap: 12px;
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+  }
+
+  /* The evening question and the timer float in the empty part of the header,
+     so they never push the page down. */
+  .top-notes {
+    position: fixed;
+    top: 20px;
+    right: calc(222px + max(0px, 50vw - 900px));
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 58px;
+    pointer-events: none;
+  }
+
+  .top-notes > * {
+    pointer-events: auto;
+  }
+
+  body:has(.timer-chip) .reminder,
+  .reminder {
+    gap: var(--space-2);
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 8px 8px 8px 20px;
+    border: 1px solid var(--sage-30);
+    box-shadow: 0 14px 34px -12px rgba(23, 30, 25, 0.3);
+  }
+
+  .reminder p {
+    flex: none;
+    width: 222px;
+    font-size: 14px;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .reminder .btn {
+    flex: none;
+  }
+
+  .reminder .close-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .timer-chip {
+    position: static;
+    height: 44px;
+    transform: none;
+  }
+
+  .timer-chip .close-button {
+    height: 42px;
+  }
+
+  /* ---- Columns ---- */
+  .section-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+  }
+
+  * + .section-title {
+    margin-top: 20px;
+  }
+
+  .narrow {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .columns {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--space-5);
+  }
+
+  .rewards-view.columns > .column > .card:first-child {
+    margin-top: 0;
+  }
+
+  .rewards-view {
+    max-width: none;
+  }
+
+  .rewards-view.columns {
+    grid-template-columns: minmax(0, 760px) minmax(0, 440px);
+  }
+
+  .new-plan .columns {
+    grid-template-columns: minmax(0, 440px) minmax(0, 600px);
+  }
+
+  /* ---- Rows ---- */
+  .feed-list,
+  .goal-list {
+    gap: 8px;
+  }
+
+  .feed-item {
+    gap: 12px;
+    padding: 10px 12px;
+  }
+
+  .icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .icon-box svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .check-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  /* ---- Home: streak | goals | what you count ---- */
+  .new-goal {
+    position: absolute;
+    top: 26px;
+    right: 96px;
+    width: auto;
+    margin: 0;
+    min-width: 0;
+  }
+
+  .today-layout {
+    display: grid;
+  }
+
+  .today-layout:has(.today-view) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: 330px minmax(0, 1fr) 320px;
+    column-gap: var(--space-5);
+  }
+
+  .today-layout .today-view {
+    display: contents;
+  }
+
+  .today-side {
+    grid-area: 1 / 1;
+  }
+
+  .today-extra {
+    grid-area: 2 / 1;
+  }
+
+  .today-main {
+    grid-area: 1 / 2 / span 2;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .today-layout:has(.today-view) .counters {
+    grid-area: 1 / 3 / span 2;
+  }
+
+  .today-main > .muted {
+    margin-bottom: var(--space-2);
+  }
+
+  .selector {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+    padding: 0;
+  }
+
+  .selector-item {
+    gap: 6px;
+    height: 42px;
+    padding: 0 12px;
+  }
+
+  .selector-item svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .selector-item-active {
+    gap: 8px;
+    min-width: 0;
+    padding: 5px 16px 5px 5px;
+  }
+
+  .selector-value {
+    width: 30px;
+    height: 30px;
+    font-size: 14px;
+  }
+
+  .today-main .dashboard-feed {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-4);
+  }
+
+  .feed-section {
+    margin: 0;
+  }
+
+  /* Nothing left to do: the finished goals take the whole width. */
+  .today-main .dashboard-feed:has(> .feed-section:first-child > .muted) {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .today-main .dashboard-feed:has(> .feed-section:first-child > .muted) .feed-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+
+  .streak-card {
+    padding: 18px 20px;
+  }
+
+  .daily-win,
+  .nudge {
+    margin-bottom: 8px;
+    padding: 10px 18px;
+    border-radius: var(--radius-item);
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .daily-win p {
+    margin: 0;
+  }
+
+  .daily-win .btn {
+    min-height: 36px;
+    margin-top: 6px;
+    padding-top: 6px;
+    padding-bottom: 6px;
+  }
+
+  .counter-choice {
+    padding: 10px 16px;
+    font-size: 14px;
+    line-height: 1.35;
+  }
+
+  .counter-row {
+    margin-bottom: 8px;
+    padding: 12px;
+  }
+
+  .counter-add {
+    width: 48px;
+    min-height: 60px;
+  }
+
+  .counter-text strong {
+    line-height: 1.25;
+  }
+
+  .counter-text .muted {
+    font-size: 14px;
+  }
+
+  .counter-step {
+    width: 38px;
+    height: 38px;
+  }
+
+
+  /* ---- Week and Month: dates and totals | goals ---- */
+  .dashboard-grid {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: 330px minmax(0, 1fr);
+    grid-template-areas:
+      'nav feed'
+      'hero feed'
+      'hint feed';
+    column-gap: var(--space-5);
+  }
+
+  .dashboard-grid > .period-nav {
+    grid-area: nav;
+    margin-bottom: var(--space-4);
+  }
+
+  .period-nav-button {
+    width: 42px;
+    height: 42px;
+  }
+
+  .dashboard-grid > .hero-card {
+    grid-area: hero;
+  }
+
+  .dashboard-grid > .week-fill-hint {
+    grid-area: hint;
+    align-self: start;
+  }
+
+  .dashboard-grid > .page-status {
+    grid-area: hint;
+    align-self: end;
+  }
+
+  .dashboard-grid > .page-loading,
+  .dashboard-grid > .load-error {
+    grid-area: feed;
+  }
+
+  .dashboard-feed {
+    grid-area: feed;
+  }
+
+  .period-hero .bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* One white card; each goal is a line in it. */
+  .dashboard-feed .feed-list:has(.period-item) {
+    gap: 0;
+    padding: 4px 16px;
+    border: 1px solid var(--sage-20);
+    border-radius: var(--radius-item);
+    background: var(--white);
+  }
+
+  .period-item {
+    display: grid;
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 130px);
+    align-items: center;
+    gap: 0 14px;
+    padding: 3px 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .period-item + .period-item {
+    border-top: 1px solid var(--sage-30);
+  }
+
+  .period-item .icon-box {
+    grid-row: span 2;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .period-item .icon-box svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .period-item .feed-item-text {
+    display: contents;
+  }
+
+  .period-item .feed-item-title {
+    grid-area: 1 / 2;
+    overflow: hidden;
+    font-size: 14px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .period-item .feed-item-meta {
+    grid-area: 2 / 2;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .period-item .progress-bar,
+  .period-item progress {
+    grid-area: 1 / 3 / span 2;
+    margin: 0;
+  }
+
+  /* Week: goal | its streak | the seven days. */
+  .period-item:has(.week-row) {
+    grid-template-columns: 32px minmax(0, 1fr) minmax(0, 1fr) 266px;
+  }
+
+  .period-item .goal-streak {
+    grid-area: 1 / 3 / span 2;
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .period-item .week-row {
+    grid-area: 1 / 4 / span 2;
+    justify-items: center;
+    margin: 0;
+  }
+
+  .period-item .day-cell {
+    width: 30px;
+    border-radius: 10px;
+  }
+
+  .week-title {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    padding-right: 17px;
+  }
+
+  .week-title .section-title {
+    margin: 0;
+  }
+
+  .week-head {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    width: 266px;
+    color: var(--sage-text);
+    font-size: 12px;
+    line-height: 1.25;
+    text-align: center;
+  }
+
+  .week-head strong {
+    display: block;
+    color: var(--charcoal);
+    font-size: 14px;
+  }
+
+  /* Month: the calendar fills the height, the lists stand beside it. */
+  .dashboard-feed:has(> .heatmap-card + .column) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-5);
+  }
+
+  .heatmap-card {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+  }
+
+  .heatmap {
+    flex: 1;
+    grid-template-rows: auto;
+    grid-auto-rows: minmax(0, 1fr);
+  }
+
+  .heatmap-card .heatmap-day {
+    aspect-ratio: auto;
+    min-height: 34px;
+  }
+
+  .heatmap-legend .heatmap-day {
+    min-height: 16px;
+  }
+
+  /* ---- Goals ---- */
+  .goals-columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .plan-list {
+    margin: 0;
+  }
+
+  .goal-list {
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  }
+
+  .board-columns {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+
+  .vision-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-4);
+    margin: 0;
+  }
+
+  /* Two rows of pictures fit in the window. Up to three pictures get one tall row. */
+  .vision-card {
+    height: clamp(180px, calc(50vh - 146px), 320px);
+  }
+
+  /* Taller than this would cut the sides off the picture. */
+  .vision-grid:not(:has(> :nth-child(4))) .vision-card {
+    height: auto;
+    max-height: calc(100vh - 290px);
+    aspect-ratio: 17 / 20;
+  }
+
+  .vision-preview {
+    height: 180px;
+  }
+
+  .board-form {
+    margin: 0;
+  }
+
+  /* One big goal: picture and month | week and today | rewards. */
+  .plan-page {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr);
+    column-gap: var(--space-5);
+  }
+
+  .plan-page > .page-header {
+    grid-area: 1 / 1 / auto / -1;
+  }
+
+  .plan-page > .plan-hero {
+    grid-area: 2 / 1;
+    height: 200px;
+  }
+
+  .plan-page > .plan-month {
+    grid-area: 3 / 1;
+  }
+
+  .plan-page > .plan-steps {
+    grid-area: 2 / 2 / span 2;
+  }
+
+  .plan-page > .plan-rewards {
+    grid-area: 2 / 3 / span 2;
+  }
+
+  .plan-page > .status {
+    grid-area: 3 / 1;
+    align-self: end;
+  }
+
+  .goal-rewards {
+    margin-bottom: var(--space-4);
+  }
+
+  /* Goal form: what it is | how often and when. */
+  .goal-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: var(--space-6);
+    padding: var(--space-5) var(--space-6);
+    max-width: 1100px;
+  }
+
+  .goal-form > .status,
+  .goal-form > .form-actions {
+    grid-column: 1 / -1;
+  }
+
+  .goal-form textarea {
+    min-height: 170px;
+  }
+
+  .form-actions {
+    margin-top: var(--space-4);
+  }
+
+  .details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .details-grid .progress-card {
+    margin: 0;
+  }
+
+  .hero-heading {
+    margin-bottom: var(--space-4);
+  }
+
+  /* ---- Planner ---- */
+  .planner-day {
+    grid-template-columns: 330px minmax(0, 720px);
+  }
+
+  /* The month's days need the width, so its name stands above them. */
+  .planner-month {
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-flow: row;
+    gap: var(--space-4);
+  }
+
+  .planner-month .period-nav {
+    justify-content: flex-start;
+    margin: 0;
+  }
+
+  .planner-days > section > .card {
+    margin: 0;
+  }
+
+  .planner-month .planner-days {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .planner-month .task-list,
+  .planner-week .planner-days > section {
+    padding: 10px 14px;
+  }
+
+  .planner-month .task-row,
+  .planner-week .task-row {
+    gap: 8px;
+    padding: 5px 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .planner-month .task-star,
+  .planner-week .task-star {
+    width: 22px;
+    height: 28px;
+    padding: 0;
+  }
+
+  .planner-month .section-title,
+  .planner-week .section-title {
+    margin-top: 0;
+    font-size: 16px;
+  }
+
+  /* The week as eight equal boxes: the dates and top three, then the days. */
+  .planner-week {
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-flow: row;
+    gap: var(--space-4);
+  }
+
+  .planner-week .planner-days {
+    display: contents;
+  }
+
+  .planner-week .planner-days > section {
+    border: 1px solid var(--sage-20);
+    border-radius: var(--radius-item);
+    background: var(--white);
+  }
+
+  .planner-week .task-list {
+    padding: 0;
+    border: none;
+    box-shadow: none;
+  }
+
+  /* ---- Timer: clock | settings | today ---- */
+  .timer-columns {
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  /* The clock, and one row of buttons under it. */
+  .timer-columns > .column:first-child {
+    display: grid;
+    grid-template-rows: minmax(auto, 460px) auto;
+    grid-template-columns: auto 1fr;
+    align-content: start;
+    gap: var(--space-4) var(--space-2);
+  }
+
+  .clock-card {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    justify-content: center;
+    margin: 0;
+    padding: 28px 20px;
+  }
+
+  .clock-digit {
+    width: clamp(64px, 6.7vw, 116px);
+    height: clamp(96px, 9.9vw, 172px);
+    border-radius: 18px;
+    font-size: clamp(58px, 6.2vw, 108px);
+  }
+
+  .clock-colon {
+    font-size: clamp(40px, 4.4vw, 76px);
+  }
+
+  .timer-actions {
+    margin: 0;
+  }
+
+  .timer-actions .btn {
+    flex: none;
+  }
+
+  .timer-settings {
+    margin: 0;
+  }
+
+  .timer-settings .check-field:last-child {
+    margin-bottom: 0;
+  }
+
+  /* ---- Groups ---- */
+  .groups-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 400px) minmax(0, 860px);
+    gap: var(--space-5);
+  }
+
+  .group-forms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  /* Friends | goals | this week's ranking, and managing the group. */
+  .group-today {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'friends goals ranking'
+      'friends goals manage';
+    column-gap: var(--space-5);
+  }
+
+  .group-today:not(:has(> .group-friends)) {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    grid-template-areas:
+      'goals ranking'
+      'goals manage';
+  }
+
+  .group-friends {
+    grid-area: friends;
+  }
+
+  .group-ranking {
+    grid-area: ranking;
+  }
+
+  .group-today > .column {
+    grid-area: goals;
+  }
+
+  .group-today > .manage-group {
+    grid-area: manage;
+  }
+
+  .group-friends .list-row {
+    padding: 14px 20px;
+  }
+
+  .group-today .feed-section + .feed-section {
+    margin-top: 20px;
+  }
+
+  .manage-group {
+    align-self: start;
+    max-height: 100%;
+    margin: 0;
+  }
+
+  .group-dates-form,
+  .add-goal-form {
+    margin-top: var(--space-4);
+  }
+
+  .manage-group .form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .manage-group input[type='date'] {
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 14px;
+  }
+
+  .leaderboard {
+    margin: 0 0 var(--space-4);
+    padding: 12px 20px;
+  }
+
+  .group-dashboard .feed-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+    align-items: start;
+  }
+
+  .week-board-wrap {
+    margin-top: var(--space-2);
+  }
+
+  /* All 31 days fit, so nothing scrolls sideways. */
+  .member-heatmap {
+    width: 100%;
+  }
+
+  .member-heatmap-cell {
+    width: 100%;
+    min-width: 18px;
+    height: 44px;
+  }
+
+  .group-rewards .stakes-panel {
+    margin: 0;
+  }
+
+  .group-rewards .stakes-panel:has(.stakes-edit) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    column-gap: 40px;
+    row-gap: 0;
+  }
+
+  .group-rewards .stakes-panel:has(.stakes-edit) > :not(h2, .stakes-edit) {
+    margin-top: var(--space-3);
+  }
+
+  .group-rewards .stakes-panel:has(.stakes-edit) > h3 {
+    margin-top: 20px;
+  }
+
+  .group-rewards .stakes-edit {
+    grid-row: 1 / span 12;
+    grid-column: 2;
+  }
+
+  .stakes-form .form-field {
+    margin: 0;
+  }
+
+  .stakes-form > p {
+    margin: 0;
+  }
+
+  /* The percentage is short, so its label stands beside it. */
+  .stakes-form .form-field:first-of-type {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 110px;
+    align-items: center;
+  }
+
+  .stakes-form .form-field:first-of-type label {
+    margin: 0;
+  }
+
+  /* ---- Check-in: one line per goal | tomorrow, a note and saving ---- */
+  .checkin-page form {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 840px) minmax(300px, 380px);
+    align-items: start;
+    gap: var(--space-5);
+  }
+
+  .checkin-goal {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2) var(--space-4);
+    min-height: 58px;
+    padding: 8px 12px 8px 18px;
+  }
+
+  .checkin-row {
+    flex: 1 1 480px;
+    flex-wrap: nowrap;
+  }
+
+  .checkin-title {
+    flex: 1;
+  }
+
+  .checkin-row .btn {
+    flex: none;
+    min-height: 36px;
+    padding: 6px 14px;
+  }
+
+  /* The reason stands beside its goal, or under it in a narrow window. */
+  .checkin-goal .checkin-why {
+    flex: 1 1 200px;
+    max-width: 280px;
+    margin: 0;
+  }
+
+  .checkin-why .select-button {
+    min-height: 40px;
+    padding: 6px 14px;
+    font-size: 14px;
+  }
+
+  .checkin-end {
+    margin: 0;
+  }
+
+  /* ---- Me: pages to open | about you ---- */
+  .me-page {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 420px));
+    align-content: start;
+    gap: var(--space-4);
+  }
+
+  .narrow.me-page > * {
+    margin: 0;
+  }
+
+  .me-page > .page-header,
+  .me-page > p {
+    grid-column: 1 / -1;
+  }
+
+  .me-page > .card.list-row {
+    justify-content: center;
+    min-height: 84px;
+    margin: 0;
+    padding: 16px 20px;
+    grid-column: 1;
+  }
+
+  .me-page > .form-field {
+    grid-area: 3 / 2 / span 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .narrow.me-page > .card + .card {
+    margin: 0;
+  }
+
+  .me-page > .btn {
+    align-self: start;
+    grid-column: 2;
+  }
+
+  /* ---- One thing to read at a time: narrow and centred ---- */
+  .tutorial,
+  .tutorial-actions {
+    width: 100%;
+    max-width: 640px;
+    margin-right: auto;
+    margin-left: auto;
+  }
+
+  /* "Save review" and "Share" side by side */
+  .review-columns .btn-block {
+    min-width: 0;
+  }
+
+  .review-columns .btn-block:has(+ .btn-block) {
+    margin-right: var(--space-2);
+  }
+
+  .review-columns .form-field {
+    margin-bottom: 8px;
+  }
+
+  /* A new user's first steps and first question, as two slim strips. */
+  .getting-started,
+  .sex-question {
+    display: grid;
+    align-items: center;
+    column-gap: var(--space-5);
+    margin-bottom: var(--space-3);
+    padding: 14px 20px;
+  }
+
+  .getting-started {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .getting-started h2,
+  .getting-started > .muted,
+  .sex-question h2,
+  .sex-question > .muted {
+    margin: 0;
+  }
+
+  .getting-started h2,
+  .sex-question h2 {
+    font-size: 18px;
+  }
+
+  .getting-started ol {
+    display: grid;
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-3);
+    margin: 0;
+  }
+
+  .getting-started li {
+    gap: 10px;
+    padding: 0;
+    font-size: 14px;
+    line-height: 1.3;
+  }
+
+  .getting-started li .muted {
+    font-size: 12px;
+  }
+
+  .getting-started-actions {
+    flex-direction: column;
+    grid-row: 1 / span 2;
+    grid-column: 3;
+  }
+
+  .getting-started-actions .reward-remove {
+    align-self: center;
+  }
+
+  .sex-question {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .sex-question .form-actions {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-items: center;
+    margin: 0;
+  }
+
+  .sex-question .btn {
+    min-height: 40px;
+  }
+
+  .sex-question .reward-remove {
+    align-self: center;
+  }
+
+  /* No goals yet: the message, with the counters beside it. */
+  .empty-state {
+    align-self: start;
+    padding: 32px 20px;
+  }
+
+  .today-layout:has(> .empty-state):has(> .counters) {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: var(--space-5);
+  }
+}
+
+/* Heights are only tied to the window when there is enough of it to be usable. */
+@media (min-width: 1024px) and (min-height: 520px) {
+  body {
+    overflow: hidden;
+  }
+
+  .container {
+    height: 100vh;
+    height: 100dvh;
+    overflow-y: auto;
+  }
+
+  .container > *,
+  .narrow > * {
+    flex: none;
+  }
+
+  /* The last part of each page takes the height that is left. */
+  .columns,
+  .narrow,
+  .group-rewards,
+  .today-layout,
+  .dashboard-grid,
+  .details-grid,
+  .groups-layout,
+  .group-today,
+  .checkin-page form {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .columns:not(.planner-week),
+  .details-grid,
+  .groups-layout {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .columns.planner-month {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .column,
+  .today-extra,
+  .today-main .feed-section,
+  .counters,
+  .dashboard-feed:not(:has(> .column)),
+  .groups-list,
+  .group-forms,
+  .group-today > *,
+  .planner-week section,
+  .details-grid > *,
+  .checkin-goals {
+    /* Keeps text that is only for screen readers inside the column. */
+    position: relative;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .container ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .container ::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-pill);
+    background: var(--sage);
+  }
+
+  /* Room for shadows and focus rings, which scrolling would cut off. */
+  .column,
+  .today-extra,
+  .today-main .feed-section,
+  .counters,
+  .dashboard-feed:not(:has(> .column)),
+  .groups-list,
+  .group-forms,
+  .group-today > section {
+    margin: -8px -10px;
+    padding: 8px 10px;
+  }
+
+  .today-main,
+  .today-main .dashboard-feed,
+  .dashboard-feed:has(> .column) {
+    min-height: 0;
+  }
+
+  .today-main .dashboard-feed {
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .dashboard-feed:has(> .column) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .checkin-goals {
+    flex: 0 1 auto;
+  }
+}
+
+/* Narrower windows: the timer waits until the question is closed, and the
+   tables drop what is already written in words. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .top-notes:has(.reminder) .timer-chip {
+    display: none;
+  }
+
+  .period-item .progress-bar,
+  .period-item progress {
+    display: none;
+  }
+
+  .period-item {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .period-item .feed-item-title {
+    white-space: normal;
+  }
+
+  .period-item:has(.week-row) {
+    grid-template-columns: 32px minmax(0, 1fr) 238px;
+  }
+
+  .period-item:has(.goal-streak) .icon-box,
+  .period-item:has(.goal-streak) .week-row {
+    grid-row: 1 / span 3;
+  }
+
+  .period-item .goal-streak {
+    grid-area: 3 / 2;
+  }
+
+  .period-item .week-row {
+    grid-area: 1 / 3 / span 2;
+    gap: 4px;
+  }
+
+  .week-head {
+    gap: 4px;
+    width: 238px;
+  }
+
+  /* Under the clock: the main button, then the other three. */
+  .timer-columns > .column:first-child {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .timer-columns .btn-block {
+    width: 100%;
+  }
+
+  .timer-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .clock-card {
+    padding: 28px 12px;
+  }
+
+  .streak-card-count {
+    font-size: 20px;
+    white-space: nowrap;
+  }
+}
+
+@media (min-width: 1280px) {
+  .top-notes:has(.reminder):has(.timer-chip) + .container {
+    --notes: 650px;
+  }
+
+  /* A reward in two lines: name and price, then progress and "Remove". */
+  .reward-list .feed-item-text {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 6px var(--space-5);
+  }
+
+  .reward-list .reward-progress {
+    grid-area: 2 / 1;
+  }
+
+  .reward-list .reward-remove {
+    grid-area: 2 / 2;
+    justify-self: end;
+    padding: 0;
+  }
+}
+
+/* The page title needs the room. The cross does the same as "Later". */
+@media (min-width: 1024px) and (max-width: 1479px) {
+  .reminder-later {
+    display: none;
+  }
+
+  .reminder p {
+    width: 190px;
+  }
+
+  .top-notes:has(.reminder) + .container {
+    --notes: 357px;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1479px) {
+  .top-notes:has(.reminder):has(.timer-chip) + .container {
+    --notes: 547px;
+  }
+}
+
+/* Home keeps its three columns; pending and finished goals share the middle one. */
+@media (min-width: 1024px) and (max-width: 1479px) {
+  .today-layout:has(.today-view) {
+    grid-template-columns: clamp(246px, 24vw, 330px) minmax(0, 1fr) clamp(246px, 24vw, 320px);
+    column-gap: 20px;
+  }
+
+  .today-main .selector {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .today-main .dashboard-feed {
+    display: block;
+  }
+
+  .today-main .feed-section + .feed-section {
+    margin-top: 20px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: clamp(250px, 21vw, 330px) minmax(0, 1fr);
+    column-gap: 20px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1479px) and (min-height: 520px) {
+  .today-main .dashboard-feed {
+    position: relative;
+    margin: -8px -10px;
+    padding: 8px 10px;
+    overflow-y: auto;
+  }
+
+  .today-main .feed-section {
+    margin: 0;
+    padding: 0;
+    overflow: visible;
+  }
+}
+
+/* Low or narrow windows, such as a small laptop's: the same layout, a little tighter. */
+@media (min-width: 1024px) and (max-height: 720px), (min-width: 1024px) and (max-width: 1279px) {
+  .container {
+    padding-bottom: 8px;
+  }
+
+  .period-item {
+    padding: 2px 0;
+  }
+
+  .period-item .day-cell {
+    width: 28px;
+  }
+
+  .period-item .feed-item-meta {
+    line-height: 1.15;
+  }
+
+  .dashboard-feed .section-title:not(:first-child) {
+    margin-top: 14px;
+  }
+
+  .today-main .feed-item {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .goal-rewards,
+  .review-columns .card {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .goal-rewards .form-field,
+  .review-columns .form-field {
+    margin-bottom: 6px;
+  }
+
+  .stakes-form {
+    gap: var(--space-2);
+  }
+
+  .stakes-form .chip-row {
+    margin-top: -2px;
+  }
+
+  .stakes-form .chip {
+    padding-right: 11px;
+    padding-left: 11px;
+  }
+
+  .form-field input,
+  .form-field .select-button {
+    min-height: 44px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+
+  .reward-list .feed-item {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .review-columns .card > p {
+    margin-bottom: 4px;
+  }
+
+  .lesson-day + .lesson-day {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .week-board-wrap {
+    margin-top: 0;
+  }
+
+  .goal-card {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .hero-card.period-hero {
+    padding: var(--space-3);
+  }
 }

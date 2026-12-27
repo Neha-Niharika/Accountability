@@ -66,8 +66,11 @@ alphabet (`utils/groupCode.js`).
 - Errors reach the user through `getFirestoreErrorMessage`, `getGroupErrorMessage` or
   `getAuthErrorMessage`, never as raw codes.
 - Data-loading hooks ignore results that arrive after unmount (`ignore` flag).
-- Styling: `src/index.css` and its design tokens. Red is for actions and critical alerts only.
-  Check new UI at phone width. No UI library.
+- Styling: `src/index.css` and its design tokens. Red is for a page's one main button and for
+  warnings; other buttons are `btn-dark` or `btn-secondary`. Use `components/Select.jsx`, not
+  `<select>`. No UI library.
+- From 1024px wide a page never scrolls: put its parts in `.columns` > `.column`; only a column may
+  scroll. Check new UI at phone width and at 1536×730.
 
 ## Verify
 

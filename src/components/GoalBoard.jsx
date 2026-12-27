@@ -44,6 +44,8 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
   return (
     <>
       {actionError && <p className="status status-error">{actionError}</p>}
+      <div className="columns board-columns">
+      <div className="column">
       {bigGoals.length + loose.length === 0 && <p className="muted">Add a picture of where you are going.</p>}
       <ul className="vision-grid">
         {bigGoals.map(({ plan, theme: art, done, total }) => (
@@ -79,7 +81,9 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
           </li>
         ))}
       </ul>
+      </div>
 
+      <div className="column">
       <form className="card board-form" onSubmit={handleAdd}>
         <div className="form-field">
           <label htmlFor="vision-title">Add a picture</label>
@@ -96,10 +100,12 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
             </button>
           </>
         )}
-        <button type="submit" className="btn btn-primary btn-block" disabled={!title.trim()}>
+        <button type="submit" className="btn btn-dark btn-block" disabled={!title.trim()}>
           Add to my board
         </button>
       </form>
+      </div>
+      </div>
     </>
   )
 }

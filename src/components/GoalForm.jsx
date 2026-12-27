@@ -61,6 +61,7 @@ function GoalForm({ initialValues, minimumCount, showStatus = false, submitLabel
     <form className="card goal-form" onSubmit={handleSubmit} noValidate>
       {serverError && <p className="status status-error">{serverError}</p>}
 
+      <div className="goal-form-what">
       <FormField
         label="Title"
         name="title"
@@ -83,7 +84,9 @@ function GoalForm({ initialValues, minimumCount, showStatus = false, submitLabel
       <p className="char-count muted">
         {values.description.length}/{MAX_GOAL_DESCRIPTION_LENGTH}
       </p>
+      </div>
 
+      <div className="goal-form-when">
       <div className="form-row">
         <FormField
           label="Category"
@@ -189,6 +192,7 @@ function GoalForm({ initialValues, minimumCount, showStatus = false, submitLabel
           ))}
         </FormField>
       )}
+      </div>
 
       <div className="form-actions">
         <Link to={cancelTo} className="btn btn-secondary">

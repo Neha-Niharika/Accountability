@@ -103,6 +103,22 @@ export function ShareIcon(props) {
   )
 }
 
+export function ChevronDownIcon(props) {
+  return (
+    <Icon size={18} {...props}>
+      <path d="m6 9 6 6 6-6" />
+    </Icon>
+  )
+}
+
+export function CloseIcon(props) {
+  return (
+    <Icon size={20} {...props}>
+      <path d="M18 6 6 18M6 6l12 12" />
+    </Icon>
+  )
+}
+
 export function ChevronLeftIcon(props) {
   return (
     <Icon size={18} {...props}>
