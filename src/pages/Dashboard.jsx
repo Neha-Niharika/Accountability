@@ -5,7 +5,7 @@ import Counters from '../components/Counters'
 import DailyWin from '../components/DailyWin'
 import EmptyState from '../components/EmptyState'
 import GettingStarted from '../components/GettingStarted'
-import { CategoryIcon, GridIcon, UserIcon } from '../components/Icons'
+import { CategoryIcon, ChevronDownIcon, GridIcon, UserIcon } from '../components/Icons'
 import LoadError from '../components/LoadError'
 import MonthView from '../components/MonthView'
 import RewardProgress from '../components/RewardProgress'
@@ -23,15 +23,14 @@ import { useTimer } from '../hooks/useTimer'
 import { useMyGroupGoals } from '../hooks/useMyGroupGoals'
 import { useToday } from '../hooks/useToday'
 import { useProgressRange } from '../hooks/useProgressRange'
-import { getFirestoreErrorMessage } from '../services/goalService'
+import { getFirestoreErrorMessage, setGoalTick } from '../services/goalService'
 import { checkIn, getGroupErrorMessage, memberName, undoCheckIn } from '../services/groupService'
-import { markGoalDone, undoGoalDone } from '../services/progressService'
 import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
 import { addDays, daysText, startOfWeek, toDateKey } from '../utils/dates'
 import { isCoreOn } from '../utils/minimum'
 import { initialsOf } from '../utils/names'
-import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
+import { isDoneForPeriod, isFinishedSince, isGoalDueOn, isNeededToday, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { pointsFor } from '../utils/planning'
 import { isGoalInRange, streakStats } from '../utils/stats'
@@ -75,8 +74,10 @@ function Dashboard() {
     setSearchParams(value === 'today' ? {} : { view: value })
   }
 
-  const { goals, loading: goalsLoading, error: goalsError } = useGoals(user.uid)
-  const todaysGoals = goals.filter((goal) => isGoalDueOn(goal, todayKey))
+  const { goals, setGoals, loading: goalsLoading, error: goalsError } = useGoals(user.uid)
+  // One-time goals finished this week stay in the list, so you see what you did.
+  const isJustFinished = (goal) => isFinishedSince(goal, startOfWeek(today))
+  const todaysGoals = goals.filter((goal) => isGoalDueOn(goal, todayKey) || isJustFinished(goal))
   const {
     doneDatesByGoal,
     updateDoneDates,
@@ -85,7 +86,9 @@ function Dashboard() {
   } = useProgressRange(
     user.uid,
     // Every date, for the streak. Reloads on coming back from another tab, which may have changed days.
-    view === 'today' ? goals.filter((goal) => goal.status === 'active').map((goal) => goal.id) : [],
+    view === 'today'
+      ? goals.filter((goal) => goal.status === 'active' || isJustFinished(goal)).map((goal) => goal.id)
+      : [],
     '0000-01-01',
     todayKey,
   )
@@ -99,6 +102,7 @@ function Dashboard() {
   } = useMyGroupGoals(user.uid, weekStartKey)
 
   const [selectedCategory, setSelectedCategory] = useState(ALL)
+  const [weekChoice, setWeekChoice] = useState(null) // phones: "This week" opened or closed by you
   const [busyKey, setBusyKey] = useState(null)
   const [actionError, setActionError] = useState('')
   // Goes up on each thing worth celebrating; a new key replays the stars.
@@ -114,9 +118,9 @@ function Dashboard() {
     [],
   )
 
-  // The timer may tick a goal while this page is open. Add each such tick to the
-  // loaded dates once, so it can be unticked like any other. Ticks from before
-  // the page opened are already in what was loaded.
+  // A tick given on the timer page may be saved just after this page loaded its dates.
+  // Add it once, so the goal can be unticked like any other. Ticks from before the page
+  // opened are already in what was loaded.
   const appliedTick = useRef(timer.ticked)
   useEffect(() => {
     if (progressLoading || !timer.ticked || timer.ticked === appliedTick.current) return
@@ -151,6 +155,11 @@ function Dashboard() {
     return entry.doneDates.has(todayKey) || isDoneForPeriod(entry.goal, entry.doneDates, todayKey, weekStartKey)
   }
 
+  // The last day a weekly goal can still be met, ticked today or not.
+  function isLastChance(entry) {
+    return entry.goal.frequency === 'weekly' && isNeededToday(entry.goal, entry.doneDates, todayKey, weekStartKey)
+  }
+
   // Your own goals only: group goals have no daily minimum.
   function isMinimum(entry) {
     return !entry.group && isCoreOn(entry.goal, todayKey)
@@ -174,14 +183,19 @@ function Dashboard() {
           }),
         )
       } else {
-        if (done) await markGoalDone(user.uid, goal.id, todayKey)
-        else await undoGoalDone(user.uid, goal.id, todayKey)
+        await setGoalTick(user.uid, goal, todayKey, done)
+        // Ticked here, so the timer needn't ask any more.
+        if (timer.ask?.id === goal.id) timer.setOptions({ ask: null })
         updateDoneDates(goal.id, (dates) => {
           const next = new Set(dates)
           if (done) next.add(todayKey)
           else next.delete(todayKey)
           return next
         })
+        if (goal.frequency === 'once') {
+          const change = { status: done ? 'completed' : 'active', updatedAt: new Date() }
+          setGoals((previous) => previous.map((other) => (other.id === goal.id ? { ...other, ...change } : other)))
+        }
       }
       // Stars when this tick is the one that completes the daily minimum.
       const others = minimumEntries.filter((other) => other.key !== entry.key)
@@ -193,21 +207,21 @@ function Dashboard() {
     }
   }
 
-  const completedCount = entries.filter(isDone).length
-  const pendingCount = entries.length - completedCount
-
   // Category selector: only categories that have goals today.
   const categories = [ALL, ...new Set(entries.map((entry) => entry.goal.category))]
   const showFilter = entries.length > NO_FILTER_UP_TO
   // Without the filter, or without goals left in the chosen category, show all.
   const activeCategory = showFilter && categories.includes(selectedCategory) ? selectedCategory : ALL
-  const entriesInCategory =
-    activeCategory === ALL ? entries : entries.filter((entry) => entry.goal.category === activeCategory)
-  // The daily minimum comes first.
-  const pendingEntries = entriesInCategory
-    .filter((entry) => !isDone(entry))
-    .sort((a, b) => Number(isMinimum(b)) - Number(isMinimum(a)))
-  const completedEntries = entriesInCategory.filter(isDone)
+  // What is still open comes first, and in that the daily minimum.
+  const shownEntries = entries
+    .filter((entry) => activeCategory === ALL || entry.goal.category === activeCategory)
+    .sort((a, b) => Number(isDone(a)) - Number(isDone(b)) || Number(isMinimum(b)) - Number(isMinimum(a)))
+  // A weekly goal can be done on another day, so it doesn't count as open today.
+  const dayEntries = shownEntries.filter((entry) => entry.goal.frequency === 'daily')
+  const weekEntries = shownEntries.filter((entry) => entry.goal.frequency !== 'daily')
+  // A phone keeps the week closed until it matters.
+  const weekOpen =
+    weekChoice ?? (dayEntries.length === 0 || activeCategory !== ALL || weekEntries.some(isLastChance))
   const minimumEntries = entries.filter(isMinimum)
   const hasMinimum = minimumEntries.length > 0
   // With no minimum chosen, the streak needs all of your own daily goals.
@@ -230,8 +244,6 @@ function Dashboard() {
   const loading = goalsLoading || progressLoading || groupsLoading
   // Then "Create your first goal" is the page's one red button.
   const noGoals = goals.length === 0 && groupItems.length === 0
-  // Only Today loads today's progress; elsewhere everything would look pending.
-  const badge = view === 'today' && !loading ? pendingCount : 0
   const name = user.displayName || 'there'
 
   function renderItem(entry) {
@@ -243,6 +255,8 @@ function Dashboard() {
         done={isDone(entry)}
         doneToday={entry.doneDates.has(todayKey)}
         busy={busyKey === entry.key}
+        minimum={isMinimum(entry)}
+        lastChance={isLastChance(entry)}
         daysThisWeek={weekCount(entry.doneDates, weekStartKey, todayKey)}
         onToggle={(_goal, done) => handleToggle(entry, done)}
         {...(entry.group && { to: `/groups/${entry.group.id}`, label: entry.group.name })}
@@ -250,9 +264,11 @@ function Dashboard() {
     )
   }
 
+  function doneText(list) {
+    return `${list.filter(isDone).length} of ${list.length} done`
+  }
+
   function renderCategoryButton(category) {
-    const inCategory = category === ALL ? entries : entries.filter((entry) => entry.goal.category === category)
-    const left = inCategory.filter((entry) => !isDone(entry)).length
     const active = category === activeCategory
 
     return (
@@ -260,24 +276,14 @@ function Dashboard() {
         key={category}
         type="button"
         className={`selector-item${active ? ' selector-item-active' : ''}`}
-        onClick={() => setSelectedCategory(category)}
+        onClick={() => {
+          setSelectedCategory(category)
+          setWeekChoice(null)
+        }}
         aria-pressed={active}
-        aria-label={`${category}: ${left} left`}
       >
-        {active ? (
-          <>
-            <span className="selector-value">{left}</span>
-            <span className="selector-text">
-              <span className="selector-name">{category}</span>
-              <span className="selector-status">{left === 0 ? 'All done' : 'left today'}</span>
-            </span>
-          </>
-        ) : (
-          <>
-            {category === ALL ? <GridIcon /> : <CategoryIcon category={category} />}
-            <span>{category}</span>
-          </>
-        )}
+        {category === ALL ? <GridIcon /> : <CategoryIcon category={category} />}
+        <span>{category}</span>
       </button>
     )
   }
@@ -291,9 +297,8 @@ function Dashboard() {
           <h1 className="greeting-name">{name}</h1>
           <p className="muted">{todayFormatter.format(today)}</p>
         </div>
-        <Link to="/me" className="avatar" aria-label={`Open Me${badge > 0 ? `, ${badge} left today` : ''}`}>
+        <Link to="/me" className="avatar" aria-label="Open Me">
           {initialsOf(name) || <UserIcon size={22} />}
-          {badge > 0 && <span className="avatar-badge">{badge}</span>}
         </Link>
       </header>
 
@@ -379,34 +384,38 @@ function Dashboard() {
 
           <div className="today-main">
           {showFilter && (
-            <>
-              <p className="muted">
-                {completedCount} of {entries.length} done today
-              </p>
-              <div className="selector" role="group" aria-label="Filter by category">
-                {categories.map(renderCategoryButton)}
-              </div>
-            </>
+            <div className="selector" role="group" aria-label="Filter by category">
+              {categories.map(renderCategoryButton)}
+            </div>
           )}
 
           <div className="dashboard-feed">
-            <section className="feed-section">
-              <h2 className="section-title">Pending ({pendingEntries.length})</h2>
-              {pendingEntries.length === 0 ? (
-                <p className="muted">Nothing left here. Great work!</p>
-              ) : (
-                <ul className="feed-list">{pendingEntries.map(renderItem)}</ul>
-              )}
-            </section>
-
-            <section className="feed-section">
-              <h2 className="section-title">Completed ({completedEntries.length})</h2>
-              {completedEntries.length === 0 ? (
-                <p className="muted">Nothing completed yet.</p>
-              ) : (
-                <ul className="feed-list">{completedEntries.map(renderItem)}</ul>
-              )}
-            </section>
+            {dayEntries.length > 0 && (
+              <section className="feed-section">
+                <h2 className="section-title feed-heading">
+                  Today <span className="muted">{doneText(dayEntries)}</span>
+                </h2>
+                <ul className="feed-list">{dayEntries.map(renderItem)}</ul>
+              </section>
+            )}
+            {weekEntries.length > 0 && (
+              <section className={`feed-section${weekOpen ? '' : ' feed-folded'}`}>
+                <h2 className="section-title feed-heading">
+                  This week <span className="muted">{doneText(weekEntries)}</span>
+                  {/* Only on phones. It covers the heading, so a tap anywhere on it works. */}
+                  <button
+                    type="button"
+                    className="feed-fold"
+                    aria-expanded={weekOpen}
+                    aria-label="Goals for this week"
+                    onClick={() => setWeekChoice(!weekOpen)}
+                  >
+                    <ChevronDownIcon size={20} />
+                  </button>
+                </h2>
+                <ul className="feed-list">{weekEntries.map(renderItem)}</ul>
+              </section>
+            )}
           </div>
           </div>
 

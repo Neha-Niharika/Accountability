@@ -116,6 +116,8 @@ function GoalForm({ initialValues, minimumCount, showStatus = false, submitLabel
               {label}
             </option>
           ))}
+          {/* Only steps of a big goal are made to be done once. */}
+          {initialValues?.frequency === 'once' && <option value="once">Once</option>}
         </FormField>
       </div>
 

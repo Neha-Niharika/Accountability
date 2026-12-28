@@ -5,7 +5,7 @@
 //   tasks/{id}           { title, date, top, done }   planner to-dos
 //   plans/{id}           { title, month, weekly, done, goalIds, createdAt,
 //                          endDate?, rewards?, claimed? }
-//                        goalIds: its daily and weekly steps, which are ordinary goals
+//                        goalIds: its steps, which are ordinary goals
 //                        weekly, done: only used by plans made before weekly steps were
 //                        goals: their texts, and { <monday>: [indexes of those done] }
 //                        rewards: texts for 25, 50, 75 and 100 percent
@@ -72,8 +72,8 @@ export async function savePlanDone(uid, id, done) {
   await updateDoc(doc(col(uid, 'plans'), id), { done })
 }
 
-// `change` is { endDate, rewards } or { claimed }.
-export async function savePlanRewards(uid, id, change) {
+// `change` is { endDate, rewards }, { claimed } or, from "Edit steps", { month, goalIds }.
+export async function savePlan(uid, id, change) {
   ensureOnline()
   await updateDoc(doc(col(uid, 'plans'), id), change)
 }

@@ -4,14 +4,15 @@ import { useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { useGoalProgress } from '../hooks/useGoalProgress'
 import { useToday } from '../hooks/useToday'
-import { getFirestoreErrorMessage } from '../services/goalService'
-import { markGoalDone, undoGoalDone } from '../services/progressService'
+import { getFirestoreErrorMessage, setGoalTick } from '../services/goalService'
 import { DATE_KEY_PATTERN, formatDateKey, toDateKey } from '../utils/dates'
 import FormField from './FormField'
 import { CheckCircleIcon } from './Icons'
 import LoadError from './LoadError'
 
-function GoalProgress({ goal }) {
+// `onStatus` hears the new status when a tick finishes a one-time goal, or its undo
+// opens it again.
+function GoalProgress({ goal, onStatus }) {
   const { user } = useAuth()
   const todayKey = toDateKey(useToday())
   const { dates, setDates, loading, error } = useGoalProgress(user.uid, goal.id)
@@ -45,10 +46,11 @@ function GoalProgress({ goal }) {
 
     setBusy(true)
     try {
-      await markGoalDone(user.uid, goal.id, date)
+      await setGoalTick(user.uid, goal, date, true)
       // Keep the list newest first. 'YYYY-MM-DD' strings sort in date order.
       setDates((previous) => [...previous, date].sort().reverse())
       setMessage(`Marked done for ${formatDateKey(date)}.`)
+      if (goal.frequency === 'once') onStatus('completed')
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
     } finally {
@@ -61,9 +63,10 @@ function GoalProgress({ goal }) {
     setActionError('')
     setBusy(true)
     try {
-      await undoGoalDone(user.uid, goal.id, dateKey)
+      await setGoalTick(user.uid, goal, dateKey, false)
       setDates((previous) => previous.filter((existing) => existing !== dateKey))
       setMessage(`Removed ${formatDateKey(dateKey)}.`)
+      if (goal.frequency === 'once') onStatus('active')
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
     } finally {

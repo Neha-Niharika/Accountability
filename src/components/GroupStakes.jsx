@@ -44,17 +44,16 @@ function GroupStakes({ goals, members, checkins, stakes, claims, myUid, todayKey
 
       {!stakes && <p className="muted">No reward or punishment set yet. The group owner can set them.</p>}
 
-      {stakes && result.rows.length > 0 && (
-        <>
-          <p className={`deal-verdict ${result.won ? 'deal-win' : 'deal-risk'}`}>
-            {verdictText({ ...stakes, need }, result, myUid)}
-          </p>
-          {!isJudged(stakes, sunday) && (
-            <p className="muted">
-              Practice week. The deal counts from the week starting {formatDateKey(WEEKLY_DEAL_FROM)}.
-            </p>
-          )}
-        </>
+      {/* Nothing can be earned or owed in a practice week, so it gets no warning. */}
+      {stakes && result.rows.length > 0 && !isJudged(stakes, sunday) && (
+        <p className="deal-verdict deal-practice">
+          Practice week: no reward and no punishment yet. The deal counts from {formatDateKey(WEEKLY_DEAL_FROM)}.
+        </p>
+      )}
+      {stakes && result.rows.length > 0 && isJudged(stakes, sunday) && (
+        <p className={`deal-verdict ${result.won ? 'deal-win' : 'deal-risk'}`}>
+          {verdictText({ ...stakes, need }, result, myUid)}
+        </p>
       )}
 
       <h3>This week · ends {formatDateKey(sunday)}</h3>

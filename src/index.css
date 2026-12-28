@@ -176,7 +176,7 @@ button {
   margin: 0;
 }
 
-.page-status {
+.status.page-status {
   margin-bottom: var(--space-4);
 }
 
@@ -391,23 +391,6 @@ button {
   font-size: 16px;
 }
 
-.avatar-badge {
-  position: absolute;
-  right: -4px;
-  bottom: -4px;
-  display: grid;
-  place-items: center;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 4px;
-  border-radius: var(--radius-pill);
-  border: 2px solid var(--cream);
-  background: var(--charcoal);
-  color: var(--white);
-  font-size: 12px;
-  font-weight: 700;
-}
-
 /* Horizontal snap-scrolling selector. Bleeds to the screen edges on mobile. */
 .selector {
   display: flex;
@@ -446,48 +429,9 @@ button {
 }
 
 .selector-item-active {
-  justify-content: flex-start;
-  gap: 10px;
-  min-width: 160px;
-  padding: var(--space-2);
-  border-radius: var(--radius-pill);
   border-color: var(--charcoal);
   background: var(--charcoal);
-  text-align: left;
-}
-
-.selector-value {
-  flex-shrink: 0;
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--white);
-  color: var(--charcoal);
-  font-size: 16px;
-  font-weight: 700;
-}
-
-.selector-text {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
   color: var(--white);
-}
-
-.selector-name {
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1.2;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.selector-status {
-  font-size: 12px;
-  color: var(--sage);
 }
 
 /* ==========================================================================
@@ -533,6 +477,13 @@ button {
 
 .streak-card-small {
   font-size: 14px;
+  color: var(--sage);
+}
+
+/* What the numbers above it mean. */
+.hero-dark .streak-card-help {
+  margin-top: var(--space-1);
+  font-size: 12px;
   color: var(--sage);
 }
 
@@ -744,6 +695,22 @@ a.nudge {
 
 .timer-settings {
   margin-bottom: var(--space-5);
+}
+
+/* After a session: tick the goal it was for? */
+.tick-question {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-item);
+}
+
+.tick-question p {
+  flex: 1 1 240px;
+  margin: 0;
 }
 
 /* Evening check-in reminder, and its form. */
@@ -984,6 +951,23 @@ body:has(.timer-chip) .reminder {
   margin-top: var(--space-2);
 }
 
+/* "Today" and "This week" on Home, with how many are done. */
+.feed-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.feed-heading .muted {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Only on phones, where the week folds away. */
+.feed-fold {
+  display: none;
+}
+
 .feed-list,
 .goal-list {
   list-style: none;
@@ -1038,22 +1022,22 @@ body:has(.timer-chip) .reminder {
   min-width: 0;
 }
 
-/* The big goal a step belongs to stands beside its details when there is room. */
-.feed-item-text:has(> .purpose-tag) {
+/* Tags stand beside the details when there is room. */
+.feed-item-text:has(> .goal-tag) {
   flex-flow: row wrap;
   align-items: center;
   gap: 2px var(--space-2);
 }
 
-.feed-item-text > .purpose-tag {
+.feed-item-text > .goal-tag {
   align-self: center;
   margin: 0;
 }
 
-.feed-item-text:has(> .purpose-tag) > .feed-item-title,
-.feed-item-text:has(> .purpose-tag) > .goal-card-header,
-.purpose-tag ~ .goal-card-description,
-.purpose-tag ~ .feed-item-meta {
+.feed-item-text:has(> .goal-tag) > .feed-item-title,
+.feed-item-text:has(> .goal-tag) > .goal-card-header,
+.goal-tag ~ .goal-card-description,
+.goal-tag ~ .feed-item-meta {
   flex: 1 0 100%;
 }
 
@@ -2765,6 +2749,11 @@ body:has(.timer-chip) .reminder {
   justify-content: space-between;
 }
 
+/* Only on phones, which start with just the next step. */
+.getting-started-more {
+  display: none;
+}
+
 .step-number {
   flex: none;
   display: grid;
@@ -3141,6 +3130,15 @@ a.avatar {
   font-variant-numeric: tabular-nums;
 }
 
+.tutorial-chip strong {
+  text-decoration: underline;
+}
+
+/* On a phone both would be in the same place. The timer runs on behind it. */
+.tutorial-chip ~ .timer-chip {
+  display: none;
+}
+
 .skeleton {
   display: grid;
   gap: var(--space-4);
@@ -3182,6 +3180,7 @@ a.avatar {
 
 .vision-card small {
   display: block;
+  line-height: 1.35;
   font-weight: 400;
   opacity: 0.85;
   font-size: 14px;
@@ -3242,8 +3241,13 @@ a.avatar {
   min-width: 0;
 }
 
-.plan-row-text .muted {
+.plan-row-text .muted,
+.plan-row-steps {
   font-size: 14px;
+}
+
+.edit-steps {
+  margin-top: var(--space-4);
 }
 
 .plan-hero {
@@ -3258,7 +3262,8 @@ label.card.check-field {
   border-radius: var(--radius-item);
 }
 
-.purpose-tag {
+/* On a goal: the big goal it is a step of, and whether it is in your daily minimum. */
+.goal-tag {
   align-self: flex-start;
   margin-top: var(--space-1);
   padding: 2px 10px;
@@ -3268,6 +3273,18 @@ label.card.check-field {
   font-size: 12px;
   font-weight: 600;
   text-decoration: none;
+}
+
+.minimum-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 7px;
+  background: var(--heat-0);
+}
+
+.minimum-tag svg {
+  color: #c27a00;
 }
 
 .review-top {
@@ -3393,6 +3410,11 @@ label.card.check-field {
   background: var(--red-10);
 }
 
+.stakes-panel > .deal-practice {
+  background: var(--sage-20);
+  font-weight: 600;
+}
+
 .stakes-members li.deal-member {
   display: grid;
   justify-content: stretch;
@@ -3453,16 +3475,77 @@ label.card.check-field {
   font-weight: 400;
 }
 
-.new-plan .step-row + h2 {
-  margin-top: var(--space-4);
+.step-group + .step-group {
+  margin-top: var(--space-5);
+}
+
+/* How often, at the end of a weekly step. */
+.step-times {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  width: 124px;
+  min-height: 44px;
+  padding: 0 10px 0 14px;
+  border: 1px solid var(--sage-30);
+  border-radius: var(--radius-small);
+  background: var(--white);
+  color: var(--charcoal);
+  font: inherit;
+  cursor: pointer;
+}
+
+/* Room for the check mark beside the words. */
+.step-times + .select-list {
+  min-width: 156px;
+}
+
+.step-note {
+  margin: var(--space-3) 0 0;
+  padding: 0 var(--space-2);
+  font-size: 14px;
 }
 
 .new-plan .form-field:only-child {
   margin: 0;
 }
 
-.new-plan .step-row + .btn {
+.step-group + .btn {
   margin-top: var(--space-2);
+}
+
+/* The last box in a list of steps needs no space under it. */
+.plan-steps .card > .check-field:last-child {
+  margin-bottom: 0;
+}
+
+.planner-late {
+  margin-top: var(--space-5);
+}
+
+/* Weekly and one-time goals done this week, in the Sunday review. */
+.review-ticks {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-ticks li {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.review-ticks:not(:last-child) {
+  margin-bottom: var(--space-3);
+}
+
+.review-ticks svg {
+  flex: none;
+  margin-top: 4px;
+  color: var(--heat-3);
 }
 
 /* The browser's own checkbox, progress bar and fold-out arrow, in the app's look. */
@@ -3540,8 +3623,18 @@ details[open] > summary::after {
   transform: rotate(-135deg);
 }
 
+@media (min-width: 1024px) {
+  .only-on-phones {
+    display: none;
+  }
+}
+
 /* Phones and tablets */
 @media (max-width: 1023px) {
+  .not-on-phones {
+    display: none;
+  }
+
   /* Columns are stacked, so they need space between them. */
   .narrow .column + .column > .card:first-child {
     margin-top: var(--space-4);
@@ -3557,8 +3650,106 @@ details[open] > summary::after {
     margin-bottom: var(--space-4);
   }
 
-  .today-main .feed-section:first-child > .section-title {
+  .today-main .feed-section > .section-title {
     margin-top: var(--space-4);
+  }
+
+  /* The week is one line until you open it, or until a goal in it needs today. */
+  .feed-heading:has(.feed-fold) {
+    position: relative;
+    padding: var(--space-3) 44px var(--space-3) var(--space-4);
+    border: 1px solid var(--sage-30);
+    border-radius: var(--radius-item);
+    background: var(--white);
+    font-size: 18px;
+  }
+
+  .feed-folded .feed-list {
+    display: none;
+  }
+
+  .feed-fold {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: 100%;
+    padding: 0 14px;
+    border: none;
+    border-radius: inherit;
+    background: none;
+    color: var(--sage-text);
+    cursor: pointer;
+  }
+
+  .feed-fold[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
+
+  /* A new user's first goal must be in sight, so what comes before it is short. */
+  .getting-started,
+  .sex-question {
+    padding: var(--space-3) var(--space-4);
+    border-radius: var(--radius-item);
+  }
+
+  .getting-started h2,
+  .sex-question h2 {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .getting-started > :is(h2, .muted) {
+    display: inline-block;
+    margin: 0 var(--space-2) 0 0;
+    font-size: 14px;
+  }
+
+  .getting-started > h2 {
+    font-size: 16px;
+  }
+
+  .getting-started ol {
+    margin: var(--space-1) 0;
+  }
+
+  .getting-started:not(.getting-started-all) :is(li:not(.step-next), .getting-started-actions .btn) {
+    display: none;
+  }
+
+  .getting-started:not(.getting-started-all) .getting-started-more {
+    display: block;
+  }
+
+  .sex-question > .muted {
+    margin: 0;
+    font-size: 14px;
+  }
+
+  .sex-question .form-actions {
+    flex-wrap: nowrap;
+    align-items: center;
+    margin-top: var(--space-2);
+  }
+
+  .sex-question .btn {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
+
+  /* Side by side, a step's name would be cut off. */
+  .step-row:has(.step-times) {
+    flex-wrap: wrap;
+  }
+
+  .step-row:has(.step-times) > input:not([type='checkbox']) {
+    flex-basis: calc(100% - 30px);
+  }
+
+  .step-row .step-times {
+    min-height: 40px;
+    margin-left: 30px;
   }
 
   .icon-box {
@@ -3972,10 +4163,6 @@ details[open] > summary::after {
     grid-area: 1 / 3 / span 2;
   }
 
-  .today-main > .muted {
-    margin-bottom: var(--space-2);
-  }
-
   .selector {
     flex-wrap: wrap;
     gap: var(--space-2);
@@ -3994,21 +4181,10 @@ details[open] > summary::after {
     height: 18px;
   }
 
-  .selector-item-active {
-    gap: 8px;
-    min-width: 0;
-    padding: 5px 16px 5px 5px;
-  }
-
-  .selector-value {
-    width: 30px;
-    height: 30px;
-    font-size: 14px;
-  }
-
   .today-main .dashboard-feed {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
     gap: var(--space-4);
   }
 
@@ -4016,13 +4192,8 @@ details[open] > summary::after {
     margin: 0;
   }
 
-  /* Nothing left to do: the finished goals take the whole width. */
-  .today-main .dashboard-feed:has(> .feed-section:first-child > .muted) {
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .today-main .dashboard-feed:has(> .feed-section:first-child > .muted) .feed-list {
+  /* Only daily goals, or only weekly ones: they take the whole width. */
+  .today-main .feed-section:only-child .feed-list {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;

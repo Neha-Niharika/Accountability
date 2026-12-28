@@ -6,6 +6,7 @@ import CheckIn from './pages/CheckIn'
 import CreateGoal from './pages/CreateGoal'
 import Dashboard from './pages/Dashboard'
 import EditGoal from './pages/EditGoal'
+import EditPlan from './pages/EditPlan'
 import GoalDetails from './pages/GoalDetails'
 import GroupDetails from './pages/GroupDetails'
 import Guide from './pages/Guide'
@@ -45,6 +46,7 @@ function App() {
               <Route path="planner" element={<Planner />} />
               <Route path="plans/new" element={<NewPlan />} />
               <Route path="plans/:planId" element={<PlanDetails />} />
+              <Route path="plans/:planId/edit" element={<EditPlan />} />
               <Route path="me" element={<Me />} />
               <Route path="vision" element={<Navigate to="/goals?view=board" replace />} />
               <Route path="periods" element={<Periods />} />

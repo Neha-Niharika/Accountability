@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { frequencyLabel } from '../utils/constants'
 import { formatDateKey } from '../utils/dates'
+import { isInMinimum } from '../utils/minimum'
 import { CategoryIcon } from './Icons'
+import MinimumTag from './MinimumTag'
 import StatusBadge from './StatusBadge'
 
 // A summary of one goal. The title links to its details page.
@@ -23,8 +25,9 @@ function GoalCard({ goal, purpose }) {
         <span className="feed-item-meta">
           {goal.category} · {frequencyLabel(goal)}
         </span>
+        {isInMinimum(goal) && <MinimumTag />}
         {purpose && (
-          <Link to={`/plans/${purpose.id}`} className="purpose-tag">
+          <Link to={`/plans/${purpose.id}`} className="goal-tag">
             for {purpose.title}
           </Link>
         )}

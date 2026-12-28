@@ -12,8 +12,6 @@ export const SESSIONS_PER_LONG_BREAK = 4
 export const DAILY_SESSION_GOAL = 4
 // Stopping earlier than this records nothing.
 export const MIN_LOGGED_MINUTES = 5
-// This much focus on one goal in a day ticks it.
-export const MINUTES_TO_TICK = 45
 
 export function secondsFor(preset, mode) {
   return PRESETS[preset][mode] * 60

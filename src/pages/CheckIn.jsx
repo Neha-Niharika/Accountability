@@ -30,7 +30,8 @@ function CheckIn() {
   const todayKey = toDateKey(today)
   const weekStartKey = toDateKey(startOfWeek(today))
   const { goals, loading, error } = useGoals(user.uid)
-  const due = goals.filter((goal) => isGoalDueOn(goal, todayKey))
+  // Something you do once has no day of its own, so the check-in doesn't ask about it.
+  const due = goals.filter((goal) => isGoalDueOn(goal, todayKey) && goal.frequency !== 'once')
   const progress = useProgressRange(
     user.uid,
     due.map((goal) => goal.id),

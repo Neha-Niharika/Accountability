@@ -1,7 +1,7 @@
 // One plan: this month's milestone, this week's and today's steps, and the rewards
 // on the way.
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import BackLink from '../components/BackLink'
 import GoalRewards from '../components/GoalRewards'
 import LoadError from '../components/LoadError'
@@ -10,13 +10,12 @@ import { useAuth } from '../hooks/useAuth'
 import { useLoad } from '../hooks/useLoad'
 import { useProgressRange } from '../hooks/useProgressRange'
 import { useToday } from '../hooks/useToday'
-import { deleteGoal, getFirestoreErrorMessage, getGoals } from '../services/goalService'
-import { getPlans, getVision, removeItem, savePlanDone, savePlanRewards } from '../services/personalService'
-import { markGoalDone, undoGoalDone } from '../services/progressService'
+import { deleteGoal, getFirestoreErrorMessage, getGoals, setGoalTick } from '../services/goalService'
+import { getPlans, getVision, removeItem, savePlan, savePlanDone } from '../services/personalService'
 import { parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
 import { planProgress } from '../utils/goalRewards'
-import { joinBigGoals } from '../utils/planning'
-import { isDoneForPeriod, weekCount } from '../utils/progress'
+import { joinBigGoals, stepsOf } from '../utils/planning'
+import { isDoneForPeriod, isGoalDueOn, weekCount } from '../utils/progress'
 import { isGoalInRange } from '../utils/stats'
 
 function PlanDetails() {
@@ -35,13 +34,13 @@ function PlanDetails() {
     },
     { plan: null, goals: [] },
   )
-  // The plan's steps are ordinary goals. One may have been deleted since.
-  const steps = data.goals.filter((goal) => data.plan?.goalIds.includes(goal.id))
+  const steps = data.plan ? stepsOf(data.plan, data.goals) : []
   // Progress towards the end date counts from the day the plan was made.
   const startKey = data.plan?.createdAt?.toDate ? toDateKey(data.plan.createdAt.toDate()) : todayKey
   // From a Monday, because weekly steps are judged by whole weeks.
   const fromKey = toDateKey(startOfWeek(parseDateKey(startKey)))
-  const progress = useProgressRange(user.uid, steps.map((goal) => goal.id), fromKey, todayKey)
+  const repeating = steps.filter((goal) => goal.frequency !== 'once')
+  const progress = useProgressRange(user.uid, repeating.map((goal) => goal.id), fromKey, todayKey)
   const [actionError, setActionError] = useState('')
 
   if (loading || progress.loading) return <p className="page-loading">Loading your plan…</p>
@@ -53,25 +52,34 @@ function PlanDetails() {
   const current = steps.filter((goal) => goal.status === 'active' && isGoalInRange(goal, todayKey, todayKey))
   const daily = current.filter((goal) => goal.frequency === 'daily')
   const weekly = current.filter((goal) => goal.frequency === 'weekly')
+  // Ticking one finishes it, so finished ones belong here too.
+  const once = steps.filter((goal) => goal.frequency === 'once')
   const datesOf = (goal) => progress.doneDatesByGoal.get(goal.id) ?? new Set()
   const isMet = (goal) => isDoneForPeriod(goal, datesOf(goal), todayKey, weekKey)
+  const countDone = (list) => `(${list.filter(isMet).length} of ${list.length})`
 
   // The box changes at once. A failed save puts it back.
   async function toggleGoal(goal, done) {
     // Unticking takes back the last tick: today's, or for a weekly step maybe an
     // earlier day of this week.
     const date = done ? todayKey : [...datesOf(goal)].sort().at(-1)
-    const set = (ticked) =>
+    const set = (ticked) => {
+      if (goal.frequency === 'once') {
+        const status = ticked ? 'completed' : 'active'
+        const change = (other) => (other.id === goal.id ? { ...other, status } : other)
+        return setData((previous) => ({ ...previous, goals: previous.goals.map(change) }))
+      }
       progress.updateDoneDates(goal.id, (dates) => {
         const next = new Set(dates)
         if (ticked) next.add(date)
         else next.delete(date)
         return next
       })
+    }
     setActionError('')
     set(done)
     try {
-      await (done ? markGoalDone : undoGoalDone)(user.uid, goal.id, date)
+      await setGoalTick(user.uid, goal, date, done)
     } catch (firestoreError) {
       set(!done)
       setActionError(getFirestoreErrorMessage(firestoreError))
@@ -100,7 +108,7 @@ function PlanDetails() {
 
   // Errors are shown by the rewards card.
   async function changeRewards(change) {
-    await savePlanRewards(user.uid, plan.id, change)
+    await savePlan(user.uid, plan.id, change)
     setData((previous) => ({ ...previous, plan: { ...previous.plan, ...change } }))
   }
 
@@ -109,7 +117,7 @@ function PlanDetails() {
     // Its steps are goals with a history of their own, so that is a second question.
     const withSteps =
       steps.length > 0 &&
-      window.confirm(`Also delete its daily and weekly goals (${steps.length}) and their history? Cancel keeps them in your list.`)
+      window.confirm(`Also delete its steps (${steps.length}) and their history? Cancel keeps them in your list of goals.`)
     try {
       // The plan goes last: if something fails, it is still there to try again.
       if (withSteps) for (const goal of steps) await deleteGoal(user.uid, goal.id)
@@ -166,7 +174,7 @@ function PlanDetails() {
       </div>
       )}
 
-      <h2 className="section-title">Today</h2>
+      <h2 className="section-title">Today {daily.length > 0 && countDone(daily)}</h2>
       {daily.length === 0 && <p className="muted">No daily step.</p>}
       {daily.map((goal) => {
         const done = datesOf(goal).has(todayKey)
@@ -177,6 +185,32 @@ function PlanDetails() {
           </label>
         )
       })}
+
+      {once.length > 0 && (
+        <>
+          <h2 className="section-title">Just once {countDone(once)}</h2>
+          <div className="card">
+            {once.map((goal) => {
+              const done = isMet(goal)
+              // Its dates can be changed on its own page.
+              const closed = !done && !isGoalDueOn(goal, todayKey)
+              return (
+                <label key={goal.id} className="check-field">
+                  <input type="checkbox" checked={done} disabled={closed} onChange={() => toggleGoal(goal, !done)} />
+                  <span>
+                    {goal.title}
+                    {closed && <span className="muted"> · not due today</span>}
+                  </span>
+                </label>
+              )
+            })}
+          </div>
+        </>
+      )}
+
+      <Link to={`/plans/${plan.id}/edit`} className="btn btn-secondary btn-block edit-steps">
+        Edit steps
+      </Link>
       </div>
 
       <div className="column plan-rewards">

@@ -51,10 +51,10 @@ function GoalRewards({ plan, progress, startKey, todayKey, onSave, onClaim }) {
         </div>
         <p className="muted">
           {progress === null
-            ? 'Set an end date to start counting.'
+            ? 'Set an end date to see how much of the whole goal is done.'
             : next < 0
-              ? '100% done. Goal complete!'
-              : `${progress}% done · ${REWARD_MARKS[next]}% unlocks ${saved[next] || 'your next reward'}`}
+              ? 'Whole goal: 100% done. You made it!'
+              : `Whole goal: ${progress}% done · ${REWARD_MARKS[next]}% unlocks ${saved[next] || 'your next reward'}`}
         </p>
 
         <div className="form-field">

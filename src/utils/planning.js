@@ -2,26 +2,83 @@
 import { addDays, parseDateKey, toDateKey } from './dates.js'
 
 export const MAX_TOP_TASKS = 3
-// firestore.rules allows no more than these in one plan.
-export const MAX_WEEK_STEPS = 5
-export const MAX_DAY_STEPS = 3
+// All steps a big goal has ever had, finished ones too. Matches firestore.rules.
+export const MAX_STEPS = 100
+// The steps of a big goal, by how often you do them, and how many of each you can have
+// at a time.
+export const STEP_KINDS = {
+  weekly: { heading: 'Each week', name: 'weekly', max: 5 },
+  daily: { heading: 'Each day', name: 'daily', max: 3 },
+  once: { heading: 'Just once', name: 'one-time', max: 5 },
+}
 
-// Ready-made steps, matched on words in the goal. There is no AI service: the
-// app has no backend.
+// Ready-made steps, matched on words in the goal; the first match wins. Weekly ones
+// say on how many days. There is no AI service: the app has no backend.
 const SUGGESTIONS = [
-  [/job|sde|interview|career/i, 'Career', 'Resume and applications', ['Apply to 10 companies', 'Do 1 mock interview'], ['Solve 1 coding problem', '45 minutes of study']],
-  [/fit|run|weight|health|strong|yoga|stretch/i, 'Fitness', 'Build the habit', ['Move 3 times', 'Plan home meals'], ['10 minutes stretching']],
-  [/save|money|spend|shop|budget/i, 'Finance', 'Save the first amount', ['Cook 3 dinners', 'One online order day only'], ['Note what you spent']],
-  [/kannada|english|language|speak|learn/i, 'Learning', 'Learn the basics', ['1 conversation with a person', 'Revise the week’s words'], ['15 minutes practice']],
+  {
+    words: /job|sde|interview|career/i,
+    category: 'Career',
+    month: 'Resume and applications',
+    weekly: [['Apply to 10 companies', 1], ['Do 1 mock interview', 1]],
+    daily: ['Solve 1 coding problem', '45 minutes of study'],
+    once: ['Update the resume'],
+  },
+  {
+    words: /fit|run|weight|health|strong|yoga|stretch|swim|gym/i,
+    category: 'Fitness',
+    month: 'Build the habit',
+    weekly: [['Exercise', 3], ['Plan home meals', 1]],
+    daily: ['10 minutes stretching'],
+    once: ['Get the shoes and clothes ready'],
+  },
+  {
+    words: /save|money|spend|shop|budget|buy|house|flat/i,
+    category: 'Finance',
+    month: 'Save the first amount',
+    weekly: [['Cook dinner at home', 3], ['Order online on one day only', 1]],
+    daily: ['Note what you spent'],
+    once: ['Decide how much, and by when'],
+  },
+  {
+    words: /kannada|english|spanish|french|german|hindi|language|speak/i,
+    category: 'Learning',
+    month: 'Learn the basics',
+    weekly: [['1 conversation with a person', 1], ['Revise the week’s words', 1]],
+    daily: ['15 minutes practice'],
+    once: ['Pick a course or an app'],
+  },
+  {
+    words: /learn|study|course|exam|play|read/i,
+    category: 'Learning',
+    month: 'Finish the first part',
+    weekly: [['Finish one lesson', 2]],
+    daily: ['15 minutes practice'],
+    once: ['Pick a course, a book or a teacher'],
+  },
 ]
 
+const ANY_GOAL = {
+  category: 'Personal',
+  month: 'Take the first steps',
+  weekly: [['One hour on it', 1]],
+  daily: ['15 minutes on it'],
+  once: ['Write down the first three steps'],
+}
+
+// `steps` holds a list of { text, times } for each of STEP_KINDS.
 export function suggestSteps(title) {
-  const found = SUGGESTIONS.find(([words]) => words.test(title))
-  const [, category, month, weekly, daily] =
-    found ?? [null, 'Personal', 'First month: build the habit', ['Do it 3 times', 'Review on Sunday'], ['15 minutes on it']]
+  const { category, month, weekly, daily, once } = SUGGESTIONS.find(({ words }) => words.test(title)) ?? ANY_GOAL
   // Each step is listed among all your goals, so it names the one it serves.
-  const named = (steps) => steps.map((step) => `${title.trim()}: ${step}`.slice(0, 100))
-  return { category, month, weekly: named(weekly), daily: named(daily) }
+  const named = (text, times = 1) => ({ text: `${title.trim()}: ${text}`.slice(0, 100), times })
+  return {
+    category,
+    month,
+    steps: {
+      weekly: weekly.map(([text, times]) => named(text, times)),
+      daily: daily.map((text) => named(text)),
+      once: once.map((text) => named(text)),
+    },
+  }
 }
 
 // Rows for the plan form: the suggestions, then the steps you added yourself, which
@@ -29,7 +86,22 @@ export function suggestSteps(title) {
 export function stepRows(suggested, rows, max) {
   const own = rows.filter((row) => row.own && row.text.trim())
   const room = max - own.filter((row) => row.on).length
-  return [...suggested.map((text, index) => ({ text, on: index < room })), ...own]
+  return [...suggested.map((step, index) => ({ ...step, on: index < room })), ...own]
+}
+
+// The ticked rows with a name, as steps: daily ones first, then weekly, then once.
+export function pickedSteps(rows) {
+  return ['daily', 'weekly', 'once'].flatMap((frequency) =>
+    rows[frequency]
+      .filter((row) => row.on && row.text.trim())
+      .map((row) => ({ ...row, text: row.text.trim(), frequency })),
+  )
+}
+
+// A big goal's steps in the order you gave them. They are saved last first, and one
+// may have been deleted since.
+export function stepsOf(plan, goals) {
+  return [...plan.goalIds].reverse().flatMap((id) => goals.find((goal) => goal.id === id) ?? [])
 }
 
 // The order matches the pictures in components/VisionArt.jsx.
@@ -91,25 +163,40 @@ export function pointsFor(goodDays) {
   return { points, level: 1 + Math.floor(points / 100) }
 }
 
-// Each plan with its picture and progress: weekly steps done this week plus daily
-// steps done today. `stepIds` are the goals that still exist, `doneIds` those done.
-// Cards made before plans and pictures were linked match by title. `loose` are the
-// pictures with no plan.
-export function joinBigGoals(plans, cards, stepIds, doneIds, weekKey) {
+// Each plan with its picture and how many of its steps are done: weekly ones this
+// week, daily ones today, and one-time ones at all. `goals` are the steps that count
+// now, `doneIds` those done. Cards made before plans and pictures were linked match by
+// title. `loose` are the pictures with no plan.
+export function joinBigGoals(plans, cards, goals, doneIds, weekKey) {
   const used = new Set()
   const bigGoals = plans.map((plan) => {
     const card =
       cards.find((item) => item.planId === plan.id) ??
       cards.find((item) => !item.planId && !used.has(item.id) && item.title === plan.title.slice(0, 60))
     if (card) used.add(card.id)
-    const steps = plan.goalIds.filter((id) => stepIds.includes(id))
+    const count = (frequency) => {
+      const steps = goals.filter((goal) => goal.frequency === frequency && plan.goalIds.includes(goal.id))
+      return { done: steps.filter((goal) => doneIds.has(goal.id)).length, total: steps.length }
+    }
+    // Older plans keep their weekly steps as texts.
+    const week = count('weekly')
     return {
       plan,
       theme: card?.theme ?? suggestTheme(plan.title),
       cardId: card?.id ?? null,
-      done: (plan.done[weekKey]?.length ?? 0) + steps.filter((id) => doneIds.has(id)).length,
-      total: plan.weekly.length + steps.length,
+      week: { done: week.done + (plan.done[weekKey]?.length ?? 0), total: week.total + plan.weekly.length },
+      today: count('daily'),
+      once: count('once'),
     }
   })
   return { bigGoals, loose: cards.filter((card) => !used.has(card.id)) }
+}
+
+// ['This week 2 of 3', 'Today 0 of 1']: the same numbers as on the big goal's own
+// page, but at most two of them.
+export function stepsDone({ week, today, once }) {
+  return [['This week', week], ['Today', today], ['Just once', once]]
+    .filter(([, { total }]) => total > 0)
+    .slice(0, 2)
+    .map(([label, { done, total }]) => `${label} ${done} of ${total}`)
 }

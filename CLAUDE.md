@@ -33,6 +33,8 @@ alphabet (`utils/groupCode.js`).
   `toISOString()` for a date key.
 - Weeks run Monday to Sunday. A weekly goal is done once `timesPerWeek` days that week have a
   record (once if unset).
+- A goal with frequency `once` (only steps of a big goal) is finished by its tick: `setGoalTick` saves
+  the record and the status together. Week, Month, the check-in and streaks leave it out.
 - Daily minimum: up to 3 personal daily goals with `coreSince`/`coreUntil` dates. On days it has
   goals, only they count for the personal streak (`utils/minimum.js`).
 - Counter goals (`utils/counters.js`) keep an amount per date; week and month totals are sums.
@@ -51,8 +53,10 @@ alphabet (`utils/groupCode.js`).
 - A plan is a big goal. Its picture is a `vision` card with `planId` (older cards match by
   title); cards without a plan are picture only.
 - Planner to-dos, plans, the vision board and the period log are private and never affect
-  streaks. A plan's steps are ordinary goals (`goalIds`, up to 3 daily and 5 weekly); deleting the plan
-  asks whether to delete them too. Older plans keep weekly steps as texts (`weekly`, `done`).
+  streaks. A plan's steps are ordinary goals (`goalIds`, last step first; limits in `STEP_KINDS`);
+  deleting the plan asks whether to delete them too. Older plans keep weekly steps as texts (`weekly`,
+  `done`).
+- Unfinished to-dos of the last 30 days show under today; ticking or starring one moves it to today.
 - Points and levels are computed from good days; the group leaderboard shows the same week percent
   as the deal (`weekResult`).
 - Group goals have no dates of their own; they take the group's (`withDates`). Old groups have
@@ -72,13 +76,14 @@ alphabet (`utils/groupCode.js`).
   `<select>`. No UI library.
 - From 1024px wide a page never scrolls: put its parts in `.columns` > `.column`; only a column may
   scroll. Check new UI at phone width and at 1536×730.
+- A change the user will see is shown first with `/acc-what-changes`, and built once they approve it.
 
 ## Verify
 
 ```bash
 npm run lint
 npm test             # stats unit tests
-npm run test:rules   # rules tests on the emulator, needs Java 21+
+npm run test:rules   # rules tests on the emulator: only when the user asks for it
 npm run build
 ```
 

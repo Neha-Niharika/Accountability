@@ -2,11 +2,12 @@
 // around. It is remembered in localStorage, so it also survives a reload.
 import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../hooks/useAuth'
-import { getFirestoreErrorMessage } from '../services/goalService'
-import { markGoalDone } from '../services/progressService'
-import { addSession, getSessions } from '../services/sessionService'
+import { getFirestoreErrorMessage, getGoal, setGoalTick } from '../services/goalService'
+import { getProgressDatesBetween } from '../services/progressService'
+import { addSession } from '../services/sessionService'
 import { toDateKey } from '../utils/dates'
-import { MIN_LOGGED_MINUTES, MINUTES_TO_TICK, nextMode, secondsFor } from '../utils/timer'
+import { isGoalDueOn } from '../utils/progress'
+import { MIN_LOGGED_MINUTES, nextMode, secondsFor } from '../utils/timer'
 import { TimerContext } from './TimerContext'
 
 const START = {
@@ -21,6 +22,7 @@ const START = {
   auto: false,
   pending: [], // finished sessions not saved yet
   hidden: false, // the clock at the top of the other pages was closed
+  ask: null, // the goal to ask about after a session: { id, title, date }
 }
 
 function read(key) {
@@ -56,6 +58,8 @@ export function TimerProvider({ children }) {
   const [saved, setSaved] = useState(0)
   const [ticked, setTicked] = useState(null)
   const saving = useRef(false)
+  const ended = useRef(null) // the `endAt` that `finish` has handled
+  const change = (values) => setTimer((previous) => ({ ...previous, ...values }))
 
   useEffect(() => {
     localStorage.setItem(key, JSON.stringify(timer))
@@ -67,7 +71,41 @@ export function TimerProvider({ children }) {
     return { date, minutes, goalId: timer.goalId, label: timer.label }
   }
 
-  // Save sessions, then tick the goal once the day's focus on it is enough.
+  // The goal, or null if it can't be ticked for that day: ticked already, finished,
+  // deleted, or outside its dates.
+  async function goalToTick(goalId, date) {
+    const [goal, dates] = await Promise.all([
+      getGoal(user.uid, goalId),
+      getProgressDatesBetween(user.uid, goalId, date, date),
+    ])
+    return goal && dates.length === 0 && isGoalDueOn(goal, date) ? goal : null
+  }
+
+  // The end of a session on a goal is the moment to tick it, so ask.
+  async function askToTick({ goalId, date }) {
+    const goal = await goalToTick(goalId, date)
+    if (goal) change({ ask: { id: goal.id, title: goal.title, date } })
+  }
+
+  async function answer(tick) {
+    const { ask } = timer
+    change({ ask: null })
+    setMessage('')
+    if (!tick) return
+    try {
+      // The question may have waited a while, so look at the goal again.
+      const goal = await goalToTick(ask.id, ask.date)
+      if (!goal) return setMessage(`“${ask.title}” was already ticked, finished or deleted.`)
+      await setGoalTick(user.uid, goal, ask.date, true)
+      setTicked({ goalId: ask.id, date: ask.date })
+      setMessage(`“${ask.title}” is ticked.`)
+    } catch (firestoreError) {
+      change({ ask })
+      setMessage(getFirestoreErrorMessage(firestoreError))
+    }
+  }
+
+  // Save sessions, then ask about the goal they were for.
   async function save(sessions) {
     if (saving.current || sessions.length === 0) return
     saving.current = true
@@ -76,19 +114,8 @@ export function TimerProvider({ children }) {
         await addSession(user.uid, entry)
         setTimer((previous) => ({ ...previous, pending: previous.pending.filter((other) => other !== entry) }))
         setMessage(`${entry.minutes} focus minutes added.`)
-        if (entry.goalId) {
-          const sameDay = await getSessions(user.uid, entry.date, entry.date)
-          const minutes = sameDay.filter((other) => other.goalId === entry.goalId).reduce((sum, other) => sum + other.minutes, 0)
-          if (minutes >= MINUTES_TO_TICK) {
-            // Already ticked, or the goal isn't running that day: nothing to do.
-            await markGoalDone(user.uid, entry.goalId, entry.date)
-              .then(() => {
-                setTicked({ goalId: entry.goalId, date: entry.date })
-                setMessage(`${entry.label} ticked for the day.`)
-              })
-              .catch(() => {})
-          }
-        }
+        // The minutes are saved by now, so a failure here isn't worth a message.
+        if (entry.goalId) await askToTick(entry).catch(() => {})
         setSaved((count) => count + 1)
       }
     } catch (firestoreError) {
@@ -105,6 +132,9 @@ export function TimerProvider({ children }) {
   }
 
   function finish() {
+    // On a busy phone the clock can tick once more before the new state is shown.
+    if (ended.current === timer.endAt) return
+    ended.current = timer.endAt
     // Another open tab may have handled this already.
     const stored = read(key)
     if (stored.endAt !== timer.endAt) return setTimer(stored)
@@ -129,8 +159,6 @@ export function TimerProvider({ children }) {
     }, 500)
     return () => clearInterval(interval)
   })
-
-  const change = (values) => setTimer((previous) => ({ ...previous, ...values }))
 
   function reset(mode = timer.mode, preset = timer.preset) {
     change({ mode, preset, left: secondsFor(preset, mode), endAt: null })
@@ -158,6 +186,7 @@ export function TimerProvider({ children }) {
       record(minutes, toDateKey(new Date()))
     },
     retry: () => save(timer.pending),
+    answer,
     setOptions: change,
   }
 

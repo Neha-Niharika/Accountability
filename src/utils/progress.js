@@ -11,6 +11,11 @@ export function isGoalDueOn(goal, dateKey) {
   )
 }
 
+// A one-time goal finished since `date` (a Date), by its tick or with "Finish this goal".
+export function isFinishedSince(goal, date) {
+  return goal.frequency === 'once' && goal.status === 'completed' && goal.updatedAt >= date
+}
+
 // How many different days of one week have a record.
 export function weekCount(doneDates, weekStartKey, weekEndKey) {
   return [...doneDates].filter((date) => date >= weekStartKey && date <= weekEndKey).length
@@ -29,6 +34,8 @@ export function isWeekMet(goal, doneDates, weekStartKey, weekEndKey) {
 // Daily goals need a record for today. Weekly goals need enough days from
 // Monday (weekStartKey) to today.
 export function isDoneForPeriod(goal, doneDates, todayKey, weekStartKey) {
+  // Something you do once is finished by its tick, so it is done for good.
+  if (goal.frequency === 'once') return goal.status === 'completed'
   if (goal.frequency === 'weekly') {
     // Records can't be in the future, so today is as good as the week's end.
     const weekEndKey = toDateKey(addDays(parseDateKey(weekStartKey), 6))

@@ -1,12 +1,13 @@
-// Big goals in the List view of Goals: picture, this month and progress.
+// Big goals in the List view of Goals: picture, this month and the steps done.
 import { Link } from 'react-router-dom'
+import { stepsDone } from '../utils/planning'
 import VisionArt from './VisionArt'
 
 function PlanList({ bigGoals }) {
   return (
     <section className="plan-list">
       <h2 className="section-title">Big goals</h2>
-      {bigGoals.map(({ plan, theme, done, total }) => (
+      {bigGoals.map(({ plan, theme, ...steps }) => (
         <Link key={plan.id} to={`/plans/${plan.id}`} className="card plan-row">
           <span className="plan-thumb">
             <VisionArt theme={theme} />
@@ -14,7 +15,7 @@ function PlanList({ bigGoals }) {
           <span className="plan-row-text">
             <strong>{plan.title}</strong>
             <span className="muted">{plan.month}</span>
-            <progress className="counter-progress" value={done} max={total || 1} aria-label={`${done} of ${total} steps done`} />
+            <span className="plan-row-steps">{stepsDone(steps).join(' · ')}</span>
           </span>
         </Link>
       ))}

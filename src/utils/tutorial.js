@@ -34,7 +34,7 @@ export const STEPS = [
   {
     since: 4,
     title: 'Plan a big goal',
-    text: 'On Goals, tap New goal with a plan. Keep the suggested steps, change them or add your own. Each step becomes a daily or weekly goal, so it is in your list and on Home too.',
+    text: 'On Goals, tap New goal with a plan. Keep the suggested steps, change them or add your own. Each step becomes a goal, so it is in your list and on Home too. Edit steps on its page changes them later.',
     link: ['/plans/new', 'Plan a big goal'],
   },
   {

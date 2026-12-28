@@ -93,7 +93,7 @@ export function validateGoal({ title, description, category, frequency, timesPer
     errors.category = 'Choose a category.'
   }
 
-  if (!Object.hasOwn(FREQUENCY_LABELS, frequency)) {
+  if (!Object.hasOwn(FREQUENCY_LABELS, frequency) && frequency !== 'once') {
     errors.frequency = 'Choose how often.'
   }
 

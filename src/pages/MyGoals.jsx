@@ -22,10 +22,15 @@ function MyGoals() {
   // browser's back button can change it, and a refresh keeps it.
   const [searchParams, setSearchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  // The board comes first. A status filters the list, so it opens that.
-  const board = searchParams.get('view') !== 'list' && !statusParam
+  // A status filters the list, so it opens that.
+  const view = statusParam ? 'list' : searchParams.get('view')
   const today = useToday()
   const big = useBigGoals(user.uid, goals, toDateKey(today), toDateKey(startOfWeek(today)))
+  // The board comes first, unless it is empty and you have goals for the list.
+  const boardEmpty = big.bigGoals.length + big.loose.length === 0
+  const board = view ? view !== 'list' : !(boardEmpty && goals.length > 0)
+  // Without a choice in the address, that is only known once both are loaded.
+  const undecided = !view && (loading || big.loading)
   const filter = Object.hasOwn(STATUS_LABELS, statusParam ?? '') ? statusParam : 'all'
 
   function setFilter(value) {
@@ -35,7 +40,7 @@ function MyGoals() {
   // Derived from state on each render; no need to store it separately.
   const visibleGoals = filter === 'all' ? goals : goals.filter((goal) => goal.status === filter)
   // Then "Create your first goal" is the page's one red button.
-  const noGoals = !board && !loading && !error && goals.length === 0
+  const noGoals = !undecided && !board && !loading && !error && goals.length === 0
 
   return (
     <>
@@ -49,20 +54,23 @@ function MyGoals() {
       {message && <p className="status status-success page-status">{message}</p>}
 
       <div className="segmented" role="group" aria-label="Goals view">
-        <button type="button" className="segmented-option" aria-pressed={board} onClick={() => setSearchParams({})}>
+        <button type="button" className="segmented-option" aria-pressed={!undecided && board} onClick={() => setSearchParams({ view: 'board' })}>
           Board
         </button>
-        <button type="button" className="segmented-option" aria-pressed={!board} onClick={() => setSearchParams({ view: 'list' })}>
+        <button type="button" className="segmented-option" aria-pressed={!undecided && !board} onClick={() => setSearchParams({ view: 'list' })}>
           List
         </button>
       </div>
 
       {big.error && <p className="status status-error">{big.error}</p>}
+      {undecided ? (
+        <p className="page-loading">Loading your goals…</p>
+      ) : (
       <div className={board ? 'column' : 'columns goals-columns'}>
       {!board && <div className="column">{!big.loading && <PlanList bigGoals={big.bigGoals} />}</div>}
 
       <div className="column">
-      {!board && <h2 className="section-title">Daily and weekly goals</h2>}
+      {!board && <h2 className="section-title">All goals and steps</h2>}
 
       {board ? (
         big.loading || loading ? (
@@ -113,6 +121,7 @@ function MyGoals() {
       )}
       </div>
       </div>
+      )}
     </>
   )
 }

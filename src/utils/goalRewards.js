@@ -25,6 +25,11 @@ export function planProgress(plan, goals, doneDatesByGoal, startKey) {
 
   // Up to the end date, not only up to today: that is the whole way.
   for (const goal of goals) {
+    if (goal.frequency === 'once') {
+      total += 1
+      done += goal.status === 'completed' ? 1 : 0
+      continue
+    }
     const stats = periodStats(goal, doneDatesByGoal.get(goal.id) ?? new Set(), startKey, endKey, endKey)
     total += stats.due
     done += stats.done

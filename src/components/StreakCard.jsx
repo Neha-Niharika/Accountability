@@ -65,6 +65,9 @@ function StreakCard({ current, freezes, done, total, week, hasMinimum, level, po
       <p className="streak-card-small streak-card-more">
         Level {level} · {points} points · {freezes} freeze{freezes === 1 ? '' : 's'} saved
       </p>
+      <p className="streak-card-help streak-card-more">
+        A good day gives 20 points, and 100 points are a level. Every 7 good days save a freeze, which covers a day you miss.
+      </p>
       {/* Only on phones. It covers the card, so a tap anywhere on it works. */}
       <button
         type="button"

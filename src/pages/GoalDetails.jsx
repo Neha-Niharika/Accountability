@@ -26,6 +26,7 @@ function GoalDetails() {
   const [message, setMessage] = useFlashMessage()
   const [actionError, setActionError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [restarts, setRestarts] = useState(0)
 
   async function handleToggleStatus() {
     const nextStatus = goal.status === 'active' ? 'completed' : 'active'
@@ -33,9 +34,10 @@ function GoalDetails() {
     setActionError('')
     setBusy(true)
     try {
-      await setGoalStatus(user.uid, goal.id, nextStatus)
+      await setGoalStatus(user.uid, goal, nextStatus)
       // Update our copy so the page reflects the change without reloading.
       setGoal({ ...goal, status: nextStatus, updatedAt: new Date() })
+      if (nextStatus === 'active') setRestarts((count) => count + 1)
       setMessage(nextStatus === 'completed' ? 'Goal finished. Well done!' : 'Goal is active again.')
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
@@ -74,6 +76,22 @@ function GoalDetails() {
       />
     )
   }
+
+  // Under the goal's details. On a phone they come after its progress instead, so
+  // you meet "Mark done" before "Delete".
+  const actions = (
+    <>
+      <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={busy}>
+        Delete
+      </button>
+      <Link to={`/goals/${goal.id}/edit`} className="btn btn-secondary">
+        Edit
+      </Link>
+      <button type="button" className="btn btn-secondary" onClick={handleToggleStatus} disabled={busy}>
+        {goal.status === 'active' ? 'Finish this goal' : 'Start it again'}
+      </button>
+    </>
+  )
 
   return (
     <>
@@ -119,20 +137,12 @@ function GoalDetails() {
             <dd>{goal.updatedAt ? timestampFormatter.format(goal.updatedAt) : '—'}</dd>
           </dl>
 
-          <div className="form-actions">
-            <button type="button" className="btn btn-danger" onClick={handleDelete} disabled={busy}>
-              Delete
-            </button>
-            <Link to={`/goals/${goal.id}/edit`} className="btn btn-secondary">
-              Edit
-            </Link>
-            <button type="button" className="btn btn-secondary" onClick={handleToggleStatus} disabled={busy}>
-              {goal.status === 'active' ? 'Finish this goal' : 'Start it again'}
-            </button>
-          </div>
+          <div className="form-actions not-on-phones">{actions}</div>
         </div>
 
-        <GoalProgress goal={goal} />
+        {/* Starting a one-time goal again removes its tick, so a new key loads the history again. */}
+        <GoalProgress key={restarts} goal={goal} onStatus={(status) => setGoal({ ...goal, status, updatedAt: new Date() })} />
+        <div className="form-actions only-on-phones">{actions}</div>
       </div>
     </>
   )

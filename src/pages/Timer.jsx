@@ -6,12 +6,11 @@ import { useLoad } from '../hooks/useLoad'
 import { useTimer } from '../hooks/useTimer'
 import { useToday } from '../hooks/useToday'
 import { getSessions } from '../services/sessionService'
-import { toDateKey } from '../utils/dates'
+import { formatDateKey, toDateKey } from '../utils/dates'
 import { isGoalDueOn } from '../utils/progress'
 import {
   DAILY_SESSION_GOAL,
   formatClock,
-  MINUTES_TO_TICK,
   MODES,
   PRESETS,
   SESSIONS_PER_LONG_BREAK,
@@ -28,7 +27,7 @@ function Timer() {
     error,
   } = useLoad(`sessions|${user.uid}|${todayKey}|${timer.saved}`, () => getSessions(user.uid, todayKey, todayKey), [])
 
-  const choices = goals.filter((goal) => goal.frequency === 'daily' && isGoalDueOn(goal, todayKey))
+  const choices = goals.filter((goal) => isGoalDueOn(goal, todayKey))
   const minutes = sessions.reduce((sum, session) => sum + session.minutes, 0)
   const clock = formatClock(timer.left)
   const inCycle = timer.rounds % SESSIONS_PER_LONG_BREAK
@@ -44,10 +43,23 @@ function Timer() {
         <h1>Focus timer</h1>
       </div>
 
-      {timer.message && (
-        <p className="status status-info" role="status">
+      {timer.message && !timer.ask && (
+        <p className="status status-info page-status" role="status">
           {timer.message}
         </p>
+      )}
+      {timer.ask && (
+        <section className="card tick-question" role="status">
+          <p>
+            {timer.message} Tick <strong>{timer.ask.title}</strong> for {timer.ask.date === todayKey ? 'today' : formatDateKey(timer.ask.date)}?
+          </p>
+          <button type="button" className="btn btn-dark btn-small" onClick={() => timer.answer(true)}>
+            Tick it
+          </button>
+          <button type="button" className="btn btn-secondary btn-small" onClick={() => timer.answer(false)}>
+            Not yet
+          </button>
+        </section>
       )}
       {timer.pending.length > 0 && (
         <button type="button" className="btn btn-secondary btn-block timer-retry" onClick={timer.retry}>
@@ -126,9 +138,7 @@ function Timer() {
             ))}
           </Select>
         </div>
-        <p className="muted">
-          {MINUTES_TO_TICK} minutes on a goal in a day ticks it for you.
-        </p>
+        <p className="muted">Choose a goal to tick it here when the time is up.</p>
         <div className="segmented" role="group" aria-label="Focus and break minutes">
           {PRESETS.map((preset, index) => (
             <button

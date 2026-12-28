@@ -1,6 +1,4 @@
-# Next phases: design (waiting for approval)
-
-Sample screens: [mockups/next-phases.html](mockups/next-phases.html). No app code has changed.
+# Next phases: design (approved and built)
 
 ## What changes from today
 Personal rewards are now earned from the streak and computed, not stored (`CLAUDE.md`, Domain rules;
