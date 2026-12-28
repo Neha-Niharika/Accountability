@@ -1,0 +1,415 @@
+<!doctype html>
+<!-- Each change in changes.js, with the app as it is now beside the app with the change.
+     build.mjs in .claude/skills/acc-what-changes copies this page to docs/mockups. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>What changes: now and new</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        display: grid;
+        grid-template-columns: 356px minmax(0, 1fr);
+        gap: 28px;
+        height: 100vh;
+        margin: 0;
+        padding: 20px 28px;
+        overflow: hidden;
+        background: #eeebe3;
+        color: #171e19;
+        font: 400 15px/1.45 Nunito, sans-serif;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: 24px;
+        font-weight: 800;
+        line-height: 1.2;
+      }
+
+      h2 {
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      :focus-visible {
+        outline: 3px solid #171e19;
+        outline-offset: 2px;
+      }
+
+      .muted {
+        color: #56655f;
+      }
+
+      /* ---- The list of changes ---- */
+      nav {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+
+      nav > .muted {
+        margin: 4px 0 12px;
+      }
+
+      ol {
+        flex: 1;
+        min-height: 0;
+        margin: 0 -8px;
+        padding: 4px 8px;
+        overflow-y: auto;
+        list-style: none;
+        scrollbar-width: thin;
+      }
+
+      li button {
+        display: flex;
+        gap: 12px;
+        align-items: baseline;
+        width: 100%;
+        margin-bottom: 3px;
+        padding: 7px 14px;
+        border: 1px solid transparent;
+        border-radius: 14px;
+        background: none;
+        text-align: left;
+        font-weight: 600;
+      }
+
+      li button:hover {
+        border-color: #b7c6c2;
+      }
+
+      li span {
+        flex: none;
+        width: 18px;
+        color: #56655f;
+        font-weight: 400;
+        font-variant-numeric: tabular-nums;
+      }
+
+      li [aria-current='true'] {
+        background: #171e19;
+        color: #fff;
+      }
+
+      li [aria-current='true'] span {
+        color: #b7c6c2;
+      }
+
+      /* ---- The two versions ---- */
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 14px;
+        min-width: 0;
+        min-height: 0;
+      }
+
+      header {
+        display: flex;
+        gap: 24px;
+        align-items: flex-start;
+        justify-content: space-between;
+        min-height: 76px;
+      }
+
+      .try {
+        margin-top: 4px;
+        max-width: 70ch;
+      }
+
+      .switches {
+        display: flex;
+        flex: none;
+        gap: 12px;
+      }
+
+      .switch {
+        display: flex;
+        flex: none;
+        padding: 4px;
+        border-radius: 999px;
+        background: #fff;
+      }
+
+      .switch button {
+        min-height: 36px;
+        padding: 0 18px;
+        border: none;
+        border-radius: 999px;
+        background: none;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .switch [aria-pressed='true'] {
+        background: #171e19;
+        color: #fff;
+      }
+
+      .stage {
+        display: flex;
+        gap: clamp(16px, 2vw, 36px);
+        justify-content: center;
+        min-height: 0;
+      }
+
+      figure {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        min-height: 0;
+        margin: 0;
+      }
+
+      figcaption {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 8px;
+        font-weight: 700;
+      }
+
+      figcaption a {
+        color: #56655f;
+        font-size: 13px;
+        font-weight: 400;
+      }
+
+      .screen {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        border: 8px solid #171e19;
+        border-radius: 34px;
+        background: #eeebe3;
+      }
+
+      iframe {
+        display: block;
+        width: 390px;
+        height: 100%;
+        border: none;
+        background: #eeebe3;
+        transform-origin: 0 0;
+        transition: opacity 0.15s;
+      }
+
+      /* Until the next page is there, so the previous one isn't taken for it. */
+      .loading iframe {
+        opacity: 0;
+        transition: none;
+      }
+
+      .computer .screen {
+        flex: none;
+        border-width: 6px;
+        border-radius: 16px;
+      }
+
+      /* Two computer screens side by side would be too small to read. */
+      .computer figure:not(.shown) {
+        display: none;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      @media (max-width: 1100px) {
+        body {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+          overflow: auto;
+        }
+
+        header,
+        .stage {
+          flex-wrap: wrap;
+          gap: 16px 24px;
+        }
+
+        .screen {
+          flex: none;
+          height: 640px;
+        }
+      }
+
+      /* On a phone each version is as wide as the phone itself. */
+      @media (max-width: 480px) {
+        body {
+          padding: 20px 16px;
+        }
+
+        .switches {
+          flex: 0 1 auto;
+          flex-wrap: wrap;
+        }
+
+        figure {
+          margin: 0 -16px;
+        }
+
+        figcaption {
+          padding: 0 16px;
+        }
+
+        .phone .screen {
+          width: 100vw;
+          border-width: 6px 0;
+          border-radius: 0;
+        }
+
+        .phone iframe {
+          width: 100%;
+        }
+
+        .computer figure {
+          margin: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav aria-label="Changes">
+      <h1>What changes</h1>
+      <p class="muted">Your app now, and with the change. Made-up data.</p>
+      <ol id="list"></ol>
+    </nav>
+    <main>
+      <header>
+        <div>
+          <h2 id="title"></h2>
+          <p id="text" class="try"></p>
+          <p id="try" class="try muted"></p>
+        </div>
+        <div class="switches">
+          <div class="switch" role="group" aria-label="Version" id="versions">
+            <button type="button" data-version="now">Now</button>
+            <button type="button" data-version="new">With the change</button>
+          </div>
+          <div class="switch" role="group" aria-label="Screen size">
+            <button type="button" data-size="phone">Phone</button>
+            <button type="button" data-size="computer">Computer</button>
+          </div>
+        </div>
+      </header>
+      <div class="stage" id="stage">
+        <figure data-kind="now">
+          <figcaption>
+            <span>Now</span>
+            <a target="_blank" rel="noopener">Open in a tab</a>
+          </figcaption>
+          <div class="screen"><iframe title="The app now"></iframe></div>
+        </figure>
+        <figure data-kind="new">
+          <figcaption>
+            <span>With the change</span>
+            <a target="_blank" rel="noopener">Open in a tab</a>
+          </figcaption>
+          <div class="screen"><iframe title="The app with the change"></iframe></div>
+        </figure>
+      </div>
+    </main>
+    <script src="changes.js"></script>
+    <script>
+      const find = (id) => document.getElementById(id)
+      const figures = [...document.querySelectorAll('figure')]
+      let picked = 'phone' // the size you chose with the buttons
+      let size = picked
+      let version = 'new' // in the computer view, which shows one at a time
+      let visit = 0
+      const narrow = matchMedia('(max-width: 1100px)') // the list is above, not beside
+
+      CHANGES.forEach(({ title }, index) => {
+        const item = document.createElement('li')
+        const button = document.createElement('button')
+        const number = document.createElement('span')
+        button.type = 'button'
+        number.textContent = index + 1
+        button.append(number, title)
+        button.onclick = () => {
+          show(index)
+          if (narrow.matches) find('title').scrollIntoView({ block: 'start' })
+        }
+        item.append(button)
+        find('list').append(item)
+      })
+
+      function show(index) {
+        const change = CHANGES[index]
+        find('title').textContent = change.title
+        find('text').textContent = change.text
+        find('try').textContent = change.how ?? ''
+        find('try').hidden = !change.how
+        ;[...find('list').children].forEach((item, at) => item.firstChild.setAttribute('aria-current', at === index))
+        visit += 1
+        for (const figure of figures) {
+          const page = `${figure.dataset.kind}.html?${change.options ?? ''}`
+          figure.querySelector('a').href = `${page}#${change.page}`
+          figure.classList.add('loading')
+          // Another address each time, so the page starts afresh. Replacing keeps the
+          // browser's Back button for this page.
+          figure.querySelector('iframe').contentWindow.location.replace(`${page}&visit=${visit}#${change.page}`)
+        }
+        size = change.size ?? picked
+        fit()
+      }
+
+      for (const figure of figures) {
+        figure.querySelector('iframe').onload = () => figure.classList.remove('loading')
+      }
+
+      // The computer view is a whole 1536 by 730 window, made smaller to fit.
+      function fit() {
+        const computer = size === 'computer'
+        find('stage').className = `stage ${size}`
+        find('versions').hidden = !computer
+        document.querySelectorAll('.switch button').forEach((button) => {
+          button.setAttribute('aria-pressed', [size, version].includes(button.dataset.size ?? button.dataset.version))
+        })
+        const room = find('stage').getBoundingClientRect()
+        const scale = Math.min((room.width - 12) / 1536, narrow.matches ? 1 : (room.height - 44) / 730)
+        for (const figure of figures) {
+          figure.classList.toggle('shown', figure.dataset.kind === version)
+          const screen = figure.querySelector('.screen')
+          const frame = figure.querySelector('iframe')
+          Object.assign(frame.style, computer ? { width: '1536px', height: '730px', transform: `scale(${scale})` } : { width: '', height: '', transform: '' })
+          Object.assign(screen.style, computer ? { width: `${1536 * scale + 12}px`, height: `${730 * scale + 12}px` } : { width: '', height: '' })
+        }
+      }
+
+      document.querySelectorAll('.switch button').forEach((button) => {
+        button.onclick = () => {
+          if (button.dataset.size) size = picked = button.dataset.size
+          version = button.dataset.version ?? version
+          fit()
+        }
+      })
+      addEventListener('resize', fit)
+      show(0)
+    </script>
+  </body>
+</html>
