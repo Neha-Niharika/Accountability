@@ -14,8 +14,9 @@ const GROUPS = 'Groups'
 // Usage: const { entries, setEntryDone, loading, error, groupsError } =
 //          useGoalEntries(uid, goals, loadFromKey, loadToKey)
 export function useGoalEntries(uid, goals, loadFromKey, loadToKey) {
-  // Completed goals are finished, so they don't count against any period.
-  const personalGoals = goals.filter((goal) => goal.status === 'active')
+  // Completed goals are finished, so they don't count against any period. Neither does
+  // something you do once: Week and Month show what repeats.
+  const personalGoals = goals.filter((goal) => goal.status === 'active' && goal.frequency !== 'once')
   const { doneDatesByGoal, updateDoneDates, loading: progressLoading, error } = useProgressRange(
     uid,
     personalGoals.map((goal) => goal.id),

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { getFirestoreErrorMessage, getGoals } from '../services/goalService'
 
 // Loads the user's goals once when the component mounts.
-// Usage: const { goals, loading, error } = useGoals(user.uid)
+// Usage: const { goals, setGoals, loading, error } = useGoals(user.uid)
+// `setGoals` changes the loaded copy after a save, without reloading.
 export function useGoals(uid) {
   const [goals, setGoals] = useState([])
   const [loading, setLoading] = useState(true)
@@ -29,5 +30,5 @@ export function useGoals(uid) {
     }
   }, [uid])
 
-  return { goals, loading, error }
+  return { goals, setGoals, loading, error }
 }

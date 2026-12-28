@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom'
 import { frequencyLabel } from '../utils/constants'
 import { CategoryIcon, CheckIcon } from './Icons'
+import MinimumTag from './MinimumTag'
 
 // One goal in the dashboard feed, with a round check button on the right.
 // `doneToday`: there is a record for today, so the check can be undone here.
 // `done`: nothing more to do today. `daysThisWeek` is shown for goals done
 // several days a week.
 // Group goals pass `to` (their group page) and `label` (the group's name).
-// `purpose` is the big goal a daily step serves.
-function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to = `/goals/${goal.id}`, label = goal.category, purpose }) {
+// `purpose` is the big goal a step serves. `minimum`: it is in your daily minimum.
+// `lastChance`: the week can't be met without today.
+function TodayGoalItem({
+  goal, done, doneToday, busy, daysThisWeek, onToggle, purpose, minimum, lastChance,
+  to = `/goals/${goal.id}`, label = goal.category,
+}) {
   // A weekly goal done on an earlier day is undone from its details page.
   const doneEarlierThisWeek = done && !doneToday
 
@@ -28,11 +33,13 @@ function TodayGoalItem({ goal, done, doneToday, busy, daysThisWeek, onToggle, to
         </Link>
         <span className="feed-item-meta">
           {label} · {frequencyLabel(goal)}
-          {goal.timesPerWeek > 1 && ` · ${daysThisWeek} of ${goal.timesPerWeek} this week`}
+          {goal.timesPerWeek > 1 && ` · ${daysThisWeek} done`}
           {doneEarlierThisWeek && ' · Done this week'}
+          {lastChance && !done && ' · Last chance today'}
         </span>
+        {minimum && <MinimumTag />}
         {purpose && (
-          <Link to={`/plans/${purpose.id}`} className="purpose-tag">
+          <Link to={`/plans/${purpose.id}`} className="goal-tag">
             for {purpose.title}
           </Link>
         )}

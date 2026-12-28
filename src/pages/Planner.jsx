@@ -1,4 +1,5 @@
-// Your to-dos by day, week or month. Star up to three top priorities a day.
+// Your to-dos by day, week or month. Star up to three top priorities a day. What you
+// didn't get to on earlier days stays under today until it is done or removed.
 // To-dos never count towards your streak.
 import { useState } from 'react'
 import { ChevronLeftIcon, ChevronRightIcon } from '../components/Icons'
@@ -13,7 +14,10 @@ import { addDays, dateKeysBetween, endOfMonth, parseDateKey, startOfWeek, toDate
 import { MAX_TOP_TASKS } from '../utils/planning'
 
 const VIEWS = { day: 'Day', week: 'Week', month: 'Month' }
+// Older unfinished to-dos are most likely no longer wanted.
+const CARRY_OVER_DAYS = 30
 const dayLabel = new Intl.DateTimeFormat(undefined, { weekday: 'long', day: 'numeric', month: 'short' })
+const shortDay = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', month: 'short' })
 const shortLabel = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 const monthLabel = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric' })
 
@@ -43,6 +47,17 @@ function Planner() {
       : addDays(today, offset * (view === 'week' ? 7 : 1))
   const [from, to] = rangeFor(view, date).map(toDateKey)
   const { data: tasks, setData, loading, error } = useLoad(`tasks|${user.uid}|${from}|${to}`, () => getTasks(user.uid, from, to), [])
+
+  const todayKey = toDateKey(today)
+  const showsToday = view === 'day' && from === todayKey
+  const before = useLoad(
+    `tasks-before|${user.uid}|${todayKey}`,
+    () => getTasks(user.uid, toDateKey(addDays(today, -CARRY_OVER_DAYS)), toDateKey(addDays(today, -1))),
+    [],
+  )
+  const byTop = (a, b) => Number(b.top) - Number(a.top)
+  const newestFirst = (a, b) => b.date.localeCompare(a.date) || byTop(a, b)
+  const carriedOver = showsToday ? before.data.filter((task) => !task.done).sort(newestFirst) : []
 
   // The top 3 you wrote in last week's Sunday review lead this week.
   const lastWeek = toDateKey(addDays(startOfWeek(date), -7))
@@ -75,23 +90,43 @@ function Planner() {
     })
   }
 
-  function remove(task) {
+  // Ticking or starring something from an earlier day makes it one of today's.
+  function takeOver(task, values) {
     run(async () => {
-      await removeItem(user.uid, 'tasks', task.id)
-      setData((previous) => previous.filter((other) => other.id !== task.id))
+      const moved = { ...values, date: todayKey }
+      await updateTask(user.uid, task.id, moved)
+      before.setData((previous) => previous.filter((other) => other.id !== task.id))
+      setData((previous) => [...previous, { ...task, ...moved }])
     })
   }
 
-  function renderTask(task) {
-    const topFull = !task.top && tasks.filter((other) => other.date === task.date && other.top).length >= MAX_TOP_TASKS
+  function remove(task) {
+    run(async () => {
+      await removeItem(user.uid, 'tasks', task.id)
+      const without = (previous) => previous.filter((other) => other.id !== task.id)
+      setData(without)
+      before.setData(without)
+    })
+  }
+
+  // `late`: it is from an earlier day, shown under today.
+  function renderTask(task, late = false) {
+    const day = late ? todayKey : task.date
+    const save = late ? takeOver : change
+    // From an earlier day, its star was for that day.
+    const top = task.top && !late
+    const topFull = !top && tasks.filter((other) => other.date === day && other.top).length >= MAX_TOP_TASKS
     return (
       <li key={task.id} className="task-row">
-        <button type="button" className={`task-star${task.top ? ' task-star-on' : ''}`} aria-pressed={task.top} aria-label={`Top priority: ${task.title}`} disabled={topFull} onClick={() => change(task, { top: !task.top })}>
-          {task.top ? '★' : '☆'}
+        <button type="button" className={`task-star${top ? ' task-star-on' : ''}`} aria-pressed={top} aria-label={`Top priority: ${task.title}`} disabled={topFull} onClick={() => save(task, { top: !top })}>
+          {top ? '★' : '☆'}
         </button>
         <label className={task.done ? 'task-done' : ''}>
-          <input type="checkbox" checked={task.done} onChange={() => change(task, { done: !task.done })} />
-          <span>{task.title}</span>
+          <input type="checkbox" checked={task.done} onChange={() => save(task, { done: !task.done, ...(late && { top: false }) })} />
+          <span>
+            {task.title}
+            {late && <small className="muted"> from {shortDay.format(parseDateKey(task.date))}</small>}
+          </span>
         </label>
         <button type="button" className="reward-remove" onClick={() => remove(task)} aria-label={`Remove ${task.title}`}>
           Remove
@@ -100,7 +135,6 @@ function Planner() {
     )
   }
 
-  const byTop = (a, b) => Number(b.top) - Number(a.top)
   const days = view === 'day' ? [from] : dateKeysBetween(from, to).filter((key) => view === 'week' || tasks.some((task) => task.date === key))
 
   return (
@@ -164,10 +198,16 @@ function Planner() {
           return (
             <section key={key}>
               {view !== 'day' && <h2 className="section-title">{dayLabel.format(parseDateKey(key))}</h2>}
-              {list.length === 0 ? <p className="muted">Nothing planned.</p> : <ul className="card task-list">{list.map(renderTask)}</ul>}
+              {list.length === 0 ? <p className="muted">Nothing planned.</p> : <ul className="card task-list">{list.map((task) => renderTask(task))}</ul>}
             </section>
           )
         })
+      )}
+      {!loading && carriedOver.length > 0 && (
+        <section className="planner-late">
+          <h2 className="section-title">Not done yet, from earlier</h2>
+          <ul className="card task-list">{carriedOver.map((task) => renderTask(task, true))}</ul>
+        </section>
       )}
       </div>
       </div>

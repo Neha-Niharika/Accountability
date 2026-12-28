@@ -1,8 +1,9 @@
-// The Sunday review: this week's good days, what slipped, what the misses cost,
-// your notes and next week's top three. It works any day of the week.
+// The Sunday review: what you did this week, what is still open or slipped, your
+// notes, what the misses cost and next week's top three. It works any day of the week.
 import { useState } from 'react'
 import LoadError from '../components/LoadError'
 import RewardProgress from '../components/RewardProgress'
+import { CheckIcon } from '../components/Icons'
 import { useAuth } from '../hooks/useAuth'
 import { useCounters } from '../hooks/useCounters'
 import { useGoals } from '../hooks/useGoals'
@@ -15,6 +16,7 @@ import { getRewards } from '../services/rewardService'
 import { getSessions } from '../services/sessionService'
 import { amountText, isMetOn, isMissedOn, listCounters, PERIOD_LABELS, periodTotal } from '../utils/counters'
 import { addDays, dateKeysBetween, parseDateKey, startOfWeek, toDateKey } from '../utils/dates'
+import { isDoneForPeriod, isFinishedSince, weekCount } from '../utils/progress'
 import { FREEZES_FROM, nearestReward } from '../utils/rewards'
 import { isGoalInRange, streakStats } from '../utils/stats'
 import { MAX_GOAL_TITLE_LENGTH } from '../utils/validation'
@@ -24,6 +26,27 @@ import BackLink from '../components/BackLink'
 const FIRST_KEY = '0000-01-01'
 const weekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
 const longWeekdayFormatter = new Intl.DateTimeFormat(undefined, { weekday: 'long' })
+
+// A count and, below it, the goals it counts.
+function DoneList({ title, goals }) {
+  return (
+    <>
+      <p>
+        <strong>{title}</strong>
+      </p>
+      {goals.length > 0 && (
+        <ul className="review-ticks">
+          {goals.map((goal) => (
+            <li key={goal.id}>
+              <CheckIcon size={16} />
+              {goal.title}
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
 
 function Review() {
   const { user } = useAuth()
@@ -81,6 +104,18 @@ function Review() {
       ),
     }))
     .filter((item) => item.days.length > 0)
+  // Weekly goals have until Sunday night, so one not met yet is open, not missed.
+  const weeklyGoals = activeGoals
+    .filter((goal) => goal.frequency === 'weekly' && isGoalInRange(goal, fromKey, todayKey))
+    .map((goal) => {
+      const dates = progress.doneDatesByGoal.get(goal.id) ?? new Set()
+      const days = weekCount(dates, fromKey, todayKey)
+      return { goal, met: isDoneForPeriod(goal, dates, todayKey, fromKey), text: `${days} of ${goal.timesPerWeek ?? 1}` }
+    })
+  const weeklyMet = weeklyGoals.filter((item) => item.met)
+  const weeklyOpen = weeklyGoals.filter((item) => !item.met)
+  const finished = goals.filter((goal) => isFinishedSince(goal, monday))
+  const notes = checkins.filter((checkin) => checkin.note)
   const counted = listCounters(counters.saved, todayKey)
   const weekKeys = dateKeysBetween(fromKey, todayKey)
   const countedLines = counted.map((counter) =>
@@ -120,6 +155,8 @@ function Review() {
   async function handleShare() {
     const lines = [
       `My week: daily minimum on ${goodDays} of 7 days, ${focusMinutes} focus minutes.`,
+      ...(weeklyGoals.length > 0 ? [`Weekly goals: ${weeklyMet.length} of ${weeklyGoals.length} done.`] : []),
+      ...(finished.length > 0 ? [`One-time steps: ${finished.length} done.`] : []),
       ...allSlipped.map((item) => `Slipped: ${item.title} (${item.days.length} day${item.days.length === 1 ? '' : 's'})`),
     ]
     setMessage('')
@@ -154,7 +191,24 @@ function Review() {
             {line}
           </p>
         ))}
+        {weeklyGoals.length > 0 && (
+          <DoneList title={`Weekly goals: ${weeklyMet.length} of ${weeklyGoals.length}`} goals={weeklyMet.map((item) => item.goal)} />
+        )}
+        {finished.length > 0 && <DoneList title={`One-time steps: ${finished.length} done`} goals={finished} />}
       </div>
+
+      {weeklyOpen.length > 0 && (
+        <>
+          <h2 className="section-title">{todayKey === toKey ? 'Still open today' : 'Still open until Sunday'}</h2>
+          <div className="card">
+            {weeklyOpen.map(({ goal, text }) => (
+              <p key={goal.id}>
+                <strong>{goal.title}</strong> <span className="muted">{text}</span>
+              </p>
+            ))}
+          </div>
+        </>
+      )}
 
       <h2 className="section-title">Slipped</h2>
       <div className="card">
@@ -165,33 +219,42 @@ function Review() {
             <span className="muted">{days.map((date) => weekdayFormatter.format(parseDateKey(date))).join(', ')}</span>
           </p>
         ))}
-        {checkins
-          .filter((checkin) => checkin.note)
-          .map((checkin) => (
-            <p key={checkin.date} className="muted">
-              {weekdayFormatter.format(parseDateKey(checkin.date))}: “{checkin.note}”
-            </p>
-          ))}
       </div>
       </div>
 
-      {daysWithMisses.length > 0 && (
+      {notes.length + daysWithMisses.length > 0 && (
         <div className="column">
-          <h2 className="section-title">Why, and next time</h2>
-          <div className="card">
-            {daysWithMisses.map(({ date, lessons }) => (
-              <div key={date} className="lesson-day">
-                <strong>{longWeekdayFormatter.format(parseDateKey(date))}</strong>
-                {lessons.map((lesson, index) => (
-                  <p key={index}>
-                    {lesson.title}: <span className="muted">{lesson.reason}</span>
+          {notes.length > 0 && (
+            <>
+              <h2 className="section-title">Your notes</h2>
+              <div className="card">
+                {notes.map((checkin) => (
+                  <p key={checkin.date}>
+                    <strong>{weekdayFormatter.format(parseDateKey(checkin.date))}</strong> {checkin.note}
                   </p>
                 ))}
-                {/* Older check-ins have one for each miss, newer ones the same for all. */}
-                <p className="muted">Next time: {[...new Set(lessons.map((lesson) => lesson.next))].join('; ')}</p>
               </div>
-            ))}
-          </div>
+            </>
+          )}
+          {daysWithMisses.length > 0 && (
+            <>
+              <h2 className="section-title">Why, and next time</h2>
+              <div className="card">
+                {daysWithMisses.map(({ date, lessons }) => (
+                  <div key={date} className="lesson-day">
+                    <strong>{longWeekdayFormatter.format(parseDateKey(date))}</strong>
+                    {lessons.map((lesson, index) => (
+                      <p key={index}>
+                        {lesson.title}: <span className="muted">{lesson.reason}</span>
+                      </p>
+                    ))}
+                    {/* Older check-ins have one for each miss, newer ones the same for all. */}
+                    <p className="muted">Next time: {[...new Set(lessons.map((lesson) => lesson.next))].join('; ')}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
         </div>
       )}
 

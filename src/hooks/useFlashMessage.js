@@ -11,7 +11,7 @@ export function useFlashMessage() {
 
   useEffect(() => {
     if (location.state?.message) {
-      navigate(location.pathname, { replace: true, state: null })
+      navigate(location.pathname + location.search, { replace: true, state: null })
     }
   }, [location, navigate])
 

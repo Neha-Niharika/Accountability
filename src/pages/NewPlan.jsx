@@ -1,19 +1,19 @@
-// Type a big goal, get suggested monthly, weekly and daily steps, change what
-// you like, then add everything at once. Daily steps become daily goals.
+// Type a big goal, get suggested monthly, weekly, daily and one-time steps, change
+// them or add your own, then add everything at once. Each step becomes a goal.
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../hooks/useAuth'
-import { createGoal, deleteGoal, getFirestoreErrorMessage } from '../services/goalService'
-import { addPlan, addVisionCard, linkVisionCard } from '../services/personalService'
-import { toDateKey } from '../utils/dates'
-import { MAX_WEEK_STEPS, suggestSteps, suggestTheme } from '../utils/planning'
 import BackLink from '../components/BackLink'
-
-const asRows = (texts) => texts.map((text) => ({ text, on: true }))
+import PlanSteps from '../components/PlanSteps'
+import { useAuth } from '../hooks/useAuth'
+import { useTutorial } from '../hooks/useTutorial'
+import { createSteps, getFirestoreErrorMessage, undoSteps } from '../services/goalService'
+import { addPlan, addVisionCard, linkVisionCard } from '../services/personalService'
+import { pickedSteps, STEP_KINDS, stepRows, suggestSteps, suggestTheme } from '../utils/planning'
 
 function NewPlan() {
   const { user } = useAuth()
   const navigate = useNavigate()
+  const tutorial = useTutorial()
   // Set when you came from "Make a plan" on a picture.
   const picture = useLocation().state
   const [title, setTitle] = useState(picture?.title ?? '')
@@ -24,55 +24,34 @@ function NewPlan() {
   function suggest(event) {
     event.preventDefault()
     if (!title.trim()) return
-    const { category, month, weekly, daily } = suggestSteps(title)
-    setDraft({ category, month, weekly: asRows(weekly), daily: asRows(daily) })
-  }
-
-  const picked = (rows) => rows.filter((row) => row.on && row.text.trim()).map((row) => row.text.trim())
-
-  function setRow(kind, index, values) {
-    setDraft((previous) => ({ ...previous, [kind]: previous[kind].map((row, i) => (i === index ? { ...row, ...values } : row)) }))
+    const { category, month, steps } = suggestSteps(title)
+    const rows = Object.fromEntries(
+      Object.entries(STEP_KINDS).map(([kind, { max }]) => [kind, stepRows(steps[kind], draft?.rows[kind] ?? [], max)]),
+    )
+    setDraft({ category, month, rows })
   }
 
   async function handleAdd() {
     if (!title.trim()) return setError('Name your goal first.')
     setSaving(true)
     setError('')
-    const goalIds = []
+    let goalIds = []
     try {
-      for (const step of picked(draft.daily).slice(0, 3)) {
-        goalIds.push(
-          await createGoal(user.uid, {
-            title: step, description: '', category: draft.category, frequency: 'daily',
-            startDate: toDateKey(new Date()), endDate: '', status: 'active',
-          }),
-        )
-      }
-      const plan = await addPlan(user.uid, {
-        title: title.trim(), month: draft.month.trim(), weekly: picked(draft.weekly).slice(0, MAX_WEEK_STEPS), goalIds,
-      })
+      goalIds = await createSteps(user.uid, pickedSteps(draft.rows), draft.category)
+      const plan = await addPlan(user.uid, { title: title.trim(), month: draft.month.trim(), goalIds })
       // The plan is saved by now. Without its picture it still shows on the
       // board, so a failure here mustn't make you add everything again.
       const link = picture?.cardId
         ? linkVisionCard(user.uid, picture.cardId, plan.id)
         : addVisionCard(user.uid, title.trim().slice(0, 60), suggestTheme(title), plan.id)
       await link.catch(() => {})
-      navigate(`/plans/${plan.id}`)
+      if (!tutorial.goOn('Big goal added.')) navigate(`/plans/${plan.id}`)
     } catch (firestoreError) {
-      // Without their plan the daily goals would be doubled by the next try.
-      await Promise.all(goalIds.map((id) => deleteGoal(user.uid, id).catch(() => {})))
+      await undoSteps(user.uid, goalIds)
       setError(getFirestoreErrorMessage(firestoreError))
       setSaving(false)
     }
   }
-
-  const rowsFor = (kind, label) =>
-    draft[kind].map((row, index) => (
-      <div key={index} className="step-row">
-        <input type="checkbox" checked={row.on} aria-label={`Include ${row.text}`} onChange={() => setRow(kind, index, { on: !row.on })} />
-        <input value={row.text} aria-label={`${label} step`} maxLength={100} onChange={(event) => setRow(kind, index, { text: event.target.value })} />
-      </div>
-    ))
 
   return (
     <div className="narrow new-plan">
@@ -91,19 +70,20 @@ function NewPlan() {
           Suggest my steps
         </button>
       </form>
-      </div>
-
-      <div className="column">
       {draft && (
         <div className="card">
           <div className="form-field">
             <label htmlFor="plan-month">This month</label>
             <input id="plan-month" value={draft.month} maxLength={100} onChange={(event) => setDraft({ ...draft, month: event.target.value })} />
           </div>
-          <h2>Each week</h2>
-          {rowsFor('weekly', 'Weekly')}
-          <h2>Each day</h2>
-          {rowsFor('daily', 'Daily')}
+        </div>
+      )}
+      </div>
+
+      <div className="column">
+      {draft && (
+        <div className="card">
+          <PlanSteps rows={draft.rows} onChange={(rows) => setDraft({ ...draft, rows })} />
           {error && <p className="status status-error">{error}</p>}
           <button type="button" className="btn btn-primary btn-block" onClick={handleAdd} disabled={saving}>
             {saving ? 'Adding…' : 'Add all together'}

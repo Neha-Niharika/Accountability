@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 
+# Pages made by /acc-what-changes
+docs/mockups/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

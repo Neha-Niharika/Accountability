@@ -158,6 +158,10 @@ describe('goals', () => {
     await assertFails(addDoc(goals, validGoal({ isAdmin: true })))
   })
 
+  test('a step of a big goal can be a one-time goal', async () => {
+    await assertSucceeds(addDoc(collection(db('alice'), 'users/alice/goals'), validGoal({ frequency: 'once', timesPerWeek: 1 })))
+  })
+
   test('weekly count and daily minimum dates are optional but checked', async () => {
     const goals = collection(db('alice'), 'users/alice/goals')
     const extra = { timesPerWeek: 3, coreSince: '2026-10-01', coreUntil: null }
@@ -225,6 +229,21 @@ describe('progress', () => {
     const record = progressDoc(db('alice'), 'g1', '2026-10-28')
     await assertSucceeds(setDoc(record, progress('2026-10-28')))
     await assertFails(setDoc(record, progress('2026-10-28')))
+  })
+
+  test('a one-time goal is ticked and finished together, and opened again', async () => {
+    await seedGoal('g1', { frequency: 'once' })
+    const firestore = db('alice')
+    const goal = doc(firestore, 'users/alice/goals/g1')
+    const record = progressDoc(firestore, 'g1', '2026-10-28')
+    const batch = writeBatch(firestore)
+    batch.set(record, progress('2026-10-28'))
+    batch.update(goal, { status: 'completed', updatedAt: serverTimestamp() })
+    await assertSucceeds(batch.commit())
+    // Finished, so it can't be ticked for another day.
+    await assertFails(setDoc(progressDoc(firestore, 'g1', '2026-10-29'), progress('2026-10-29')))
+    await assertSucceeds(deleteDoc(record))
+    await assertSucceeds(updateDoc(goal, { status: 'active', updatedAt: serverTimestamp() }))
   })
 
   test('document ID must be a date that matches the date field', async () => {
@@ -429,6 +448,7 @@ describe('groups', () => {
     await assertFails(deleteDoc(doc(db('bob'), 'groups/grp/goals/run')))
     await assertSucceeds(addDoc(collection(db('alice'), 'groups/grp/goals'), goal))
     await assertFails(addDoc(collection(db('alice'), 'groups/grp/goals'), { ...goal, frequency: 'hourly' }))
+    await assertFails(addDoc(collection(db('alice'), 'groups/grp/goals'), { ...goal, frequency: 'once' }))
     // Dates belong to the group, not the goal.
     await assertFails(addDoc(collection(db('alice'), 'groups/grp/goals'), groupGoal({ startDate: '2026-10-01' })))
     await assertFails(addDoc(collection(db('alice'), 'groups/grp/goals'), groupGoal({ updatedAt: '2026-10-01' })))
@@ -710,6 +730,18 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertFails(updateDoc(mine('plans/p1'), { endDate: 'soon' }))
     await assertFails(updateDoc(mine('plans/p1'), { rewards: ['', '', '', 'x'.repeat(61)] }))
     await assertFails(updateDoc(mine('plans/p1'), { rewards: ['a', 'b', 'c', 'd', 'e'] }))
+    // Its steps and month can change later; the other fields can't.
+    const ids = (count) => Array.from({ length: count }, (_, i) => `g${i}`)
+    const plan = { title: 'Run', month: '', weekly: [], done: {}, goalIds: ids(13), createdAt: serverTimestamp() }
+    await assertSucceeds(setDoc(mine('plans/p2'), plan))
+    await assertSucceeds(updateDoc(mine('plans/p2'), { month: 'Run 2 km', goalIds: ids(100) }))
+    await assertFails(updateDoc(mine('plans/p2'), { goalIds: ids(101) }))
+    await assertFails(updateDoc(mine('plans/p2'), { goalIds: 'g1' }))
+    await assertFails(updateDoc(mine('plans/p2'), { month: 'x'.repeat(101) }))
+    await assertFails(updateDoc(mine('plans/p2'), { weekly: ['a'] }))
+    await assertFails(updateDoc(mine('plans/p2'), { createdAt: serverTimestamp() }))
+    await assertFails(updateDoc(doc(db('bob'), 'users/alice/plans/p2'), { goalIds: [] }))
+    await assertFails(setDoc(mine('plans/p3'), { ...plan, goalIds: ids(101) }))
     await assertSucceeds(setDoc(mine('vision/v1'), { title: 'Flat', theme: 1, createdAt: serverTimestamp() }))
     await assertSucceeds(updateDoc(mine('vision/v1'), { planId: 'p1' }))
     await assertFails(updateDoc(mine('vision/v1'), { title: 'Other' }))

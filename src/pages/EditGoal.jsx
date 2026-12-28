@@ -6,25 +6,8 @@ import { useAuth } from '../hooks/useAuth'
 import { useGoals } from '../hooks/useGoals'
 import { useGoal } from '../hooks/useGoal'
 import { updateGoal } from '../services/goalService'
+import { toFormValues } from '../utils/goalForm'
 import { isInMinimum } from '../utils/minimum'
-
-// Firestore goal → form values. Inputs need '' rather than null.
-function toFormValues(goal) {
-  return {
-    title: goal.title,
-    description: goal.description,
-    category: goal.category,
-    frequency: goal.frequency,
-    timesPerWeek: String(goal.timesPerWeek ?? 1),
-    inMinimum: isInMinimum(goal),
-    coreSince: goal.coreSince ?? null,
-    coreUntil: goal.coreUntil ?? null,
-    corePast: goal.corePast ?? [],
-    startDate: goal.startDate,
-    endDate: goal.endDate ?? '',
-    status: goal.status,
-  }
-}
 
 function EditGoal() {
   const { goalId } = useParams()
@@ -49,7 +32,7 @@ function EditGoal() {
         title="Goal not found"
         message="It may have been deleted."
         action={
-          <Link to="/goals" className="btn btn-primary">
+          <Link to="/goals?view=list" className="btn btn-primary">
             Back to my goals
           </Link>
         }
@@ -65,7 +48,8 @@ function EditGoal() {
       <GoalForm
         minimumCount={minimumCount}
         initialValues={toFormValues(goal)}
-        showStatus
+        // The tick decides whether a one-time goal is finished.
+        showStatus={goal.frequency !== 'once'}
         submitLabel="Save changes"
         submittingLabel="Saving…"
         cancelTo={`/goals/${goalId}`}

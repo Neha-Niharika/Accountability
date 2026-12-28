@@ -16,8 +16,10 @@ export const FREQUENCY_LABELS = {
   weekly: 'Weekly',
 }
 
-// 'Daily', 'Weekly' or, for weekly goals done on several days, '3× a week'.
+// 'Daily', 'Weekly' or, for weekly goals done on several days, '3× a week'. A step
+// of a big goal can also be done just once.
 export function frequencyLabel(goal) {
+  if (goal.frequency === 'once') return 'Once'
   if (goal.frequency === 'weekly' && goal.timesPerWeek > 1) return `${goal.timesPerWeek}× a week`
   return FREQUENCY_LABELS[goal.frequency]
 }

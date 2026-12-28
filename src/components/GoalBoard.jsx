@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getFirestoreErrorMessage } from '../services/goalService'
 import { addVisionCard, removeItem } from '../services/personalService'
-import { suggestTheme } from '../utils/planning'
+import { stepsDone, suggestTheme } from '../utils/planning'
+import EmptyState from './EmptyState'
 import VisionArt from './VisionArt'
 
 function GoalBoard({ uid, bigGoals, loose, setCards }) {
@@ -12,6 +13,12 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
   const [theme, setTheme] = useState(null) // chosen with "Try another"
   const [actionError, setActionError] = useState('')
   const shown = theme ?? suggestTheme(title)
+  const empty = bigGoals.length + loose.length === 0
+  const newPlan = (
+    <Link to="/plans/new" className={`btn ${empty ? 'btn-dark' : 'btn-secondary btn-block'}`}>
+      New goal with a plan
+    </Link>
+  )
 
   async function run(action) {
     setActionError('')
@@ -46,17 +53,23 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
       {actionError && <p className="status status-error">{actionError}</p>}
       <div className="columns board-columns">
       <div className="column">
-      {bigGoals.length + loose.length === 0 && <p className="muted">Add a picture of where you are going.</p>}
+      {empty ? (
+        <EmptyState
+          title="No big goals yet"
+          message="Name one thing you want and get steps to reach it, or just add a picture of it."
+          action={newPlan}
+        />
+      ) : (
       <ul className="vision-grid">
-        {bigGoals.map(({ plan, theme: art, done, total }) => (
+        {bigGoals.map(({ plan, theme: art, ...steps }) => (
           <li key={plan.id}>
             <Link to={`/plans/${plan.id}`} className="vision-card">
               <VisionArt theme={art} />
               <span>
                 {plan.title}
-                <small>
-                  {done} of {total} steps
-                </small>
+                {stepsDone(steps).map((text) => (
+                  <small key={text}>{text}</small>
+                ))}
               </span>
             </Link>
           </li>
@@ -81,9 +94,11 @@ function GoalBoard({ uid, bigGoals, loose, setCards }) {
           </li>
         ))}
       </ul>
+      )}
       </div>
 
-      <div className="column">
+      <div className="column board-side">
+      {!empty && newPlan}
       <form className="card board-form" onSubmit={handleAdd}>
         <div className="form-field">
           <label htmlFor="vision-title">Add a picture</label>

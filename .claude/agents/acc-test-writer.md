@@ -14,6 +14,6 @@ and no new dependencies.
   `signedOutDb()`, `validGoal()`, `seedGoal()`). For each rule, test what is allowed **and** what
   is denied: signed out, another user, non-member, non-owner, extra or missing field, bad value.
 - Use fixed dates, never the real clock. Cover month, year and Monday boundaries where relevant.
-- Run `npm test`, or `npm run test:rules` (emulator only, needs Java 21+). Report real output;
-  if the emulator can't start, say the tests were not run.
+- Run `npm test` and report its real output. Rules tests need the Firebase emulator: run
+  `npm run test:rules` only if the user asked for it, otherwise say they were not run.
 - Do not change source code to make a test pass. Report the bug with `file:line`.

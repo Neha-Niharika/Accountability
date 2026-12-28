@@ -22,13 +22,15 @@ function progressCollection(uid, goalId) {
   return collection(db, 'users', uid, 'goals', goalId, 'progress')
 }
 
+// The record of one done day: where it goes and what is in it, for setDoc or a batch.
+export function doneRecord(uid, goalId, dateKey) {
+  return [doc(progressCollection(uid, goalId), dateKey), { date: dateKey, completedAt: serverTimestamp() }]
+}
+
 // Mark done. The rules only allow creating, so a second mark for the same date is rejected.
 export async function markGoalDone(uid, goalId, dateKey) {
   ensureOnline()
-  await setDoc(doc(progressCollection(uid, goalId), dateKey), {
-    date: dateKey,
-    completedAt: serverTimestamp(),
-  })
+  await setDoc(...doneRecord(uid, goalId, dateKey))
 }
 
 // Undo: deleting the record means "not done" again.

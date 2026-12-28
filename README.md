@@ -53,9 +53,11 @@ Six things to try in either one:
    Only these keep your streak.
 4. **Tick it off** on Home each day. Missed a tick? Fill it in on the **Week** tab.
 5. **Count as you go:** tap **+** for each glass of water, and add other counters if you like.
-6. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
-7. **Check in** after 7 pm and look back with the **Sunday review**.
-8. **Bring friends:** create a group and share its code.
+6. **Plan something big:** on **Goals**, tap **New goal with a plan**. Keep the suggested steps, change
+   them or add your own; each one becomes a goal in your list. **Edit steps** changes them later.
+7. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
+8. **Check in** after 7 pm and look back with the **Sunday review**.
+9. **Bring friends:** create a group and share its code.
 
 New users get a step-by-step tutorial once, which they can skip, and a checklist on Home.
 **Me → How it works** shows the tutorial again.
@@ -78,7 +80,8 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - Finish a goal when you're done with it, or start it again; edit or delete it at any time
 
 **Dashboard**
-- **Today**: everything due today, your own goals and your groups' goals, with one tap to check off
+- **Today**: what is due today and what is left for this week, your own goals and your groups' goals,
+  with one tap to check off. Goals in your daily minimum carry a tag
 - **Week**: a Monday–Sunday grid per goal, showing done, missed and open days
 - **Month**: a calendar heatmap from yellow (little done) to green (all done), a score per goal,
   and your current and best personal streak (days where every personal daily goal was done)
@@ -97,10 +100,10 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
   Sunday review
 - Finishing the daily minimum unlocks a 30-minute daily win
 - Streak card with a flame; every 7 good days earn a freeze that covers a missed day
-- Focus timer with breaks; 45 minutes on a goal ticks it
+- Focus timer with breaks; after a session on a goal it asks whether to tick it
 - Open the app after 7 pm and it asks how your day went: each goal is achieved, still to do or
   missed. You give a reason for each miss and one thing to do differently tomorrow
-- Sunday review with next week's top three
+- Sunday review with the week's goals, your notes and next week's top three
 
 **Group rewards and punishments** (on each group page)
 - Judged every Monday to Sunday week: if every member does at least 80% of the group's check-ins
@@ -112,12 +115,13 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 - A goal counts from the day it was added, a member from the day they joined
 
 **Planning and your own corner**
-- Planner with to-dos by day, week and month
-- Plans that break a big goal into monthly, weekly and daily steps
+- Planner with to-dos by day, week and month; what you didn't get to stays under today
+- Plans that break a big goal into steps you do daily, on 1 to 7 days a week, or just once: suggested
+  ones, your own, or both. Each step is a goal in your list and says which big goal it serves
 - Rewards at 25, 50, 75 and 100 percent of a plan, counted as steps done out of all the steps up
   to its end date
-- Goals in two views: a list, and a board where each big goal is a picture
-- Daily steps say which big goal they serve; the review's top 3 lead next week's planner
+- Goals in two views: a board where each big goal is a picture, and a list
+- The review's top 3 lead next week's planner
 - A private period tracker
 - Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
@@ -220,7 +224,8 @@ npx firebase deploy --only firestore:rules
 
 ```
 users/{uid}                                   name, email, createdAt
-users/{uid}/goals/{goalId}                    title, description, category, frequency,
+users/{uid}/goals/{goalId}                    title, description, category,
+                                              frequency ('daily', 'weekly' or 'once'),
                                               startDate, endDate, status, createdAt, updatedAt,
                                               timesPerWeek, coreSince, coreUntil, corePast?
 users/{uid}/goals/{goalId}/progress/{date}    date, completedAt          (date = 'YYYY-MM-DD')
@@ -234,8 +239,9 @@ users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, m
 users/{uid}/settings/tutorial                 seen
 users/{uid}/settings/profile                  sex
 users/{uid}/tasks/{id}                        title, date, top, done
-users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt,
-                                              endDate?, rewards?, claimed?
+users/{uid}/plans/{id}                        title, month, goalIds (its steps, which are goals),
+                                              createdAt, endDate?, rewards?, claimed?,
+                                              weekly, done (weekly steps of older plans)
 users/{uid}/vision/{id}                       title, theme, planId (optional), createdAt
 users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt
@@ -271,8 +277,9 @@ src/
   firebase/    Firebase initialization
   routes/      protected route handling
   utils/       dates, stats, validation and other plain helpers
-public/        the icon and the demo: demo.html is a built copy of the app with made-up data (not
-               edited by hand), and demo-mobile.html shows it in a phone frame
+public/        the icon and the demo: demo.html is a built copy of the app with made-up data, made by
+               .claude/skills/acc-what-changes/build.mjs --demo (not edited by hand), and
+               demo-mobile.html shows it in a phone frame
 scripts/       one-off admin scripts (Firebase Admin SDK)
 tests/         unit tests and Firestore security rules tests
 ```

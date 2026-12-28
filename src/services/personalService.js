@@ -5,7 +5,9 @@
 //   tasks/{id}           { title, date, top, done }   planner to-dos
 //   plans/{id}           { title, month, weekly, done, goalIds, createdAt,
 //                          endDate?, rewards?, claimed? }
-//                        done: { <monday>: [indexes of weekly steps done] }
+//                        goalIds: its steps, which are ordinary goals
+//                        weekly, done: only used by plans made before weekly steps were
+//                        goals: their texts, and { <monday>: [indexes of those done] }
 //                        rewards: texts for 25, 50, 75 and 100 percent
 //                        claimed: the percent marks already enjoyed
 //   vision/{id}          { title, theme, planId?, createdAt }
@@ -62,16 +64,16 @@ export async function updateTask(uid, id, change) {
 
 export const getPlans = async (uid) => rows(await getDocs(col(uid, 'plans'))).sort(oldestFirst)
 
-export const addPlan = (uid, { title, month, weekly, goalIds }) =>
-  add(uid, 'plans', { title, month, weekly, goalIds, done: {}, createdAt: serverTimestamp() })
+export const addPlan = (uid, { title, month, goalIds }) =>
+  add(uid, 'plans', { title, month, goalIds, weekly: [], done: {}, createdAt: serverTimestamp() })
 
 export async function savePlanDone(uid, id, done) {
   ensureOnline()
   await updateDoc(doc(col(uid, 'plans'), id), { done })
 }
 
-// `change` is { endDate, rewards } or { claimed }.
-export async function savePlanRewards(uid, id, change) {
+// `change` is { endDate, rewards }, { claimed } or, from "Edit steps", { month, goalIds }.
+export async function savePlan(uid, id, change) {
   ensureOnline()
   await updateDoc(doc(col(uid, 'plans'), id), change)
 }
