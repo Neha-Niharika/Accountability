@@ -1050,7 +1050,10 @@ body:has(.timer-chip) .reminder {
   margin: 0;
 }
 
-.feed-item-text:has(> .purpose-tag) > .feed-item-title {
+.feed-item-text:has(> .purpose-tag) > .feed-item-title,
+.feed-item-text:has(> .purpose-tag) > .goal-card-header,
+.purpose-tag ~ .goal-card-description,
+.purpose-tag ~ .feed-item-meta {
   flex: 1 0 100%;
 }
 
@@ -3202,6 +3205,10 @@ a.avatar {
   margin-top: var(--space-4);
 }
 
+.board-side > .btn-block {
+  max-width: 480px;
+}
+
 .plan-row {
   display: flex;
   align-items: center;
@@ -3426,6 +3433,36 @@ label.card.check-field {
 
 .step-row {
   align-items: center;
+}
+
+/* The empty row after the steps: type in it to add your own. */
+.step-empty input[type='checkbox'] {
+  visibility: hidden;
+}
+
+.step-empty input:not([type='checkbox']) {
+  border: 1.5px dashed var(--sage);
+}
+
+.step-empty input::placeholder {
+  color: var(--sage-text);
+}
+
+.new-plan h2 .muted {
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.new-plan .step-row + h2 {
+  margin-top: var(--space-4);
+}
+
+.new-plan .form-field:only-child {
+  margin: 0;
+}
+
+.new-plan .step-row + .btn {
+  margin-top: var(--space-2);
 }
 
 /* The browser's own checkbox, progress bar and fold-out arrow, in the app's look. */
@@ -3732,7 +3769,7 @@ details[open] > summary::after {
 
   .auth-card .btn-block,
   .daily-win .btn-block,
-  .board-form .btn-block {
+  .board-side .btn-block {
     width: 100%;
   }
 
@@ -4273,7 +4310,7 @@ details[open] > summary::after {
     height: 180px;
   }
 
-  .board-form {
+  .board-form:first-child {
     margin: 0;
   }
 

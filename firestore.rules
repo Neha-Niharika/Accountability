@@ -344,6 +344,7 @@ service cloud.firestore {
     // Rules can't check each item of a long list or a map, only how many there are.
     function isValidPlan(data) {
       // endDate, rewards and claimed are optional, so older plans still save.
+      // goalIds are its steps: up to 3 daily and 5 weekly goals.
       let required = ['title', 'month', 'weekly', 'done', 'goalIds', 'createdAt'];
       return data.keys().hasAll(required)
         && data.keys().hasOnly(required.concat(['endDate', 'rewards', 'claimed']))
@@ -359,7 +360,7 @@ service cloud.firestore {
         && isText(data.month, 0, 100)
         && data.weekly is list && data.weekly.size() <= 5
         && data.done is map && data.done.size() <= 600
-        && data.goalIds is list && data.goalIds.size() <= 3;
+        && data.goalIds is list && data.goalIds.size() <= 8;
     }
 
     // ------------------------------------------------------------ Rules

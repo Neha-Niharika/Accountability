@@ -51,7 +51,8 @@ alphabet (`utils/groupCode.js`).
 - A plan is a big goal. Its picture is a `vision` card with `planId` (older cards match by
   title); cards without a plan are picture only.
 - Planner to-dos, plans, the vision board and the period log are private and never affect
-  streaks. A plan's daily steps are ordinary goals; deleting the plan keeps them.
+  streaks. A plan's steps are ordinary goals (`goalIds`, up to 3 daily and 5 weekly); deleting the plan
+  asks whether to delete them too. Older plans keep weekly steps as texts (`weekly`, `done`).
 - Points and levels are computed from good days; the group leaderboard shows the same week percent
   as the deal (`weekResult`).
 - Group goals have no dates of their own; they take the group's (`withDates`). Old groups have

@@ -358,7 +358,7 @@ function Dashboard() {
           title="Nothing scheduled for today"
           message="None of your active goals or group goals are due today."
           action={
-            <Link to="/goals" className="btn btn-secondary">
+            <Link to="/goals?view=list" className="btn btn-secondary">
               View all goals
             </Link>
           }

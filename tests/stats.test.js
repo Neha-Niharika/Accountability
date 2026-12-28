@@ -1,7 +1,7 @@
 // Unit tests for the week/month statistics. No emulator needed: npm test
 import { planProgress } from '../src/utils/goalRewards.js'
 import { earlierNeeds, needFor, pastWeeks, weekResult } from '../src/utils/groupDeal.js'
-import { estimatePeriod, joinBigGoals, periodError, pointsFor, suggestSteps, suggestTheme } from '../src/utils/planning.js'
+import { estimatePeriod, joinBigGoals, periodError, pointsFor, stepRows, suggestSteps, suggestTheme } from '../src/utils/planning.js'
 import { isNeededToday } from '../src/utils/progress.js'
 import { LATEST_VERSION, stepsAfter } from '../src/utils/tutorial.js'
 import { amountText, isMetOn, isMissedOn, listCounters, periodTotal } from '../src/utils/counters.js'
@@ -406,9 +406,21 @@ describe('planning helpers', () => {
     assert.equal(suggestSteps('Get an SDE job').weekly.length, 2)
     assert.equal(suggestSteps('Learn Kannada').category, 'Learning')
     assert.deepEqual(suggestSteps('Learn Kannada').daily, ['Learn Kannada: 15 minutes practice'])
+    assert.equal(suggestSteps('Learn Kannada').weekly[0], 'Learn Kannada: 1 conversation with a person')
     assert.equal(suggestTheme('Trip to Goa'), 2)
     assert.equal(suggestTheme('Something'), 7)
     assert.deepEqual(pointsFor(6), { points: 120, level: 2 })
+  })
+
+  test('your own steps stay, and no more are ticked than fit', () => {
+    const own = { text: 'Call Asha', on: true, own: true }
+    const before = [{ text: 'an old suggestion', on: true }, own, { text: ' ', on: true, own: true }]
+    assert.deepEqual(stepRows(['a', 'b', 'c'], before, 3), [
+      { text: 'a', on: true },
+      { text: 'b', on: true },
+      { text: 'c', on: false },
+      own,
+    ])
   })
 })
 
@@ -427,6 +439,12 @@ describe('big goals', () => {
     assert.deepEqual(bigGoals.map((big) => [big.theme, big.done, big.total]), [[3, 2, 3], [2, 0, 0]])
     assert.deepEqual(loose.map((card) => card.id), ['c3'])
   })
+
+  test('only its own steps that still exist count', () => {
+    const plans = [{ id: 'p', title: 'Run', weekly: [], done: {}, goalIds: ['run', 'walk', 'gone'] }]
+    const { bigGoals } = joinBigGoals(plans, [], ['run', 'walk', 'other'], new Set(['walk', 'other']), '2026-12-21')
+    assert.deepEqual([bigGoals[0].done, bigGoals[0].total], [1, 2])
+  })
 })
 
 describe('rewards on a big goal', () => {
@@ -438,6 +456,16 @@ describe('rewards on a big goal', () => {
     const dates = new Map([['g', new Set(dateKeysBetween('2026-12-28', '2027-01-03'))]])
     assert.equal(planProgress(plan, [goal], dates, '2026-12-28'), 50)
     assert.equal(planProgress(plan, [goal], new Map(), '2026-12-28'), 6)
+  })
+
+  test('a weekly step counts once for each week, when its days are met', () => {
+    const weekly = (id, timesPerWeek) => ({ id, frequency: 'weekly', timesPerWeek, startDate: '2026-12-30' })
+    const dates = new Map([
+      ['once', new Set(['2026-12-31'])],
+      ['twice', new Set(['2026-12-30', '2027-01-05', '2027-01-06'])],
+    ])
+    // Made on a Wednesday: two weeks for each step, and one of them met by each.
+    assert.equal(planProgress({ endDate: '2027-01-10', weekly: [], done: {} }, [weekly('once', 1), weekly('twice', 2)], dates, '2026-12-30'), 50)
   })
 
   test('nothing to count without an end date', () => {

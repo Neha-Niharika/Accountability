@@ -2,7 +2,9 @@
 import { addDays, parseDateKey, toDateKey } from './dates.js'
 
 export const MAX_TOP_TASKS = 3
+// firestore.rules allows no more than these in one plan.
 export const MAX_WEEK_STEPS = 5
+export const MAX_DAY_STEPS = 3
 
 // Ready-made steps, matched on words in the goal. There is no AI service: the
 // app has no backend.
@@ -17,8 +19,17 @@ export function suggestSteps(title) {
   const found = SUGGESTIONS.find(([words]) => words.test(title))
   const [, category, month, weekly, daily] =
     found ?? [null, 'Personal', 'First month: build the habit', ['Do it 3 times', 'Review on Sunday'], ['15 minutes on it']]
-  // A daily step is listed among all your goals, so it names the one it serves.
-  return { category, month, weekly, daily: daily.map((step) => `${title.trim()}: ${step}`.slice(0, 100)) }
+  // Each step is listed among all your goals, so it names the one it serves.
+  const named = (steps) => steps.map((step) => `${title.trim()}: ${step}`.slice(0, 100))
+  return { category, month, weekly: named(weekly), daily: named(daily) }
+}
+
+// Rows for the plan form: the suggestions, then the steps you added yourself, which
+// stay when you ask for suggestions again. Only as many are ticked as fit.
+export function stepRows(suggested, rows, max) {
+  const own = rows.filter((row) => row.own && row.text.trim())
+  const room = max - own.filter((row) => row.on).length
+  return [...suggested.map((text, index) => ({ text, on: index < room })), ...own]
 }
 
 // The order matches the pictures in components/VisionArt.jsx.
@@ -80,23 +91,24 @@ export function pointsFor(goodDays) {
   return { points, level: 1 + Math.floor(points / 100) }
 }
 
-// Each plan with its picture and this week's progress: weekly steps ticked plus
-// daily steps done today. Cards made before plans and pictures were linked
-// match by title. `loose` are the pictures with no plan.
-export function joinBigGoals(plans, cards, dailyIds, doneToday, weekKey) {
+// Each plan with its picture and progress: weekly steps done this week plus daily
+// steps done today. `stepIds` are the goals that still exist, `doneIds` those done.
+// Cards made before plans and pictures were linked match by title. `loose` are the
+// pictures with no plan.
+export function joinBigGoals(plans, cards, stepIds, doneIds, weekKey) {
   const used = new Set()
   const bigGoals = plans.map((plan) => {
     const card =
       cards.find((item) => item.planId === plan.id) ??
       cards.find((item) => !item.planId && !used.has(item.id) && item.title === plan.title.slice(0, 60))
     if (card) used.add(card.id)
-    const daily = plan.goalIds.filter((id) => dailyIds.includes(id))
+    const steps = plan.goalIds.filter((id) => stepIds.includes(id))
     return {
       plan,
       theme: card?.theme ?? suggestTheme(plan.title),
       cardId: card?.id ?? null,
-      done: (plan.done[weekKey]?.length ?? 0) + daily.filter((id) => doneToday.has(id)).length,
-      total: plan.weekly.length + daily.length,
+      done: (plan.done[weekKey]?.length ?? 0) + steps.filter((id) => doneIds.has(id)).length,
+      total: plan.weekly.length + steps.length,
     }
   })
   return { bigGoals, loose: cards.filter((card) => !used.has(card.id)) }

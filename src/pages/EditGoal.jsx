@@ -49,7 +49,7 @@ function EditGoal() {
         title="Goal not found"
         message="It may have been deleted."
         action={
-          <Link to="/goals" className="btn btn-primary">
+          <Link to="/goals?view=list" className="btn btn-primary">
             Back to my goals
           </Link>
         }

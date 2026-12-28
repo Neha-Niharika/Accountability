@@ -53,9 +53,11 @@ Six things to try in either one:
    Only these keep your streak.
 4. **Tick it off** on Home each day. Missed a tick? Fill it in on the **Week** tab.
 5. **Count as you go:** tap **+** for each glass of water, and add other counters if you like.
-6. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
-7. **Check in** after 7 pm and look back with the **Sunday review**.
-8. **Bring friends:** create a group and share its code.
+6. **Plan something big:** on **Goals**, tap **New goal with a plan**. Keep the suggested steps, change
+   them or add your own; each one becomes a goal in your list.
+7. **Add a reward** on the **Rewards** tab, with its cost. Good days unlock it.
+8. **Check in** after 7 pm and look back with the **Sunday review**.
+9. **Bring friends:** create a group and share its code.
 
 New users get a step-by-step tutorial once, which they can skip, and a checklist on Home.
 **Me → How it works** shows the tutorial again.
@@ -113,11 +115,12 @@ New users get a step-by-step tutorial once, which they can skip, and a checklist
 
 **Planning and your own corner**
 - Planner with to-dos by day, week and month
-- Plans that break a big goal into monthly, weekly and daily steps
+- Plans that break a big goal into weekly and daily steps: suggested ones, your own, or both. Each step
+  is a goal in your list and says which big goal it serves
 - Rewards at 25, 50, 75 and 100 percent of a plan, counted as steps done out of all the steps up
   to its end date
-- Goals in two views: a list, and a board where each big goal is a picture
-- Daily steps say which big goal they serve; the review's top 3 lead next week's planner
+- Goals in two views: a board where each big goal is a picture, and a list
+- The review's top 3 lead next week's planner
 - A private period tracker
 - Nudge and cheer friends, with a weekly group leaderboard; levels and points
 
@@ -234,8 +237,9 @@ users/{uid}/weeklyReviews/{monday}            weekStart, priorities, goodDays, m
 users/{uid}/settings/tutorial                 seen
 users/{uid}/settings/profile                  sex
 users/{uid}/tasks/{id}                        title, date, top, done
-users/{uid}/plans/{id}                        title, month, weekly, done, goalIds, createdAt,
-                                              endDate?, rewards?, claimed?
+users/{uid}/plans/{id}                        title, month, goalIds (its steps, which are goals),
+                                              createdAt, endDate?, rewards?, claimed?,
+                                              weekly, done (weekly steps of older plans)
 users/{uid}/vision/{id}                       title, theme, planId (optional), createdAt
 users/{uid}/periods/{start}                   start, end
 users/{uid}/sessions/{id}                     date, label, goalId, minutes, createdAt

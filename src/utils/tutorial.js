@@ -32,6 +32,12 @@ export const STEPS = [
     link: ['/?view=rewards', 'Add a reward'],
   },
   {
+    since: 4,
+    title: 'Plan a big goal',
+    text: 'On Goals, tap New goal with a plan. Keep the suggested steps, change them or add your own. Each step becomes a daily or weekly goal, so it is in your list and on Home too.',
+    link: ['/plans/new', 'Plan a big goal'],
+  },
+  {
     since: 2,
     title: 'Rewards on big goals and groups',
     text: 'Open a big goal to set an end date and a reward at 25, 50, 75 and 100 percent. In a group, the reward is shared: everyone must reach the week’s mark, or everyone gets the punishment.',

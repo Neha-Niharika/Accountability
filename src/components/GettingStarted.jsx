@@ -10,7 +10,7 @@ function GettingStarted({ uid, hasGoal, hasMinimum, hasTick, hasReward }) {
 
   const steps = [
     { done: hasGoal, to: '/goals/new', title: 'Create your first goal', how: 'Name it and choose daily or weekly.' },
-    { done: hasMinimum, to: '/goals', title: 'Pick your daily minimum', how: 'Edit a daily goal and tick “Part of my daily minimum”.' },
+    { done: hasMinimum, to: '/goals?view=list', title: 'Pick your daily minimum', how: 'Edit a daily goal and tick “Part of my daily minimum”.' },
     { done: hasTick, to: '/', title: 'Tick a goal', how: 'Tap the circle beside it on this page.' },
     { done: hasReward, to: '/?view=rewards', title: 'Add a reward', how: 'Something you’d love to earn, with its cost.' },
   ]

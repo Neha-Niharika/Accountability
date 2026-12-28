@@ -5,7 +5,8 @@ import { CategoryIcon } from './Icons'
 import StatusBadge from './StatusBadge'
 
 // A summary of one goal. The title links to its details page.
-function GoalCard({ goal }) {
+// `purpose` is the big goal it is a step of.
+function GoalCard({ goal, purpose }) {
   return (
     <li className="feed-item goal-card">
       <span className="icon-box" aria-hidden="true">
@@ -22,6 +23,11 @@ function GoalCard({ goal }) {
         <span className="feed-item-meta">
           {goal.category} · {frequencyLabel(goal)}
         </span>
+        {purpose && (
+          <Link to={`/plans/${purpose.id}`} className="purpose-tag">
+            for {purpose.title}
+          </Link>
+        )}
         {goal.description && <p className="goal-card-description">{goal.description}</p>}
         <span className="feed-item-meta">
           From {formatDateKey(goal.startDate)}

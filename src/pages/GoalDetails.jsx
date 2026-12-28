@@ -52,7 +52,7 @@ function GoalDetails() {
     setBusy(true)
     try {
       await deleteGoal(user.uid, goal.id)
-      navigate('/goals', { replace: true, state: { message: 'Goal deleted.' } })
+      navigate('/goals?view=list', { replace: true, state: { message: 'Goal deleted.' } })
     } catch (firestoreError) {
       setActionError(getFirestoreErrorMessage(firestoreError))
       setBusy(false)
@@ -67,7 +67,7 @@ function GoalDetails() {
         title="Goal not found"
         message="It may have been deleted."
         action={
-          <Link to="/goals" className="btn btn-primary">
+          <Link to="/goals?view=list" className="btn btn-primary">
             Back to my goals
           </Link>
         }
@@ -78,7 +78,7 @@ function GoalDetails() {
   return (
     <>
       <p>
-        <Link to="/goals" className="back-link">
+        <Link to="/goals?view=list" className="back-link">
           <ChevronLeftIcon />
           My goals
         </Link>

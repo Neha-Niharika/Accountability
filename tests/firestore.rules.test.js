@@ -710,6 +710,13 @@ describe('reward list, check-ins, reviews and focus sessions', () => {
     await assertFails(updateDoc(mine('plans/p1'), { endDate: 'soon' }))
     await assertFails(updateDoc(mine('plans/p1'), { rewards: ['', '', '', 'x'.repeat(61)] }))
     await assertFails(updateDoc(mine('plans/p1'), { rewards: ['a', 'b', 'c', 'd', 'e'] }))
+    // Three daily and five weekly steps, each a goal, and no more.
+    const withSteps = (count) => ({
+      title: 'Run', month: '', weekly: [], done: {}, goalIds: Array.from({ length: count }, (_, i) => `g${i}`), createdAt: serverTimestamp(),
+    })
+    await assertSucceeds(setDoc(mine('plans/p2'), withSteps(8)))
+    await assertSucceeds(updateDoc(mine('plans/p2'), { claimed: [25] }))
+    await assertFails(setDoc(mine('plans/p3'), withSteps(9)))
     await assertSucceeds(setDoc(mine('vision/v1'), { title: 'Flat', theme: 1, createdAt: serverTimestamp() }))
     await assertSucceeds(updateDoc(mine('vision/v1'), { planId: 'p1' }))
     await assertFails(updateDoc(mine('vision/v1'), { title: 'Other' }))

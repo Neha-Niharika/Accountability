@@ -22,13 +22,14 @@ function MyGoals() {
   // browser's back button can change it, and a refresh keeps it.
   const [searchParams, setSearchParams] = useSearchParams()
   const statusParam = searchParams.get('status')
-  const board = searchParams.get('view') === 'board'
+  // The board comes first. A status filters the list, so it opens that.
+  const board = searchParams.get('view') !== 'list' && !statusParam
   const today = useToday()
   const big = useBigGoals(user.uid, goals, toDateKey(today), toDateKey(startOfWeek(today)))
   const filter = Object.hasOwn(STATUS_LABELS, statusParam ?? '') ? statusParam : 'all'
 
   function setFilter(value) {
-    setSearchParams(value === 'all' ? {} : { status: value })
+    setSearchParams(value === 'all' ? { view: 'list' } : { view: 'list', status: value })
   }
 
   // Derived from state on each render; no need to store it separately.
@@ -48,11 +49,11 @@ function MyGoals() {
       {message && <p className="status status-success page-status">{message}</p>}
 
       <div className="segmented" role="group" aria-label="Goals view">
-        <button type="button" className="segmented-option" aria-pressed={!board} onClick={() => setSearchParams({})}>
-          List
-        </button>
-        <button type="button" className="segmented-option" aria-pressed={board} onClick={() => setSearchParams({ view: 'board' })}>
+        <button type="button" className="segmented-option" aria-pressed={board} onClick={() => setSearchParams({})}>
           Board
+        </button>
+        <button type="button" className="segmented-option" aria-pressed={!board} onClick={() => setSearchParams({ view: 'list' })}>
+          List
         </button>
       </div>
 
@@ -104,7 +105,7 @@ function MyGoals() {
           ) : (
             <ul className="goal-list">
               {visibleGoals.map((goal) => (
-                <GoalCard key={goal.id} goal={goal} />
+                <GoalCard key={goal.id} goal={goal} purpose={big.bigGoals.find(({ plan }) => plan.goalIds.includes(goal.id))?.plan} />
               ))}
             </ul>
           )}

@@ -5,7 +5,9 @@
 //   tasks/{id}           { title, date, top, done }   planner to-dos
 //   plans/{id}           { title, month, weekly, done, goalIds, createdAt,
 //                          endDate?, rewards?, claimed? }
-//                        done: { <monday>: [indexes of weekly steps done] }
+//                        goalIds: its daily and weekly steps, which are ordinary goals
+//                        weekly, done: only used by plans made before weekly steps were
+//                        goals: their texts, and { <monday>: [indexes of those done] }
 //                        rewards: texts for 25, 50, 75 and 100 percent
 //                        claimed: the percent marks already enjoyed
 //   vision/{id}          { title, theme, planId?, createdAt }
@@ -62,8 +64,8 @@ export async function updateTask(uid, id, change) {
 
 export const getPlans = async (uid) => rows(await getDocs(col(uid, 'plans'))).sort(oldestFirst)
 
-export const addPlan = (uid, { title, month, weekly, goalIds }) =>
-  add(uid, 'plans', { title, month, weekly, goalIds, done: {}, createdAt: serverTimestamp() })
+export const addPlan = (uid, { title, month, goalIds }) =>
+  add(uid, 'plans', { title, month, goalIds, weekly: [], done: {}, createdAt: serverTimestamp() })
 
 export async function savePlanDone(uid, id, done) {
   ensureOnline()

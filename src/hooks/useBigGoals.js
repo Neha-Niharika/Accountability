@@ -2,6 +2,7 @@
 // the pictures that have no plan yet.
 import { getPlans, getVision } from '../services/personalService'
 import { joinBigGoals } from '../utils/planning'
+import { isDoneForPeriod } from '../utils/progress'
 import { useLoad } from './useLoad'
 import { useProgressRange } from './useProgressRange'
 
@@ -14,15 +15,17 @@ export function useBigGoals(uid, goals, todayKey, weekKey) {
     },
     { plans: [], cards: [] },
   )
-  // A plan may still list a daily goal that has since been deleted.
-  const dailyIds = data.plans.flatMap((plan) => plan.goalIds).filter((id) => goals.some((goal) => goal.id === id))
-  const progress = useProgressRange(uid, dailyIds, todayKey, todayKey)
-  const doneToday = new Set(dailyIds.filter((id) => progress.doneDatesByGoal.get(id)?.has(todayKey)))
+  // A plan may still list a goal that has since been deleted.
+  const steps = goals.filter((goal) => data.plans.some((plan) => plan.goalIds.includes(goal.id)))
+  const stepIds = steps.map((goal) => goal.id)
+  const progress = useProgressRange(uid, stepIds, weekKey, todayKey)
+  const isDone = (goal) => isDoneForPeriod(goal, progress.doneDatesByGoal.get(goal.id) ?? new Set(), todayKey, weekKey)
+  const doneIds = new Set(steps.filter(isDone).map((goal) => goal.id))
 
   const setCards = (update) => setData((previous) => ({ ...previous, cards: update(previous.cards) }))
 
   return {
-    ...joinBigGoals(data.plans, data.cards, dailyIds, doneToday, weekKey),
+    ...joinBigGoals(data.plans, data.cards, stepIds, doneIds, weekKey),
     setCards,
     loading: loading || progress.loading,
     error: error || progress.error,
